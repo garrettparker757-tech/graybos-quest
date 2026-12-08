@@ -46,7 +46,7 @@ for(const p of PROPS)if(p.s)for(let j=0;j<p.h;j++)for(let i=0;i<p.w;i++)SOL[p.y+
 const solidAt=(px,py)=>{const tx=Math.floor(px/TS),ty=Math.floor(py/TS);return tx<0||ty<0||tx>=MW||ty>=MH||SOL[ty][tx]};
 
 /* real image files layered over the pixel world (world px) */
-const FILES=['graybos-logo.png','graybos-logo-white.png','parlay-logo-white.png','parlay-logo-red.png','fanatics-live.png','dcsports.png','highfive.png','gray.jpg','fitz.jpg','duke.jpg','nate.jpg','evan.jpg','duffy.jpg','garrett.jpg','wings.jpg','pizza.jpg','dog.jpg','shop.jpg','studio.jpg','case.jpg','bay.jpg','putting.jpg','exterior.jpg','tradenight.jpg','pete-leaf.jpg','cocktails.jpg','tee.jpg','rip.jpg','owners.jpg','baytv.jpg','bg-parlay.jpg','bg-shop.jpg','hoops.jpg','fourgames.jpg','owners-card.jpg','vintage.jpg','mac.jpg'];
+const FILES=['newdrops.jpg','barscreen.jpg','graybos-logo.png','graybos-logo-white.png','parlay-logo-white.png','parlay-logo-red.png','fanatics-live.png','dcsports.png','highfive.png','gray.jpg','fitz.jpg','duke.jpg','nate.jpg','evan.jpg','duffy.jpg','garrett.jpg','wings.jpg','pizza.jpg','dog.jpg','shop.jpg','studio.jpg','case.jpg','bay.jpg','putting.jpg','exterior.jpg','tradenight.jpg','pete-leaf.jpg','cocktails.jpg','tee.jpg','rip.jpg','owners.jpg','baytv.jpg','bg-parlay.jpg','bg-shop.jpg','hoops.jpg','fourgames.jpg','owners-card.jpg','vintage.jpg','mac.jpg'];
 const DECALS=[
  {img:'graybos-logo.png',x:641,y:3,w:46,h:41,plate:'#ffffff',pad:2},
  {img:'graybos-logo.png',x:881,y:181,w:30,h:25},
@@ -119,15 +119,15 @@ const CARDS=[
  {id:30,n:'3117 W Leigh',r:'one',duo:1,bg:'#17282D',t:"Graybo's Sports Cards and Parlay Bar & Lounge. One building.",how:'Find every other card.'},
  {id:31,n:'The ParlayTron',r:'ref',icon:'tron',bg:'#17282D',t:'The big screen out on the patio, with the game sound on.',how:'Catch a game on the ParlayTron.'},
  {id:32,n:'Floor Crew',r:'base',icon:'crew',bg:'#231F20',t:'The servers in Parlay shirts keeping every table and bay going on game day.',how:'Say hi to all three servers walking the floor in Parlay.'},
- {id:33,n:'New Drops',r:'base',img:'tradenight.jpg',fx:.6,fy:1,z:1.45,t:"New releases land every week. Follow @graybos_cards on Instagram for the weekly release video.",how:"Read the New Drops board in Graybo's."}];
+ {id:33,n:'New Drops',r:'base',img:'newdrops.jpg',fx:.5,fy:.55,t:"New releases land every week. Follow @graybos_cards on Instagram for the weekly release video.",how:"Read the New Drops board in Graybo's."}];
 const COMPLETE=30;
 /* side (team badge), role line, and art for each card */
 const META={1:['g',"Co-owner · Graybo's",{serial:12}],2:['b','Co-owner',{serial:21}],3:['g',"Co-owner · Graybo's",{serial:33}],4:['g','Fanatics Live breaks'],5:['g','eBay Live streams'],
  6:['p','Trivia night',{bgImg:'bg-parlay.jpg'}],7:['p','TNF party DJ'],8:['p','Parlay Bar & Lounge'],9:['p','Parlay Bar & Lounge'],10:['g',"Graybo's"],11:['g',"Graybo's"],12:['g',"Graybo's"],
  13:['g',"Monthly at Graybo's",{img:'tradenight.jpg',icon:null,fy:.25}],14:['g',"Graybo's",{img:'rip.jpg',icon:null,fy:.4}],15:['g','DC Sports · Richmond',{bgImg:'bg-shop.jpg'}],16:['p','Parlay kitchen',{fy:.35}],17:['p','Parlay Bar & Lounge'],18:['p','Parlay kitchen'],
- 19:['p','Weekdays at Parlay',{img:'cocktails.jpg',icon:null,fx:.5,fy:.7,sticker:['½ OFF','APPS']}],20:['p','Every bay TV',{img:'fourgames.jpg',icon:null,fy:.1}],21:['p','Mondays at Parlay',{img:'baytv.jpg',icon:null,fx:.5,fy:.4}],
+ 19:['p','Weekdays at Parlay',{img:'cocktails.jpg',icon:null,fx:.5,fy:.7,sticker:['½ OFF','APPS']}],20:['p','Every bay TV',{img:'fourgames.jpg',icon:null,fy:.1}],21:['p','Mondays at Parlay',{img:'barscreen.jpg',icon:null,fx:.4,fy:.35}],
  22:['b','1 of 1',{art:'arcade',icon:null}],23:['b','Richmond, Va.',{img:'vintage.jpg',icon:null,fx:.6}],24:['p','Parlay Bar & Lounge',{fx:.35}],25:['g','Mac Card Collection',{img:'mac.jpg',look:null,fy:.25}],26:['b','Content'],
- 27:['p','Bartender',{img:'tee.jpg',look:null,fy:.2}],28:['p','NBA League Pass',{img:'hoops.jpg',icon:null,fy:.2}],29:['b','Trade Night guest',{img:'pete-leaf.jpg',icon:null,art:'leaf',serial:3}],
+ 27:['p','Bartender',{img:'tee.jpg',look:null,fy:.2}],28:['p','NBA League Pass',{img:'hoops.jpg',icon:null,z:1.6,fx:.52,fy:.12}],29:['b','Trade Night guest',{img:'pete-leaf.jpg',icon:null,art:'leaf',serial:3}],
  30:['b','Gray, Fitz and Duke',{img:'owners-card.jpg',duo:0,fy:0}],31:['p','Patio big screen',{art:'tron',icon:null}],32:['p','Game day',{crew:1,icon:null,bgImg:'bg-parlay.jpg'}],33:['g','@graybos_cards']};
 for(const c of CARDS){const m=META[c.id];if(m){c.side=m[0];c.role=m[1];Object.assign(c,m[2]||{})}}
 const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));const TOTAL=CARDS.length;
@@ -153,10 +153,12 @@ const AMB=[[0,2,5,'up','Regular',["We book this bay for Sunday football. Six of 
  [7,17,8,'down','Regular',["I make my picks on the Barlay app. It's free to play, and you can win food and drinks."]],
  [1,2,26,'up','Guest',["The ParlayTron is why we sit outside. Big screen, game sound on."]],
  [5,6,26,'up','Guest',["Turf, string lights and a game on the big screen. Good spot when the weather holds."]],
- [0,22,7,'down','Guest',["Friday is Parlay Pregame, 7 to 9. $5 rails, $10 pizza, $15 beer buckets.","The bucket can be any beer they carry."]],
- [6,28,12,'down','Parent',["My kid is over at Graybo's looking at cards. I get the game. Everybody wins.","Tuesday is $2 Glizzies. We end up here most Tuesdays."]],
- [3,49.5,13,'down','Collector',["Sat down to look through what I picked up. The slab case is worth a slow lap.","If you can't make it in, they break on Fanatics Live with Nate, Monday to Friday, 9 to 5."]]
-].map(([g,x,y,dir,role,lines])=>({L:GUEST[g],x:x*16,y:y*16-(dir==='up'?6:9),dir,role,lines,li:0,amb:1}));
+ [0,22,7.5625,'down','Guest',["Friday is Parlay Pregame, 7 to 9. $5 rails, $10 pizza, $15 beer buckets.","The bucket can be any beer they carry."]],
+ [6,28,12.5625,'down','Parent',["My kid is over at Graybo's looking at cards. I get the game. Everybody wins.","Tuesday is $2 Glizzies. We end up here most Tuesdays."]],
+ [3,49.5,13.0625,'down','Collector',["Sat down to look through what I picked up. The slab case is worth a slow lap.","If you can't make it in, they break on Fanatics Live with Nate, Monday to Friday, 9 to 5."]]
+].map(([g,x,y,dir,role,lines])=>({L:GUEST[g],x:x*16,y:y*16-(dir==='up'?6:9),dir,role,lines,li:0,amb:1,legs:dir==='down'&&y%1<.5}));
+/* seat backs drawn over seated guests, in depth order with everyone else */
+const SEATOV=PROPS.filter(p=>SEATBACK[p.t]).map(p=>({ov:p.t,px:p.x*16,py:p.y*16,w:p.w,x:p.x*16,y:p.y*16-(p.t==='sofaTan'?5:4.5)}));
 /* people standing around Graybo's */
 const KIDLOOK={skin:'#e6b693',hair:'#6b4426',shirt:'#58C7D8',pants:'#2b2f36',tee:1,cap:'#D9432E',brim:'#a82f1e',grin:1,kid:1};
 const DADLOOK={skin:'#e6b693',hair:'#4a2f1d',shirt:'#3f6b8f',pants:'#2b2f36',tee:1,beard:'#4a2f1d',style:'part'};
