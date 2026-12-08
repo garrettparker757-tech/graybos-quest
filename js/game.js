@@ -79,7 +79,7 @@ function drawBG(cx,cy){const x0=Math.max(0,Math.floor(cx/16)),x1=Math.min(MW-1,M
  for(let y=Math.max(1,y0);y<=y1;y++)for(let x=x0;x<=x1;x++)if(!isWall(map[y][x])&&isWall(map[y-1][x])&&map[y-1][x]!=='#'){R(X,x*16,y*16,16,5,'rgba(0,0,0,.13)');R(X,x*16,y*16,16,2,'rgba(0,0,0,.13)')}
  drawDecor(X);
  for(const p of PSORT){const px=p.x*16,py=p.y*16;if(px>cx+VW+24||px+p.w*16<cx-24||py-48>cy+VH||py+p.h*16+24<cy)continue;PROP[p.t](X,px,py,p.w,p.h,p.o)}}
-const MM=mk(MW,MH);{const m=MM.getContext('2d'),C={p:'#8a7f70',c:'#aab4b8',g:'#3f9a4a',G:'#62b05b',s:'#b9b6ac',a:'#2b2d31',k:'#d6d3c9',h:'#5a5d64',X:'#8f4433',d:'#F0C75E'};
+const MM=mk(MW,MH);{const m=MM.getContext('2d'),C={p:'#8a7f70',c:'#aab4b8',g:'#3f9a4a',G:'#62b05b',s:'#b9b6ac',L:'#a9a8a2',a:'#2b2d31',k:'#d6d3c9',h:'#5a5d64',X:'#8f4433',d:'#F0C75E'};
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const ch=map[y][x];m.fillStyle=C[ch]||'#17191d';m.fillRect(x,y,1,1);if(!isWall(ch)&&SOL[y][x]&&ch!=='a'&&ch!=='k'){m.fillStyle='#0003';m.fillRect(x,y,1,1)}}}
 
 /* ---------- state ---------- */
@@ -223,7 +223,7 @@ function worldUpdate(dt){
  let vx=(keys.right?1:0)-(keys.left?1:0),vy=(keys.down?1:0)-(keys.up?1:0);
  P.moving=!!(vx||vy);if(vx&&vy){vx*=.707;vy*=.707}
  if(vx<0)P.dir='left';else if(vx>0)P.dir='right';else if(vy<0)P.dir='up';else if(vy>0)P.dir='down';
- const sp=84*dt;
+ const sp=70*dt;
  const can=(x,y)=>!solidAt(x-4,y-2)&&!solidAt(x+4,y-2)&&!solidAt(x-4,y+2)&&!solidAt(x+4,y+2)&&!NPC.some(n=>Math.abs(n.x+8-x)<10&&Math.abs(n.y+12-y)<7)&&!STAND.some(n=>Math.abs(n.x+8-x)<(n.L.kid?7:9)&&Math.abs(n.y+12-y)<6);
  // move, and slide around corners so narrow gaps do not need pixel-perfect lining up
  if(vx){const fx=P.x+8,fy=P.y+13;if(can(fx+vx*sp,fy))P.x+=vx*sp;else if(!vy)for(let o=1;o<=8;o++){if(can(fx+vx*sp,fy-o)&&can(fx,fy-o)){P.y-=Math.min(sp,o);break}if(can(fx+vx*sp,fy+o)&&can(fx,fy+o)){P.y+=Math.min(sp,o);break}}}
@@ -306,7 +306,7 @@ function worldDraw(){objT-=fdt;if(objT<=0||!OB){OB=objective();objT=.35}
  const all=AMB.map(a=>({...a,amb:1})).concat(SEATOV,WALK.map(w=>({L:w.L,x:w.x,y:w.y,dir:w.dir,f:w.stop?0:(tm*7|0)})),SERVERS.map(s=>({L:s.L,x:s.x,y:s.y,dir:s.dir,f:s.stop?0:(tm*7|0)})),STAND.map(s=>({L:s.L,x:s.x,y:s.y,dir:s.dir,f:0})),NPC.map(n=>({L:LOOK[n.id],x:n.x,y:n.y,dir:n.dir,f:0,npc:n})),[{L:LOOK.player,x:P.x,y:P.y,dir:P.dir,f:P.moving?P.f+1:0}]).sort((a,b)=>a.y-b.y);
  for(const n of NPC)npcFx(n);
  sparks();
- for(const t of NPC.concat(OBJ)){const m=mark(t.id);if(m&&Math.abs(t.x-P.x)<200&&Math.abs(t.y-P.y)<120)drawMark(t,m,t===near||t.close?8:0)}
+ for(const t of NPC.concat(OBJ)){const m=mark(t.id);if(m&&Math.abs(t.x-P.x)<200&&Math.abs(t.y-P.y)<120)drawMark(t.id==='tron'?{x:TRON.x+TRON.w+8,y:t.y-2}:t,m,t===near||t.close?8:0)}
  for(const t of TALKERS)if(t.close&&mode==='world')drawMark(t,'.',t.L.kid?-6:t.amb?-2:2);
  lowOff();
  for(const e of all){if(e.ov){if(e.px-cx>-64&&e.px-cx<VW+16){lowOn();X.translate(-cx,-cy);SEATBACK[e.ov](X,e.px,e.py,e.w);lowOff()}continue}const sx=(e.x+8-cx)*SC;if(sx<-40||sx>1000)continue;const still=!(e.f>0),o={blink:(tm+e.x*.37)%3.7<.13,breath:still&&Math.sin(tm*2.4+e.x)>0,talk:mode==='dlg'&&(e.npc?D.por===e.npc.id:D.por==='_t'&&LOOK._t===e.L)&&D.cur&&D.shown<D.cur.text.length&&Math.sin(tm*20)>0};
@@ -398,9 +398,9 @@ function rushUpdate(dt){const s=scene;if(s.over){if(take('a')){best('rush',s.ser
  s.t-=dt;s.cd-=dt;const el=60-s.t;if(take('up')){s.lane=Math.max(0,s.lane-1);sfx.blip()}if(take('down')){s.lane=Math.min(4,s.lane+1);sfx.blip()}
  if((take('a')||s.fire)&&s.cd<=0){s.slides.push({lane:s.lane,x:54,item:(Math.random()*3)|0});s.cd=.3;sfx.swoosh()}s.fire=0;
  s.sp-=dt;if(s.sp<=0){s.sp=Math.max(.5,1.75-el*.028)*rnd(.8,1.15);const n=el>35&&Math.random()<.3?2:1;for(let i=0;i<n;i++){const ln=(Math.random()*5)|0;if(s.guests.filter(g=>g.lane===ln).length>=4)continue;s.guests.push({lane:ln,x:300+i*14,v:rnd(15,23)+el*.38,L:GUEST[(Math.random()*GUEST.length)|0]})}}
- for(const g of s.guests){g.x-=g.v*dt;if(g.x<56&&!g.gone){g.gone=1;s.lives--;s.streak=0;shake=.25;stopT=.07;buzz(80);sfx.bad();float('TOO SLOW',70,LANE(g.lane),'#D9432E')}}
- for(const sl of s.slides){sl.x+=175*dt;const g=s.guests.filter(g=>!g.gone&&g.lane===sl.lane&&g.x<=sl.x+4).sort((a,b)=>a.x-b.x)[0];if(g&&!sl.gone){g.gone=1;sl.gone=1;s.served++;s.streak++;sfx.ok();if(s.served===need('rush')){sfx.pick();float('CARD EARNED. KEEP GOING FOR A HIGH SCORE',160,96,'#F0C75E')}float(s.streak>=4?'STREAK '+s.streak:'SERVED',g.x,LANE(g.lane)-6,s.streak>=4?'#F0C75E':'#FFF4E8');burst(g.x,LANE(g.lane)+2,5,['#F0C75E','#fff'],50)}
-  if(sl.x>304&&!sl.gone){sl.gone=1;s.streak=0;s.cd=Math.max(s.cd,.8);sfx.bad();float('WASTED',292,LANE(sl.lane),'#D9432E')}}
+ for(const g of s.guests){g.x-=g.v*dt;if(g.x<56&&!g.gone){g.gone=1;s.lives--;s.streak=0;shake=.25;stopT=.07;buzz(80);sfx.bad();float('TOO SLOW',70,Math.max(56,LANE(g.lane)),'#D9432E')}}
+ for(const sl of s.slides){sl.x+=175*dt;const g=s.guests.filter(g=>!g.gone&&g.lane===sl.lane&&g.x<=sl.x+4).sort((a,b)=>a.x-b.x)[0];if(g&&!sl.gone){g.gone=1;sl.gone=1;s.served++;s.streak++;sfx.ok();if(s.served===need('rush')){sfx.pick();float('CARD EARNED. KEEP GOING FOR A HIGH SCORE',160,96,'#F0C75E')}float(s.streak>=4?'STREAK '+s.streak:'SERVED',g.x,Math.max(56,LANE(g.lane)-6),s.streak>=4?'#F0C75E':'#FFF4E8');burst(g.x,LANE(g.lane)+2,5,['#F0C75E','#fff'],50)}
+  if(sl.x>304&&!sl.gone){sl.gone=1;s.streak=0;s.cd=Math.max(s.cd,.8);sfx.bad();float('WASTED',292,Math.max(56,LANE(sl.lane)),'#D9432E')}}
  s.guests=s.guests.filter(g=>!g.gone);s.slides=s.slides.filter(x=>!x.gone);if(s.t<=0||s.lives<=0){s.over=1;s.t=Math.max(0,s.t)}}
 function rushItem(x,y,k){ell(X,x+.5,y+5.2,6.5,1.6,'rgba(0,0,0,.28)');
  if(k===0){/* beer bucket */X.fillStyle='#17131a';X.beginPath();X.moveTo(x-6.2,y-2.6);X.lineTo(x+6.2,y-2.6);X.lineTo(x+4.8,y+5.4);X.lineTo(x-4.8,y+5.4);X.fill();
@@ -543,10 +543,13 @@ const rpc=(fn,body)=>fetch(LB.url+fn,{method:'POST',headers:{'Content-Type':'app
 const deviceId=()=>{let d=null;try{d=localStorage.getItem('gq-device')}catch(e){}if(!d){d=window.crypto&&crypto.randomUUID?crypto.randomUUID():'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,14);try{localStorage.setItem('gq-device',d)}catch(e){}}return d};
 const clock=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 let boardOpen=false,clockSave=0,boardBusy=false;
+/* the test build (the page sets window.GQ_TEST) shows the board but never writes to it, so trying new levels can't put practice times on the real leaderboard */
+const TEST=!!window.GQ_TEST;if(TEST){const b=document.createElement('div');b.className='px fine';b.textContent='TEST BUILD';b.style.cssText='position:absolute;left:2%;top:3%;color:#17131a;background:#F0C75E;padding:.5em .8em;border-radius:3px;z-index:5';$('title').appendChild(b)}
 const LBERR={name:'Pick a different name: 2 to 14 letters or numbers.',email:"That email doesn't look right.",time:"That time couldn't be recorded.",slow:'Too many tries. Wait a bit and try again.',norun:'Finish the binder first.'};
 function boardSide(){const done=count()>=TOTAL,f=$('boardForm'),msg=$('boardYou'),code=$('boardCode');code.hidden=true;f.hidden=true;$('bNameL').style.display='';
  if(!done){msg.textContent=`Collect all ${TOTAL} cards to put your name up here. A new game starts the clock.`;return}
  const t=S.sec!=null?`Your time: ${clock(S.sec)}.`:'This save started before the clock was added, so it counts as a finish with no time.';
+ if(TEST){msg.textContent=`Binder complete. ${t} This is the test build, so times are not saved here.`;return}
  if(!S.sub){msg.textContent=`Binder complete. ${t}`;f.hidden=false;$('bSend').textContent='SUBMIT';return}
  if(S.code){msg.textContent=`${S.name||'You'} ${S.rank?'ranked #'+S.rank+' when you finished. ':'are on the board. '}${S.sec!=null?'Time '+clock(S.sec)+'.':''}`;code.hidden=false;code.textContent='YOUR FINISHER CODE: '+S.code;return}
  msg.textContent=`${S.name||'You'} ${S.rank?'ranked #'+S.rank+' when you finished.':'are on the board.'} Add your email to get your finisher code.`;f.hidden=false;$('bNameL').style.display='none';$('bSend').textContent='GET MY CODE'}

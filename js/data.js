@@ -12,8 +12,8 @@ F(1,13,8,2,'O');F(1,15,8,6,'g');
 // studio back wall
 F(53,6,6,2,'M');
 // front wall, doors, outside
-F(0,21,MW,2,'X');for(const dx of[12,34,48])F(dx,21,2,2,'d');
-F(0,23,31,5,'G');F(31,23,29,5,'s');F(0,28,MW,1,'s');F(0,29,MW,2,'a');
+F(0,21,MW,2,'X');for(const dx of[12,48])F(dx,21,2,2,'d');F(33,21,1,2,'d');F(36,21,1,2,'d');
+F(0,23,31,5,'G');F(31,23,29,1,'s');F(31,24,29,4,'L');F(0,28,MW,1,'s');F(0,29,MW,2,'a');
 
 const PROPS=[];const P_=(t,x,y,w=1,h=1,s=1,o)=>PROPS.push({t,x,y,w,h,s,o:o||{}});
 // Graybo's
@@ -29,16 +29,20 @@ for(let i=0;i<5;i++){const x0=1+i*5;P_('sofaTan',x0+1,5,2,1);P_('coffee',x0+3,5)
 P_('banquette',1,8,1,5);P_('smallTable',2,9);P_('smallTable',2,11);
 P_('barH',10,9,10,1,1,{side:'n'});P_('barV',10,10,1,3);P_('barV',19,10,1,3);P_('backbar',12,10,6,1);P_('barH',10,13,10,1,1,{side:'s'});
 for(const sx of[11,13,15,17])P_('stool',sx,8);P_('stool',9,10);P_('stool',9,12);
-P_('table4',22,8,2,1);P_('table4',27,8,2,1);P_('table4',23,14,2,1);P_('table4',27,13,2,1);
+P_('table4',22,9,2,1);P_('table4',27,9,2,1);P_('table4',23,14,2,1);P_('table4',27,13,2,1);
 P_('table4',5,10,2,1);P_('table4',21,17,2,1);for(const[hx,hy]of[[11,17],[14,19],[17,16],[19,19],[5,7],[8,11]])P_('hitop',hx,hy);
 P_('easel',26,11);P_('djbooth',26,19,3,1);P_('hoststand',29,17);
 P_('kcounter',26,5,13,1);P_('oven',36,3,2,2);
-P_('mat',34,20,2,1,0);P_('tnsign',37,19);P_('hoopm',9,17);P_('lane',14,25,1,3);
+P_('mat',33,20,1,1,0);P_('mat',36,20,1,1,0);P_('tnsign',37,19);P_('hoopm',9,17);P_('lane',14,25,1,3);
 // outside
 P_('tronbase',1,23,7,2);P_('adirondack',2,26);P_('adirondack',4,26);P_('adirondack',6,26);P_('picnic',8,26,3,1);
 P_('post',17,23);P_('post',29,23);P_('post',17,26);P_('post',29,26);P_('mintset',19,24,2,1);P_('mintset',23,26,2,1);P_('mintset',26,24,2,1);
-P_('planter',32,23,2,1);P_('planter',36,23,2,1);P_('planter',43,23,3,1);P_('planter',52,23,4,1);
-P_('hex',40,26,2,1);P_('hex',54,26,2,1);P_('car',50,29,5,2);P_('board',44,26,3,1);
+// the real front: shrub between the two doors, hedge to the right, brick piers by the step, two blue chairs, a wood planter on the patio edge
+P_('shrub',34,23,2,1);P_('planter',38,23,2,1);P_('planter',43,23,3,1);P_('planter',52,23,4,1);
+P_('pier',32,24);P_('pier',37,24);P_('adirondackBlue',39,24);P_('adirondackBlue',39,25);P_('woodplanter',30,24,1,2);
+// the lot: stalls run 40 to 59, four tiles each
+P_('suv',41,24,2,3,1,{col:'blue'});P_('suv',53,24,2,3,1,{col:'black'});P_('suv',57,24,2,3,1,{col:'white'});
+P_('car',50,29,5,2);P_('board',44,27,3,1);
 
 const SOLID=new Set('#WMBNOSUXak'.split(''));
 const SOL=map.map(r=>r.map(ch=>SOLID.has(ch)));
@@ -55,15 +59,15 @@ const DECALS=[
  {img:'fanatics-live.png',x:852,y:100,w:38,h:25,plate:'#000000',pad:0,cover:1},
  {img:'highfive.png',x:412,y:157,w:24,h:20},
  {img:'parlay-logo-white.png',x:236,y:339,w:38,h:27},
- {img:'graybos-logo-white.png',x:800,y:338,w:31,h:27},
- {img:'dcsports.png',x:707,y:410,w:42,h:12},
+ {img:'graybos-logo-white.png',x:546,y:339.5,w:28,h:24.4},
+ {img:'dcsports.png',x:707,y:426,w:42,h:12},
 ];
 const TVS=[];for(let i=0;i<5;i++)TVS.push({x:(1+i*5)*16+10,y:11,w:44,h:26,kind:'quad',seed:i});
 TVS.push({x:40,y:212,w:34,h:21,kind:'golf',seed:9});
 /* the ParlayTron: Parlay's big screen out on the patio */
 const TRON={x:20,y:322,w:96,h:44};
 const GLOWS=[];for(let i=0;i<4;i++)GLOWS.push({x:196+i*32,y:176,r:26,col:'255,190,110',a:.2});
-GLOWS.push({x:592,y:68,r:22,col:'255,140,40',a:.35},{x:920,y:308,r:18,col:'88,199,216',a:.3},{x:856,y:138,r:20,col:'255,250,220',a:.25},{x:936,y:138,r:20,col:'255,250,220',a:.25});
+GLOWS.push({x:549,y:342,r:11,col:'255,200,120',a:.32},{x:571,y:342,r:11,col:'255,200,120',a:.32},{x:507.5,y:350,r:9,col:'255,210,140',a:.3},{x:612.5,y:350,r:9,col:'255,210,140',a:.3},{x:680,y:372,r:30,col:'255,190,110',a:.13},{x:592,y:68,r:22,col:'255,140,40',a:.35},{x:920,y:308,r:18,col:'88,199,216',a:.3},{x:856,y:138,r:20,col:'255,250,220',a:.25},{x:936,y:138,r:20,col:'255,250,220',a:.25});
 
 /* looks: Gray, Fitz, Duke, Nate, Evan and DJ Duffy are matched to their real photos; the rest are stand-ins until photos come in */
 const LOOK={
@@ -153,7 +157,7 @@ const AMB=[[0,2,5,'up','Regular',["We book this bay for Sunday football. Six of 
  [7,17,8,'down','Regular',["I make my picks on the Barlay app. It's free to play, and you can win food and drinks."]],
  [1,2,26,'up','Guest',["The ParlayTron is why we sit outside. Big screen, game sound on."]],
  [5,6,26,'up','Guest',["Turf, string lights and a game on the big screen. Good spot when the weather holds."]],
- [0,22,7.5625,'down','Guest',["Friday is Parlay Pregame, 7 to 9. $5 rails, $10 pizza, $15 beer buckets.","The bucket can be any beer they carry."]],
+ [0,22,8.5625,'down','Guest',["Friday is Parlay Pregame, 7 to 9. $5 rails, $10 pizza, $15 beer buckets.","The bucket can be any beer they carry."]],
  [6,28,12.5625,'down','Parent',["My kid is over at Graybo's looking at cards. I get the game. Everybody wins.","Tuesday is $2 Glizzies. We end up here most Tuesdays."]],
  [3,49.5,13.0625,'down','Collector',["Sat down to look through what I picked up. The slab case is worth a slow lap.","If you can't make it in, they break on Fanatics Live with Nate, Monday to Friday, 9 to 5."]]
 ].map(([g,x,y,dir,role,lines])=>({L:GUEST[g],x:x*16,y:y*16-(dir==='up'?6:9),dir,role,lines,li:0,amb:1,legs:dir==='down'&&y%1<.5}));
