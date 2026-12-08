@@ -124,7 +124,7 @@ function objective(){if(hold&&OB)return OB;const f=S.flags,by=id=>NPC.find(n=>n.
 const keys={},hit={};
 const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'a',Enter:'a',KeyE:'a',KeyZ:'a',KeyB:'b',KeyX:'b',Escape:'esc',KeyI:'b',Tab:'b',KeyQ:'esc'};
 const press=k=>{if(!keys[k])hit[k]=true;keys[k]=true};
-addEventListener('keydown',e=>{const k=KM[e.code];if(!k||e.metaKey||e.ctrlKey)return;e.preventDefault();unlock();press(k)});
+addEventListener('keydown',e=>{if(boardOpen){if(e.code==='Escape')closeBoard();return}if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;const k=KM[e.code];if(!k||e.metaKey||e.ctrlKey)return;e.preventDefault();unlock();press(k)});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 for(const ev of['gesturestart','contextmenu','dblclick'])document.addEventListener(ev,e=>e.preventDefault());
@@ -201,7 +201,7 @@ function revealUpdate(dt){revT+=dt;const card=CARD[revQ[0].id],el=$('reveal'),cv
  if(count()===TOTAL-1&&!has(COMPLETE)){S.owned.push(COMPLETE);save();revQ.push({id:COMPLETE})}
  if(revQ.length)showReveal();else{r.after&&r.after();if(mode==='world'&&count()===TOTAL&&!S.flags.doneShown)showDone()}}}
 $('reveal').addEventListener('pointerdown',()=>hit.a=true);
-function showDone(){S.flags.doneShown=1;save();mode='done';$('doneText').textContent=`You found all ${TOTAL}. You know your way around 3117 W Leigh St better than most regulars. Come see the real thing: Graybo's Sports Cards and Parlay Bar & Lounge, Scott's Addition, Richmond. Follow @graybos_cards for each week's releases and @parlayrva for the daily specials.`;$('done').classList.add('on')}
+function showDone(){S.flags.doneShown=1;if(S.t!=null&&S.sec==null)S.sec=Math.max(1,Math.round(S.t));save();mode='done';$('doneTime').textContent=S.sec!=null?`Your time: ${clock(S.sec)}`:'';$('doneText').textContent=`You found all ${TOTAL}. You know your way around 3117 W Leigh St better than most regulars. Come see the real thing: Graybo's Sports Cards and Parlay Bar & Lounge, Scott's Addition, Richmond. Follow @graybos_cards for each week's releases and @parlayrva for the daily specials.`;$('done').classList.add('on')}
 $('doneOk').onclick=()=>{$('done').classList.remove('on');mode='world'};
 function openBinder(){mode='binder';$('binder').classList.add('on');$('bcount').textContent=`${count()}/${TOTAL}`;const g=$('grid');g.innerHTML='';
  CARDS.forEach(card=>{const b=document.createElement('button');b.className='slot'+(has(card.id)?' have':'');b.setAttribute('aria-label',has(card.id)?card.n:'Empty slot '+card.id);
@@ -511,10 +511,12 @@ const SCN={break:[breakUpdate,breakDraw],rush:[rushUpdate,rushDraw],putt:[puttUp
 /* ---------- loop ---------- */
 let last=performance.now();
 function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(document.hidden)return;tm+=dt;fdt=dt;
+ /* the run clock: counts play time from a new game until the binder is complete */
+ if(S.t!=null&&S.sec==null&&!boardOpen&&mode!=='title'&&mode!=='done'){S.t+=dt;if((clockSave+=dt)>12){clockSave=0;save()}}
  if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}
  if(postT>0){postT-=dt;if(postT<=0)$('post').classList.remove('on')}
  MUS.want=mode==='title'?null:mode==='scene'?'game':/PARLAY|BAYS|PUTTING/.test(lastArea)?'bar':/PATIO|LEIGH/.test(lastArea)?'out':'shop';
- {const sc=mode==='scene';$('quit').hidden=!sc;$('fs').style.display=sc&&TOUCH?'none':'';$('home').style.display=sc?'none':'';$('tools').style.display=mode==='binder'||mode==='reveal'||mode==='done'||mode==='title'?'none':'';document.body.classList.toggle('scene',sc);document.body.classList.toggle('ovl',mode==='dlg'||mode==='reveal'||mode==='binder'||mode==='done'||mode==='title')}fxUpdate(dt);
+ {const sc=mode==='scene';$('quit').hidden=!sc;$('fs').style.display=sc&&TOUCH?'none':'';$('home').style.display=sc?'none':'';$('tools').style.display=mode==='binder'||mode==='reveal'||mode==='done'||mode==='title'?'none':'';document.body.classList.toggle('scene',sc);document.body.classList.toggle('ovl',mode==='dlg'||mode==='reveal'||mode==='binder'||mode==='done'||mode==='title'||boardOpen)}fxUpdate(dt);
  if(mode==='scene'&&take('esc'))quitScene();
  if(mode==='world')worldUpdate(dt);
  else if(mode==='dlg')dlgUpdate(dt);
@@ -531,8 +533,37 @@ let lastNow=0,perfI=0;function loop(now){const d=now-lastNow;lastNow=now;const t
  if(Q>4&&mode!=='title'&&d>0&&d<200){const c=performance.now()-t0;perfN++;perfT+=c;perfI+=d;if(perfN>=90){const cost=perfT/perfN,gap=perfI/perfN;perfN=perfT=perfI=0;if(Q>4&&(cost>9||(gap>30&&cost>3))){QMAX=Q-1;setQ(Q-1)}}}
  requestAnimationFrame(loop)}
 addEventListener('resize',fitQ);document.addEventListener('fullscreenchange',fitQ);document.addEventListener('webkitfullscreenchange',fitQ);if(window.ResizeObserver)new ResizeObserver(fitQ).observe(CV);if(window.matchMedia)try{matchMedia('(resolution: 1dppx)').addEventListener('change',fitQ)}catch(e){}
-function begin(fresh){if(fresh){S={owned:[],flags:{}};save();Object.assign(P,T(34.5,25));P.dir='up';OB=null;for(const t of TALKERS)t.li=0}$('title').classList.remove('on');fitQ();stayAwake();mode='world';cam.snap=true;unlock();sfx.ok();musicOn();
+function begin(fresh){if(fresh){S={owned:[],flags:{},t:0};save();Object.assign(P,T(34.5,25));P.dir='up';OB=null;for(const t of TALKERS)t.li=0}$('title').classList.remove('on');fitQ();stayAwake();mode='world';cam.snap=true;unlock();sfx.ok();musicOn();
  if(!S.flags.intro){S.flags.intro=1;save();talk([['',"3117 W Leigh St, Richmond. One building: Parlay Bar & Lounge on the left, Graybo's Sports Cards on the right."],['','Head in through the front door and find Gray at the counter. A gold ! means someone has something for you.'],['','The NEXT line at the top always says what to do, and the gold arrow points the way. You can also talk to the servers and guests.']])}}
+/* ---------- leaderboard ----------
+   Completions, fastest times and finisher codes live in a small database. The game only calls three functions there
+   (the key below is the public one meant for browsers). If the network is blocked, the game still plays and the board says so. */
+const LB={url:'https://kczaiaehnpvgmmmhkiiv.supabase.co/rest/v1/rpc/',key:'sb_publishable_xoxNvAtJNkeVNzQe88Dlwg_2rWGrgId'};
+const rpc=(fn,body)=>fetch(LB.url+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:LB.key},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()});
+const deviceId=()=>{let d=null;try{d=localStorage.getItem('gq-device')}catch(e){}if(!d){d=window.crypto&&crypto.randomUUID?crypto.randomUUID():'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,14);try{localStorage.setItem('gq-device',d)}catch(e){}}return d};
+const clock=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+let boardOpen=false,clockSave=0,boardBusy=false;
+const LBERR={name:'Pick a different name: 2 to 14 letters or numbers.',email:"That email doesn't look right.",time:"That time couldn't be recorded.",slow:'Too many tries. Wait a bit and try again.',norun:'Finish the binder first.'};
+function boardSide(){const done=count()>=TOTAL,f=$('boardForm'),msg=$('boardYou'),code=$('boardCode');code.hidden=true;f.hidden=true;$('bNameL').style.display='';
+ if(!done){msg.textContent=`Collect all ${TOTAL} cards to put your name up here. A new game starts the clock.`;return}
+ const t=S.sec!=null?`Your time: ${clock(S.sec)}.`:'This save started before the clock was added, so it counts as a finish with no time.';
+ if(!S.sub){msg.textContent=`Binder complete. ${t}`;f.hidden=false;$('bSend').textContent='SUBMIT';return}
+ if(S.code){msg.textContent=`${S.name||'You'} ${S.rank?'ranked #'+S.rank+' when you finished. ':'are on the board. '}${S.sec!=null?'Time '+clock(S.sec)+'.':''}`;code.hidden=false;code.textContent='YOUR FINISHER CODE: '+S.code;return}
+ msg.textContent=`${S.name||'You'} ${S.rank?'ranked #'+S.rank+' when you finished.':'are on the board.'} Add your email to get your finisher code.`;f.hidden=false;$('bNameL').style.display='none';$('bSend').textContent='GET MY CODE'}
+function boardList(){$('boardTotal').textContent='Loading...';$('boardList').innerHTML='';
+ rpc('gq_board',{p_level:1,p_limit:10}).then(d=>{$('boardTotal').textContent=d.total===1?'1 binder completed so far.':`${d.total} binders completed so far.`+(d.board.length?' Fastest times:':'');const ol=$('boardList');
+  d.board.forEach((r,i)=>{const li=document.createElement('li');if(S.sub&&S.name===r.n&&S.sec===r.s)li.className='me';[['rk',i+1],['nm',r.n],['tm',clock(r.s)],['dt',r.d]].forEach(([c,v])=>{const sp=document.createElement('span');sp.className=c;sp.textContent=v;li.appendChild(sp)});ol.appendChild(li)})})
+ .catch(()=>{$('boardTotal').textContent="The leaderboard couldn't be reached. Check your connection and try again."})}
+function openBoard(){boardOpen=true;document.body.classList.add('brd');$('boardMsg').textContent='';$('board').classList.add('on');boardSide();boardList()}
+function closeBoard(){boardOpen=false;document.body.classList.remove('brd');$('board').classList.remove('on');for(const k in hit)hit[k]=false}
+$('lbBtn').onclick=openBoard;$('doneBoard').onclick=openBoard;$('boardClose').onclick=closeBoard;
+$('boardForm').onsubmit=e=>{e.preventDefault();if(boardBusy)return;const email=$('bEmail').value.trim(),name=$('bName').value.trim(),m=$('boardMsg');
+ if(S.sub&&!email){m.textContent='Enter your email to get your code.';return}if(!S.sub&&name.length<2){m.textContent=LBERR.name;return}
+ boardBusy=true;m.textContent='Sending...';
+ (S.sub?rpc('gq_add_email',{p_device:deviceId(),p_email:email,p_level:1}):rpc('gq_submit_run',{p_name:name,p_seconds:S.sec==null?null:S.sec,p_device:deviceId(),p_email:email||null,p_cards:count(),p_level:1}))
+ .then(r=>{boardBusy=false;if(!r.ok){m.textContent=LBERR[r.error]||"That didn't go through. Try again.";return}
+  if(!S.sub){S.sub=1;S.name=r.name;S.rank=r.rank||0}if(r.code)S.code=r.code;save();m.textContent=r.code?"Saved. Your code is tied to your email, and it's kept on this device.":'You are on the board.';sfx.ok();boardSide();boardList()})
+ .catch(()=>{boardBusy=false;m.textContent="Couldn't reach the leaderboard. Check your connection and try again."})};
 /* back to the title screen, after asking. Progress is already saved as you go. */
 function goHome(){save();mode='title';near=null;$('title').classList.add('on');$('cont').hidden=false;$('cont').parentNode.insertBefore($('cont'),$('start'));$('cont').className='btn';$('start').className='btn alt';$('start').textContent='NEW GAME';wipeAsk=0}
 $('home').onclick=()=>{if(mode!=='world')return;talk([{who:'',text:'Go back to the home screen? Your cards are saved on this device.',choices:[['Keep playing',null],['Yes, go home',goHome]]}])};

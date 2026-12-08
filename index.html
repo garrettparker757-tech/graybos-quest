@@ -87,6 +87,28 @@ canvas#g{display:block;width:100%;height:100%}
 #post img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
 #post div{font-family:'Press Start 2P';font-size:max(6px,.85cqw);color:#231F20;padding:.8cqw 0;text-align:center;line-height:1.5}
 #done{flex-direction:column;align-items:center;justify-content:center;gap:3%;text-align:center;background:linear-gradient(#17282Dee,#000e);padding:4%}
+#board{position:fixed;inset:0;z-index:60;flex-direction:column;align-items:center;background:#0f1a1e;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;font-size:clamp(17px,2.2vw,24px)}
+#board>*{width:100%;max-width:1040px}
+#board header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+#board h2{margin:0;font-family:'Press Start 2P';font-size:clamp(13px,2vw,22px);color:var(--gd)}
+#board .btn{font-size:clamp(9px,1.2vw,13px)}
+#board .cols{display:flex;flex-wrap:wrap;gap:22px 34px;align-items:flex-start}
+#board .col{flex:1 1 300px;display:flex;flex-direction:column;gap:10px}
+#board .fine,#board .fl{margin:0;font-size:1em;color:#d6eef2;max-width:none;text-align:left}
+#boardList{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+#boardList li{display:flex;gap:12px;align-items:baseline;font-size:1.1em;padding:3px 10px;background:#ffffff0d;border-radius:4px}
+#boardList li.me{background:#58c7d833;outline:1px solid var(--cy)}
+#boardList .rk{width:2.4em;color:var(--gd);font-family:'Press Start 2P';font-size:.5em}
+#boardList .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#boardList .tm{color:var(--cy)}#boardList .dt{color:#8fb3bb;font-size:.8em;width:4.2em;text-align:right}
+#boardForm{display:flex;flex-direction:column;gap:10px}#boardForm[hidden]{display:none}
+#boardForm label{display:flex;flex-direction:column;gap:6px;font-family:'Press Start 2P';font-size:clamp(7px,.9vw,10px);color:#a9c9d0;line-height:1.5}
+#boardForm input{font:max(18px,1em)/1.2 'VT323',monospace;color:#fff;background:#0b1418;border:2px solid #3a5560;border-radius:6px;padding:8px 10px;-webkit-user-select:text;user-select:text;touch-action:auto}
+#boardForm input:focus{outline:none;border-color:var(--cy)}
+#board .tiny{margin:0;font-size:.8em;color:#8fb3bb}
+#boardCode{margin:0;font-family:'Press Start 2P';font-size:clamp(11px,1.6vw,18px);color:var(--bk);background:var(--gd);padding:14px;border-radius:6px;text-align:center;line-height:1.7;-webkit-user-select:text;user-select:text}#boardCode[hidden]{display:none}
+body.brd #pad,body.brd #rot{visibility:hidden}
+.btn.ghost{background:#17282D;color:var(--cr);box-shadow:0 4px 0 #0b1418;border:2px solid #3a5560}
 #done h2{margin:0;font-family:'Press Start 2P';font-size:2.6cqw;color:var(--gd)}
 #pad{display:none;width:min(100%,520px);justify-content:space-between;align-items:center;padding:0 6px}
 body.touch #pad{display:flex}
@@ -137,12 +159,12 @@ body.ovl #post,body.ovl #toast{visibility:hidden}
       <div id="detail">Pick a card to read it. Empty slots are still out there somewhere in the building.</div>
     </div>
     <div id="reveal" class="ov"><div class="px fine" style="color:var(--gd)">NEW CARD</div><canvas width="450" height="630"></canvas><div class="nm"></div><div class="rar fine"></div><div class="fl"></div><div class="fine blink" id="revhint">PRESS SPACE</div></div>
-    <div id="done" class="ov"><h2>BINDER COMPLETE</h2><p class="fl" id="doneText"></p><div class="row"><button class="btn" id="doneOk">KEEP EXPLORING</button></div></div>
+    <div id="done" class="ov"><h2>BINDER COMPLETE</h2><p class="fl" id="doneText"></p><p class="fl" id="doneTime"></p><div class="row"><button class="btn" id="doneBoard">PUT MY NAME ON THE BOARD</button><button class="btn alt" id="doneOk">KEEP EXPLORING</button></div></div>
     <div id="title" class="ov on">
       <div class="logos"><img id="lg1" src="assets/graybos-logo-white.png" alt="Graybo's Sports Cards"><span class="x">X</span><img id="lg2" src="assets/parlay-logo-white.png" alt="Parlay Bar &amp; Lounge"></div>
       <h1>GRAYBO'S QUEST</h1>
       <p>3117 W Leigh St, Scott's Addition, Richmond. 33 cards to find across the shop and the bar. Meet the crew, play the mini-games, fill your binder.</p>
-      <div class="row"><button class="btn" id="start">NEW GAME</button><button class="btn alt" id="cont" hidden>CONTINUE</button></div>
+      <div class="row"><button class="btn" id="start">NEW GAME</button><button class="btn alt" id="cont" hidden>CONTINUE</button><button class="btn ghost" id="lbBtn">LEADERBOARD</button></div>
       <p class="fine" id="hint">Arrows or WASD to move &middot; Space to talk &middot; B for binder &middot; Esc leaves a mini-game</p>
     </div>
   </div></div>
@@ -151,6 +173,23 @@ body.ovl #post,body.ovl #toast{visibility:hidden}
     <div id="ab"><button id="bbtn" data-k="b">BINDER</button><button id="abtn" data-k="a">A</button></div>
   </div>
   <div id="rot">Turn your phone sideways for a bigger screen</div>
+</div>
+    <div id="board" class="ov">
+  <header><h2>LEADERBOARD</h2><button class="btn" id="boardClose" type="button">CLOSE</button></header>
+  <div class="cols">
+    <div class="col"><p class="fine" id="boardTotal"></p><ol id="boardList"></ol></div>
+    <div class="col">
+      <p class="fl" id="boardYou"></p>
+      <form id="boardForm" hidden novalidate>
+        <label id="bNameL">NAME ON THE BOARD<input id="bName" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false"></label>
+        <label>EMAIL, NEEDED FOR YOUR FINISHER CODE<input id="bEmail" type="email" maxlength="120" autocomplete="email" inputmode="email" spellcheck="false"></label>
+        <p class="tiny">By entering your email you agree to get emails from Graybo's Sports Cards and Parlay Bar &amp; Lounge.</p>
+        <button class="btn" id="bSend" type="submit">SUBMIT</button>
+      </form>
+      <p class="fl" id="boardMsg" role="status"></p>
+      <p id="boardCode" hidden></p>
+    </div>
+  </div>
 </div>
 <script src="js/art.js"></script>
 <script src="js/data.js"></script>
