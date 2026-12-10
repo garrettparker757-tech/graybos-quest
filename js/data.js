@@ -53,7 +53,7 @@ for(const p of PROPS)if(p.s)for(let j=0;j<p.h;j++)for(let i=0;i<p.w;i++)SOL[p.y+
 const solidAt=(px,py)=>{const tx=Math.floor(px/TS),ty=Math.floor(py/TS);return tx<0||ty<0||tx>=MW||ty>=MH||SOL[ty][tx]};
 
 /* real image files layered over the pixel world (world px) */
-const FILES=['newdrops.jpg','barscreen.jpg','graybos-logo.png','graybos-logo-white.png','parlay-logo-white.png','parlay-logo-red.png','fanatics-live.png','dcsports.png','highfive.png','gray.jpg','fitz.jpg','duke.jpg','nate.jpg','evan.jpg','duffy.jpg','garrett.jpg','wings.jpg','pizza.jpg','dog.jpg','shop.jpg','studio.jpg','case.jpg','bay.jpg','putting.jpg','exterior.jpg','tradenight.jpg','pete-leaf.jpg','cocktails.jpg','tee.jpg','rip.jpg','owners.jpg','baytv.jpg','bg-parlay.jpg','bg-shop.jpg','hoops.jpg','fourgames.jpg','owners-card.jpg','vintage.jpg','mac.jpg'];
+const FILES=['newdrops.jpg','barscreen.jpg','graybos-logo.png','graybos-logo-white.png','parlay-logo-white.png','parlay-logo-red.png','fanatics-live.png','dcsports.png','highfive.png','gray.jpg','fitz.jpg','duke.jpg','nate.jpg','evan.jpg','duffy.jpg','garrett.jpg','wings.jpg','pizza.jpg','dog.jpg','shop.jpg','studio.jpg','case.jpg','bay.jpg','putting.jpg','exterior.jpg','tradenight.jpg','pete-leaf.jpg','cocktails.jpg','tee.jpg','rip.jpg','bg-parlay.jpg','bg-shop.jpg','hoops.jpg','fourgames.jpg','owners-card.jpg','vintage.jpg','mac.jpg'];
 const DECALS=[
  {img:'graybos-logo.png',x:641,y:3,w:46,h:41,plate:'#ffffff',pad:2},
  {img:'graybos-logo.png',x:881,y:181,w:30,h:25},
@@ -97,7 +97,7 @@ const PORT={bart:{img:'tee.jpg',fy:.15},mac:{img:'mac.jpg',fy:.3},gray:{img:'gra
 const PETE_T="PBA Hall of Famer Pete Weber came to Graybo's Trade Night on December 3, 2026.";
 const CARDS=[
  {id:1,n:'Gray',r:'gold',img:'gray.jpg',fy:.1,t:"Co-owner, and the Graybo on the sign. Ask him what he's chasing.",how:'Find 3 hidden cards, then talk to Gray at the counter.'},
- {id:2,n:'Duke',r:'gold',img:'duke.jpg',fy:.12,t:'Duke Dodson. Co-owner. He turned The Circuit, the old arcade bar, into a sports bar and a card shop under one roof.',how:'Ask Duke about the building, then find the cabinet hidden in the shop.'},
+ {id:2,n:'Duke',r:'gold',img:'duke.jpg',fy:.12,t:'Duke Dodson. Co-owner. The building used to be The Circuit, the old arcade bar. Now it is a sports bar and a card shop under one roof.',how:'Ask Duke about the building, then find the cabinet hidden in the shop.'},
  {id:3,n:'Fitz',r:'gold',img:'fitz.jpg',fy:.1,t:"Co-owner. Ask him what's dropping next week. He already knows.",how:'Show Fitz a binder with 8 cards.'},
  {id:4,n:'Nate',r:'ref',img:'nate.jpg',fy:.05,t:"Hosts Graybo's breaks on Fanatics Live, Monday to Friday, 9AM to 5PM.",how:()=>`Score ${need('break')} in Break Night with Nate in the studio.`},
  {id:5,n:'Evan',r:'ref',img:'evan.jpg',fy:.05,t:"Hosts Graybo's eBay Live streams.",how:'Find Evan by the slab case.'},
@@ -170,7 +170,7 @@ const AMB=[[0,2,5,'up','Regular',["We've had this bay since kickoff. Don't tell 
  [4,22,5,'up','Guest',["We lost trivia by one point last week. One point.","Our team name is a pun I'm not allowed to repeat in here.","Jacob reads the answers like a game show host. I respect it."]],
  [4,13,8,'down','Regular',["Half my group is over at Graybo's. The other half is pretending not to care.","Somebody at the bar just pulled a numbered card and the whole row cheered.","I came for one drink. I've been here for two games."]],
  [7,17,8,'down','Regular',["I'm on Barlay, Parlay's app. Check in here, make your picks off the real odds, play for free food and drinks.","No wagers, free to play, 18 and up. My group chat still takes it way too seriously.","My barlay was perfect until the second half. It's always the second half."]],
- [1,2,26,'up','Guest',["The ParlayTron is why we sit outside. You can hear every snap from here.","Somebody's dog keeps cheering louder than we do.","Best seat in the house is the one with the breeze."]],
+ [1,2,26,'up','Guest',["The ParlayTron is why we sit outside. Best view of the game on the block.","Somebody's dog keeps cheering louder than we do.","Best seat in the house is the one with the breeze."]],
  [5,6,26,'up','Guest',["Turf, string lights and a game on the big screen. Good spot when the weather holds.","I've been told this turf is not for putting. I asked twice.","The putting green's inside, in the back. Out here we just sit."]],
  [0,22,8.5625,'down','Guest',["I'm waiting on my friends. They said ten minutes forty minutes ago.","Order the pizza before kickoff. Learn from me.","I picked this table because it can see three TVs. Strategy."]],
  [6,28,12.5625,'down','Parent',["My kid is over at Graybo's looking at cards. I get the game. Everybody wins.","He just explained what a parallel is. I nodded like I knew.","He says he's 'building a rainbow'. I said great, honey."]],
