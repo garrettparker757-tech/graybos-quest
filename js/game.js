@@ -2,7 +2,7 @@
 const CV=document.getElementById('g'),X=CV.getContext('2d');
 /* The whole game is drawn at the real resolution of the screen it is on. Q = screen pixels per world pixel (a whole number, so pixel art stays crisp). */
 /* GW x GH is the size of the view in world pixels. Landscape and desktop use the classic 320x180. Held upright, the phone becomes a handheld console and the view gets taller and a little closer (see layout()). The mini-games always run on their own 320x180 stage. */
-let GW=VW,GH=VH,UPRIGHT=false;const SWd=()=>GW*SC,SHd=()=>GH*SC;
+let GW=VW,GH=VH,UPRIGHT=false,CPW=1.5,TMINW=0;const SWd=()=>GW*SC,SHd=()=>GH*SC;
 let Q=0,QMAX=matchMedia('(pointer:coarse)').matches?6:8;const setQ=q=>{Q=q;DPR=q/SC;HDC.clear();CV.width=GW*q;CV.height=GH*q;X.setTransform(DPR,0,0,DPR,0,0)};
 const fitQ=()=>{const r=CV.getBoundingClientRect(),w=r.width||960,q=Math.max(3,Math.min(QMAX,Math.ceil(w*(window.devicePixelRatio||1)/GW-.08)));if(q!==Q||CV.width!==GW*q||CV.height!==GH*q)setQ(q)};
 setQ(3);let perfN=0,perfT=0;const TOPM=20;
@@ -23,7 +23,7 @@ if(document.readyState==='complete')setTimeout(loadArt,0);else{addEventListener(
 const IOS_TAB=(()=>{try{return/iPhone|iPod/.test(navigator.userAgent)&&!(navigator.standalone||matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches)&&window.top===window.self}catch(e){return false}})();
 /* how-to lines follow the controls in hand: the console's D-pad held upright, the stick sideways, the keyboard on a computer */
 function setHints(){document.querySelector('#boot .bt-skip').textContent=TOUCH?'TAP TO SKIP':'CLICK OR PRESS ANY KEY TO SKIP';$('revhint').textContent=UPRIGHT?'TAP OR PRESS A':TOUCH?'TAP TO CONTINUE':'PRESS SPACE';
- $('hint').textContent=UPRIGHT?'D-pad to move · A to talk · B for the binder · START for the menu':TOUCH?'Stick to move · A or tap the screen to talk'+(IOS_TAB?' · For full screen: tap Share, then Add to Home Screen':''):'Arrows or WASD to move · Space to talk · B for the binder · Esc for the menu'}
+ $('hint').textContent=UPRIGHT?'D-pad to move · A to talk · B for the binder · MENU to pause':TOUCH?'Stick to move · A or tap the screen to talk'+(IOS_TAB?' · For full screen: tap Share, then Add to Home Screen':''):'Arrows or WASD to move · Space to talk · B for the binder · Esc for the menu'}
 
 /* ---------- sound ---------- */
 let AC=null,muted=false,musT=null,mstep=0;
@@ -92,7 +92,7 @@ const MM=mk(MW,MH);{const m=MM.getContext('2d'),C={p:'#8a7f70',c:'#aab4b8',g:'#3
 /* ---------- state ---------- */
 const KEY='graybos-quest-v3';
 let S={owned:[],flags:{}};
-const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.owned)&&s.flags)S=s}catch(e){}};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.owned)&&s.flags){S=s;if(S.flags.ratBeat&&!S.flags.glitchBeat)S.flags.glitchBeat=S.flags.ratBeat}}catch(e){}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const has=id=>S.owned.includes(id),count=()=>S.owned.length;
 const hasChase=id=>!!(S.chase&&S.chase.includes(id));
@@ -103,7 +103,7 @@ load();if(S.owned.length||S.flags.intro){$('cont').hidden=false;$('cont').parent
 WALK.forEach(w=>{w.x=w.a[0]*16;w.y=w.a[1]*16;w.dir='right'});NPC.forEach(n=>{n.home=n.dir;n.hx=n.x;n.hy=n.y});
 /* you start on the sidewalk lined up with the Graybo's door, since Gray is the first stop */
 const SPAWN=T(36,25);const P={...SPAWN,dir:'up',f:0,ft:0,moving:false};applyDoors();
-let RAT=null,wheelSpin=0;
+let wheelSpin=0,humStep=-1;
 const legs=()=>['wonBreak','wonRush','wonPutt'].filter(k=>S.flags[k]).length;
 /* what each character has for you right now: '!' = go talk, '.' = come back later, '' = done */
 function mark(id){const f=S.flags;if(finalePhase()&&(id==='gray'||id==='fitz'||id==='duke'))return id==='fitz'?'!':'';switch(id){
@@ -126,7 +126,7 @@ const placeMap=()=>{if(UPRIGHT)return;const tr=$('tools').getBoundingClientRect(
 const finalePhase=()=>count()===TOTAL-1&&!has(COMPLETE);
 const FIN_SPOT={x:11*16,y:24.4*16};
 function objective(){if(hold&&OB)return OB;const f=S.flags,by=id=>NPC.find(n=>n.id===id),d=t=>Math.hypot(t.x-P.x,t.y-P.y);
- if(RAT&&RAT.show)return{t:RAT,s:'THE PACK RAT!'};
+ if(GLITCH&&GLITCH.show&&!GLITCH.fin)return{t:GLITCH,s:'GLITCH!'};
  if(!f.metGray)return{t:by('gray'),s:"FIND GRAY AT THE GRAYBO'S COUNTER"};
  const left=PICK.filter(p=>!has(p.id)&&!(hold&&hold.id===p.id));
  if(!has(1)){if(hiddenFound()>=3||!left.length)return{t:by('gray'),s:'GO BACK TO GRAY FOR HIS CARD'};return{t:left.sort((a,b)=>d(a)-d(b))[0],s:`FIND LOOSE CARDS ${hiddenFound()}/3. FOLLOW THE ARROW`,soft:1}}
@@ -186,7 +186,7 @@ CV.addEventListener('pointerdown',e=>{e.preventDefault();unlock();const[x,y]=gpo
  else if(mode==='world'){if(TOUCH&&!UPRIGHT&&e.pointerType!=='mouse'&&innerWidth>innerHeight&&x<GW*.42){const st=$('stick');st.style.left=(e.clientX-st.offsetWidth/2)+'px';st.style.top=(e.clientY-st.offsetHeight/2)+'px';st.style.bottom='auto';fl={id:e.pointerId,cx:e.clientX,cy:e.clientY,t:performance.now(),moved:0,gx:x,gy:y};return}tapWorld(x,y)}
  else hit.a=true});
 let fl=null,tapT=null;
-function tapWorld(x,y){const wx=cam.x+x,wy=cam.y+y,t=NPC.concat(OBJ,TALKERS).find(t=>Math.abs(t.x+8-wx)<13&&wy>t.y-16&&wy<t.y+18&&Math.hypot(t.x-P.x,t.y-P.y)<48);if(t)tapT=t;else hit.a=true}
+function tapWorld(x,y){const wx=cam.x+x,wy=cam.y+y,t=NPC.concat(OBJ,TALKERS).find(t=>!(t.back&&!S.flags.backOpen)&&Math.abs(t.x+8-wx)<13&&wy>t.y-16&&wy<t.y+18&&Math.hypot(t.x-P.x,t.y-P.y)<48);if(t)tapT=t;else hit.a=true}
 CV.addEventListener('pointermove',e=>{if(fl&&e.pointerId===fl.id){const dx=e.clientX-fl.cx,dy=e.clientY-fl.cy;fl.moved=Math.max(fl.moved,Math.hypot(dx,dy));stickSet(dx,dy);return}if(mode!=='scene'||!scene)return;const[x,y]=gpos(e),s=scene;if(s.k==='break'&&s.tx!=null)s.tx=x;if(s.k==='putt'&&s.drag){s.drag.x=x;s.drag.y=y}});
 const pup=e=>{if(fl&&e.pointerId===fl.id){stickSet(0,0);const st=$('stick');st.style.left=st.style.top=st.style.bottom='';if(fl.moved<10&&performance.now()-fl.t<300)tapWorld(fl.gx,fl.gy);fl=null;return}if(mode==='scene'&&scene){if(scene.k==='break')scene.tx=null;if(scene.k==='putt'&&scene.drag)scene.rel=1}};
 CV.addEventListener('pointerup',pup);CV.addEventListener('pointercancel',pup);
@@ -194,7 +194,9 @@ CV.addEventListener('pointerup',pup);CV.addEventListener('pointercancel',pup);
 /* ---------- drawing helpers ---------- */
 let TQ=[],shake=0,stopT=0;
 const txt=(s,x,y,col='#FFF4E8',al='left',size=8)=>TQ.push([s,x,y,col,al,size]);
-function flushText(){for(const[s,x,y,col,al,size]of TQ){X.font=`${size*SC}px "Press Start 2P",monospace`;X.textAlign=al;X.textBaseline='alphabetic';X.fillStyle='#000a';X.fillText(s,x*SC+2,y*SC+2);X.fillStyle=col;X.fillText(s,x*SC,y*SC)}TQ=[];X.textAlign='left'}
+/* TMIN: the smallest text size allowed right now, so nothing on the upright console drops under about 10 CSS px */
+let TMIN=0;
+function flushText(){for(let[s,x,y,col,al,size]of TQ){size=Math.max(size,TMIN);X.font=`${size*SC}px "Press Start 2P",monospace`;X.textAlign=al;X.textBaseline='alphabetic';X.fillStyle='#000a';X.fillText(s,x*SC+2,y*SC+2);X.fillStyle=col;X.fillText(s,x*SC,y*SC)}TQ=[];X.textAlign='left'}
 const plate=(x,y,w,h,col='#000b')=>{X.fillStyle=col;X.fillRect(x*SC,y*SC,w*SC,h*SC)};
 const shakeOn=()=>{X.save();if(shake>0&&!CALM){X.fillStyle='#000';X.fillRect(0,0,960,540);X.translate(Math.round(rnd(-2,2))*SC,Math.round(rnd(-2,2))*SC)}},shakeOff=()=>X.restore();
 let parts=[],floats=[];
@@ -206,7 +208,7 @@ function fxUpdate(dt){for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*d
 let mode='title',scene=null,toastT=0,postT=0,tm=0;
 function toast(s){$('toast').textContent=s;$('toast').classList.add('on');toastT=2.4}
 const seenArea={};
-function postcard(area){const f=AREA_PHOTO[area];if(!f||seenArea[area])return;seenArea[area]=1;const el=$('post');el.querySelector('img').src='assets/'+f;el.querySelector('div').textContent='THE REAL '+area.replace("GRAYBO'S SPORTS CARDS","GRAYBO'S").replace('THE ','');el.classList.add('on');postT=TOUCH&&!UPRIGHT?3:4.5}
+function postcard(area){const f=AREA_PHOTO[area];if(!f||seenArea[area])return;seenArea[area]=1;const el=$('post');el.querySelector('img').src='assets/'+f;el.querySelector('div').textContent='THE REAL '+area.replace("GRAYBO'S SPORTS CARDS","GRAYBO'S").replace('THE ','');el.classList.add('on');postT=TOUCH?3:4.5}
 const VOICE={_t:560,gray:300,fitz:360,duke:240,nate:270,evan:420,duffy:230,mac:460,garrett:380,jacob:500,bart:620,host:680,cook:330,trivia:500};
 let D={q:[],cur:null,shown:0,sel:0,done:null,por:null};
 function talk(lines,done,por){D.q=lines.slice();D.done=done||null;D.por=por||null;mode='dlg';const pc=$('dlg').querySelector('.por');if(por){pc.style.display='';drawPortrait(pc.getContext('2d'),por)}else pc.style.display='none';nextLine()}
@@ -293,15 +295,16 @@ $('big').onclick=closeBig;$('big').addEventListener('pointermove',e=>{const cv=$
 /* ---------- world ---------- */
 let cam={x:0,y:0,lx:0,ly:0,snap:true},near=null,lastArea='',fdt=.016;
 const REACH=27;
-let hold=null;const THUMB={};const cardThumb=id=>{if(!THUMB[id]){const cv=mk(120,168);drawCard(cv.getContext('2d'),CARD[id],.6);THUMB[id]=cv}return THUMB[id]};
+let hold=null;const THUMB={};const BIGT={},bigThumb=id=>{if(!BIGT[id]){const cv=mk(300,420);drawCard(cv.getContext('2d'),CARD[id],.6);BIGT[id]=cv}return BIGT[id]};const cardThumb=id=>{if(!THUMB[id]){const cv=mk(120,168);drawCard(cv.getContext('2d'),CARD[id],.6);THUMB[id]=cv}return THUMB[id]};
 function worldUpdate(dt){
  if(hold){hold.t-=dt;P.dir='down';P.moving=false;P.f=0;if(hold.t<=0){const id=hold.id;hold=null;give(id)}return}
- /* story beats: the Pack Rat shows up at 8, 16 and 24 cards; at 32 the crew moves out to the patio */
- ratUpdate(dt);
- if(!RAT&&mode==='world'){const tier=[8,16,24].filter(n=>count()>=n).length;if(tier>(S.flags.ratBeat||0)){S.flags.ratBeat=tier;save();ratBeat(tier)}}
+ /* story beats: Glitch flickers past at 8, 16 and 24 cards; at 32 the crew moves out to the patio */
+ glitchUpdate(dt);if(mode!=='world')return;
+ if(!GLITCH&&!beatDue&&mode==='world'){const tier=[8,16,24].filter(n=>count()>=n).length;if(tier>(S.flags.glitchBeat||0)){S.flags.glitchBeat=tier;save();glitchBeat(tier)}}
  {const fp=finalePhase();for(const n of NPC){const sp=FIN_CREW[n.id];if(!sp)continue;if(fp){n.x=sp.x;n.y=sp.y;n.home='right'}else{n.x=n.hx;n.y=n.hy;n.home=n.id==='duke'?'left':'down'}}
   if(fp&&!FIN&&mode==='world'&&Math.hypot(P.x-FIN_SPOT.x,P.y-FIN_SPOT.y)<64){startFinale();return}}
- if(S.flags.doneShown&&!hasChase('C3')){const nst=OBJ.find(o=>o.id==='nest');if(Math.hypot(nst.x-P.x,nst.y-P.y)<70&&(tm%1.6)<dt)beep(110,.18,'triangle',.02,-30)}
+ /* after the binder: Glitch hums a little tune inside the old cabinet */
+ if(S.flags.doneShown&&!hasChase('C3')){const ac=OBJ.find(o=>o.id==='arcade'),d=Math.hypot(ac.x-P.x,ac.y-P.y);if(d<90){const st=(tm*4|0);if(st!==humStep){humStep=st;const n=[72,76,79,84,79,76,74,0][st%8];if(n)beep(hz(n),.12,'triangle',.022*(1-d/90))}}}
  S.px=Math.round(P.x);S.py=Math.round(P.y);
  let vx=(keys.right?1:0)-(keys.left?1:0),vy=(keys.down?1:0)-(keys.up?1:0);
  P.moving=!!(vx||vy);if(vx&&vy){vx*=.707;vy*=.707}
@@ -309,15 +312,15 @@ function worldUpdate(dt){
  const sp=70*dt;
  const can=(x,y)=>!solidAt(x-4,y-2)&&!solidAt(x+4,y-2)&&!solidAt(x-4,y+2)&&!solidAt(x+4,y+2)&&!NPC.some(n=>Math.abs(n.x+8-x)<10&&Math.abs(n.y+12-y)<7)&&!STAND.some(n=>Math.abs(n.x+8-x)<(n.L.kid?7:9)&&Math.abs(n.y+12-y)<6);
  // move, and slide around corners so narrow gaps do not need pixel-perfect lining up
- if(vx){const fx=P.x+8,fy=P.y+13;if(can(fx+vx*sp,fy))P.x+=vx*sp;else if(!vy)for(let o=1;o<=8;o++){if(can(fx+vx*sp,fy-o)&&can(fx,fy-o)){P.y-=Math.min(sp,o);break}if(can(fx+vx*sp,fy+o)&&can(fx,fy+o)){P.y+=Math.min(sp,o);break}}}
- if(vy){const fx=P.x+8,fy=P.y+13;if(can(fx,fy+vy*sp))P.y+=vy*sp;else if(!vx)for(let o=1;o<=8;o++){if(can(fx-o,fy+vy*sp)&&can(fx-o,fy)){P.x-=Math.min(sp,o);break}if(can(fx+o,fy+vy*sp)&&can(fx+o,fy)){P.x+=Math.min(sp,o);break}}}
+ if(vx){const fx=P.x+8,fy=P.y+13;if(can(fx+vx*sp,fy))P.x+=vx*sp;else if(!vy)for(let o=1;o<=10;o++){if(can(fx+vx*sp,fy-o)&&can(fx,fy-o)){P.y-=Math.min(sp,o);break}if(can(fx+vx*sp,fy+o)&&can(fx,fy+o)){P.y+=Math.min(sp,o);break}}}
+ if(vy){const fx=P.x+8,fy=P.y+13;if(can(fx,fy+vy*sp))P.y+=vy*sp;else if(!vx)for(let o=1;o<=10;o++){if(can(fx-o,fy+vy*sp)&&can(fx-o,fy)){P.x-=Math.min(sp,o);break}if(can(fx+o,fy+vy*sp)&&can(fx+o,fy)){P.x+=Math.min(sp,o);break}}}
  if(P.moving){P.ft+=dt;if(P.ft>.12){P.ft=0;P.f++;if(P.f%2===0){parts.push({x:P.x+8+rnd(-2,2),y:P.y+15,vx:rnd(-6,6),vy:-8,life:.25,col:'#00000030'});sfx.step()}}}else{P.f=0;P.ft=0}
  for(const w of WALK){const ax=w.a[0]*16,ay=w.a[1]*16,bx=w.b[0]*16,by=w.b[1]*16,ph=w.t%2,u=ph<1?ph:2-ph,nx=ax+(bx-ax)*u,ny=ay+(by-ay)*u;w.dir=(ph<1)===(bx>ax)?'right':'left';w.stop=Math.hypot(nx-P.x,ny-P.y)<20;if(!w.stop)w.t+=dt*w.sp;w.x=nx;w.y=ny}
  for(const s of SERVERS){const near=Math.hypot(s.x-P.x,s.y-P.y);s.stop=near<22;if(!s.stop){const t=s.path[s.k],tx=t[0]*16,ty=t[1]*16,dx=tx-s.x,dy=ty-s.y,dd=Math.hypot(dx,dy),st=s.sp*dt;if(dd<=st){s.x=tx;s.y=ty;s.k=(s.k+1)%s.path.length}else{s.x+=dx/dd*st;s.y+=dy/dd*st;s.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}}
   if(s.stop){const dx=P.x-s.x,dy=P.y-s.y;s.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}
   if(near<34&&!S.flags['srv'+s.i]){S.flags['srv'+s.i]=1;save();if(!has(32)&&[0,1,2].every(i=>S.flags['srv'+i]))S.flags.srvPending=s.i+1}}
  /* the third server you pass stops and hands over the Floor Crew card, so it never just appears */
- if(S.flags.srvPending&&mode==='world'&&!has(32)&&!hold){const sv=SERVERS[(S.flags.srvPending-1)%3];S.flags.srvPending=0;LOOK._t=sv.L;talk([['Server',"Hey, you're the one collecting the house set? The floor crew signed one for you. Don't spill on it."]],()=>give(32),'_t');return}
+ if(S.flags.srvPending&&mode==='world'&&!has(32)&&!hold){const sv=SERVERS[(S.flags.srvPending-1)%3];S.flags.srvPending=0;LOOK._t=sv.L;talk([['Server',"Card collector, right? The floor crew signed one for you. Don't spill on it."]],()=>give(32),'_t');return}
  for(const t of TALKERS)t.close=Math.hypot(P.x-t.x,P.y-t.y)<(t.amb?30:40);
  for(const n of STAND){if(!n.home)n.home=n.dir;const dx=P.x-n.x,dy=P.y-n.y;n.dir=n.close?(Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')):n.home}
  for(const n of NPC){const dx=P.x-n.x,dy=P.y-n.y;n.close=Math.hypot(dx,dy)<46&&(!n.back||S.flags.backOpen);n.dir=n.close&&n.id!=='duffy'?(Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')):n.home}
@@ -325,7 +328,7 @@ function worldUpdate(dt){
  for(const p of PICK)if(!has(p.id)&&Math.abs(p.x-P.x)<12&&Math.abs(p.y+8-(P.y+12))<12){burst(p.x+8,p.y+8,14,['#F0C75E','#fff6c2','#58C7D8','#F067A6'],60);hold={id:p.id,t:.95};[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16,'square',.05),i*110));buzz(30);break}
  if(S.flags.pete)for(const p of PINS)if(!S.flags['pin'+p.i]&&Math.abs(p.x-P.x)<12&&Math.abs(p.y+8-(P.y+12))<12){S.flags['pin'+p.i]=1;save();sfx.pick();burst(p.x+8,p.y+8,10,['#f6f6f3','#D9432E','#F0C75E'],55);float(`PIN ${pinsFound()}/3`,p.x+8,p.y-2,'#fff')}
  const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[P.dir],ax=P.x+8+d[0]*14,ay=P.y+11+d[1]*14;
- near=null;let best=REACH;for(const t of NPC.concat(OBJ)){if(t.secret&&!S.flags.doneShown)continue;const dd=Math.hypot(t.x+8-ax,t.y+9-ay);if(dd<best){best=dd;near=t}}
+ near=null;let best=REACH;for(const t of NPC.concat(OBJ)){if(t.secret&&!S.flags.doneShown)continue;if(t.back&&!S.flags.backOpen)continue;const dd=Math.hypot(t.x+8-ax,t.y+9-ay);if(dd<best){best=dd;near=t}}
  if(!near){let b2=REACH+3;for(const t of TALKERS){const dd=Math.hypot(t.x+8-ax,t.y+(t.amb?13:9)-ay);if(dd<b2){b2=dd;near=t}}}
  if(tapT){const t=tapT;tapT=null;hit.a=false;const dx=t.x-P.x,dy=t.y-P.y;P.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');sfx.ok();interact(t);return}
  if(take('a')&&near&&mode==='world'){sfx.ok();interact(near)}
@@ -351,14 +354,15 @@ function drawTron(cx,cy){const T=TRON,x=(T.x-cx)*SC,y=(T.y-cy)*SC,w=T.w*SC,h=T.h
  X.fillStyle='#e9f5e9';for(let i=1;i<11;i++)X.fillRect(x+i*w/11,y+4,2,h-8);X.fillRect(x+4,y+4,w-8,2);X.fillRect(x+4,y+h-6,w-8,2);
  const ball=.5+.4*Math.sin(tm*.35);for(let k=0;k<10;k++){const side=k<5,px=x+w*(ball+(side?-.05:.05)+.03*Math.sin(tm*1.3+k)+(k%5-2)*.012),py=y+h*(.2+(k%5)*.15+.03*Math.cos(tm*1.1+k));X.fillStyle='#0b0b0d';X.beginPath();X.arc(px,py,5,0,7);X.fill();X.fillStyle=side?'#D9432E':'#f6f6f3';X.beginPath();X.arc(px,py,3.8,0,7);X.fill();X.fillStyle='#ffffff66';X.beginPath();X.arc(px-1.2,py-1.4,1.2,0,7);X.fill()}
  X.fillStyle='#8a4b22';X.beginPath();X.ellipse(x+w*ball+17,y+h*.5+2,4.6,2.8,-.4,0,7);X.fill();
- X.fillStyle='#000c';X.fillRect(x+8,y+h-34,w*.5,24);X.fillStyle='#D9432E';X.fillRect(x+8,y+h-34,8,24);X.font='12px "Press Start 2P",monospace';X.fillStyle='#fff';X.fillText('HOME 14  AWAY 10',x+24,y+h-17);
+ if(UPRIGHT){X.fillStyle='#000c';X.fillRect(x+8,y+h-38,w*.55,30);X.fillStyle='#D9432E';X.fillRect(x+8,y+h-38,8,30);X.font='20px "Press Start 2P",monospace';X.fillStyle='#fff';X.fillText('14 - 10',x+24,y+h-14)}else{X.fillStyle='#000c';X.fillRect(x+8,y+h-34,w*.5,24);X.fillStyle='#D9432E';X.fillRect(x+8,y+h-34,8,24);X.font='12px "Press Start 2P",monospace';X.fillStyle='#fff';X.fillText('HOME 14  AWAY 10',x+24,y+h-17)}
  /* finale: the big screen flips through your binder, page by page */
- if(FIN){X.fillStyle='#0b0d12';X.fillRect(x,y,w,h);const ids=S.owned.filter(i=>i!==COMPLETE),k=Math.floor(FIN.t*5);X.imageSmoothingEnabled=true;for(const j of[-1,1,0]){const id=ids[((k+j)%ids.length+ids.length)%ids.length],th=cardThumb(id),ch=h*(j?.72:.9),cw=ch*5/7,fl=j?1:Math.abs(Math.cos(((FIN.t*5)%1)*Math.PI*.5)),cx0=x+w/2+j*w*.3-cw*fl/2,cy0=y+(h-ch)/2;X.globalAlpha=j?.55:1;X.drawImage(th,cx0,cy0,cw*fl,ch)}X.globalAlpha=1;X.font='9px "Press Start 2P",monospace';X.fillStyle='#F0C75E';X.textAlign='left';X.fillText('YOUR BINDER',x+8,y+15);X.textAlign='right';X.fillText(ids.length+'/'+TOTAL,x+w-8,y+15);X.textAlign='left'}
+ if(FIN){X.fillStyle='#0b0d12';X.fillRect(x,y,w,h);const ids=S.owned.filter(i=>i!==COMPLETE),k=Math.floor(FIN.t*2.5);X.imageSmoothingEnabled=true;for(const j of[-1,1,0]){const id=ids[((k+j)%ids.length+ids.length)%ids.length],th=cardThumb(id),ch=h*(j?.74:.96),cw=ch*5/7,fl=j?1:Math.abs(Math.cos(((FIN.t*2.5)%1)*Math.PI*.5)),cx0=x+w/2+j*w*.33-cw*fl/2,cy0=y+(h-ch)/2;X.globalAlpha=j?.5:1;X.drawImage(th,cx0,cy0,cw*fl,ch)}X.globalAlpha=1;
+  if(FIN.hi){X.fillStyle='#000c';X.fillRect(x,y+h*.3,w,h*.4);X.font=(UPRIGHT?'18px':'14px')+' "Press Start 2P",monospace';X.textAlign='center';X.fillStyle=Math.sin(tm*10)>0?'#F0C75E':'#7ef0ff';X.fillText('NEW HIGH SCORE',x+w/2,y+h*.47);X.fillStyle='#fff';X.fillText('GLITCH',x+w/2,y+h*.64);X.textAlign='left'}}
  const g=X.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#ffffff26');g.addColorStop(.45,'#ffffff00');X.fillStyle=g;X.fillRect(x,y,w,h);
- X.font='13px "Press Start 2P",monospace';X.textAlign='center';X.fillStyle='#F0C75E';X.fillText('PARLAYTRON',x+w/2,y+h+19);X.textAlign='left'}
+ X.font=(UPRIGHT?'20px':'13px')+' "Press Start 2P",monospace';X.textAlign='center';X.fillStyle='#F0C75E';X.fillText(FIN?'YOUR BINDER':'PARLAYTRON',x+w/2,y+h+(UPRIGHT?21:19));X.textAlign='left'}
 function drawPergola(cx,cy){const x0=(17*16+2-cx)*SC,x1=(30*16-2-cx)*SC,y0=(23*16-10-cy)*SC,y1=(26*16+8-cy)*SC;if(x1<0||x0>SWd()||y0>SHd()+20||y1<-40)return;
  X.fillStyle='#14141633';for(let x=x0+40;x<x1-20;x+=44)X.fillRect(x,y0,5,y1-y0);X.fillStyle='#141416';X.fillRect(x0,y0,x1-x0,7);X.fillRect(x0,y1-14,x1-x0,14);X.fillRect(x0,y0,7,y1-y0);X.fillRect(x1-7,y0,7,y1-y0);
- const mx=(x0+x1)/2,my=y1-20;X.font='800 22px "Arial Narrow","Helvetica Neue",Arial,sans-serif';X.textAlign='center';try{X.letterSpacing='3px'}catch(e){}X.fillStyle='#000';X.fillText("PARLAY AT GRAYBO'S",mx+2,my+2);X.fillStyle='#ece9e2';X.fillText("PARLAY AT GRAYBO'S",mx,my);try{X.letterSpacing='0px'}catch(e){}X.textAlign='left'}
+ const mx=(x0+x1)/2,my=y1-20;X.font='800 22px "Arial Narrow","Helvetica Neue",Arial,sans-serif';X.textAlign='center';try{X.letterSpacing='3px'}catch(e){}X.fillStyle='#000';X.fillText('PARLAY PATIO',mx+2,my+2);X.fillStyle='#ece9e2';X.fillText('PARLAY PATIO',mx,my);try{X.letterSpacing='0px'}catch(e){}X.textAlign='left'}
 function glow(x,y,r,col,a){const g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);X.fillStyle=g;X.fillRect(x-r,y-r,r*2,r*2)}
 /* each character's signature move, so you can tell who is who at a glance */
 function npcFx(n){const x=Math.round(n.x),y=Math.round(n.y),sk=LOOK[n.id].skin;switch(n.id){
@@ -392,9 +396,10 @@ function worldDraw(){objT-=fdt;if(objT<=0||!OB){OB=objective();objT=.35}
  for(const[fx,fy]of[[32,7],[37,9]]){ell(X,fx*16+8.5,fy*16+8,2.4,1.1,'#17131a');golfFlag(fx*16+8.5,fy*16+8,17)}
  /* the prize wheel spins for real */
  {const wx=57*16+9,wy=6*16+15;if(Math.abs(wx-cam.x-GW/2)<GW){ell(X,wx,wy,9,9,'#17181b');for(let k=0;k<8;k++){X.fillStyle=GB[k];X.beginPath();X.moveTo(wx,wy);X.arc(wx,wy,8,k*Math.PI/4+wheelAng,(k+1)*Math.PI/4+wheelAng);X.fill()}ell(X,wx,wy,1.5,1.5,'#fff');R(X,wx-1,wy-11,3,4,'#D9432E')}}
- /* after the binder is done: the Pack Rat's nest under the patio picnic table */
- if(S.flags.doneShown){const n=OBJ.find(o=>o.id==='nest'),bx=n.x+2,by=n.y+6;R(X,bx,by,13,9,'#b98a55');R(X,bx,by,13,2,'#e0bb8a');R(X,bx+5,by,2,9,'#8a6238');if(!hasChase('C3')){X.strokeStyle='#e7a7b4';X.lineWidth=.8;X.beginPath();X.moveTo(bx+13,by+7);X.quadraticCurveTo(bx+17,by+7+Math.sin(tm*3)*2,bx+18,by+3);X.stroke();X.globalAlpha=.6+.4*Math.sin(tm*2);X.font='5px "Press Start 2P",monospace';X.fillStyle='#fff';X.fillText('z',bx+10,by-3-((tm*8)%6));X.globalAlpha=1}}
- for(const n of NPC){const pu=.5+.5*Math.sin(tm*3+n.x);E.strokeStyle=n.x<35*16?`rgba(217,67,46,${.35+.4*pu})`:`rgba(88,199,216,${.35+.4*pu})`;E.lineWidth=1;E.beginPath();E.ellipse(Math.round(n.x)+8,Math.round(n.y)+15,8,3.5,0,0,7);E.stroke()}
+ /* after the binder is done: Glitch is home in the old arcade cabinet, and the screen glows */
+ if(S.flags.doneShown&&!hasChase('C3')){const ac=OBJ.find(o=>o.id==='arcade');X.globalCompositeOperation='lighter';glowW(ac.x+8,ac.y-6,16+Math.sin(tm*3)*3,'126,240,255',.35);X.globalCompositeOperation='source-over'}
+ coinsDraw();
+ for(const n of NPC){if(n.back&&!S.flags.backOpen)continue;const pu=.5+.5*Math.sin(tm*3+n.x);E.strokeStyle=n.x<35*16?`rgba(217,67,46,${.35+.4*pu})`:`rgba(88,199,216,${.35+.4*pu})`;E.lineWidth=1;E.beginPath();E.ellipse(Math.round(n.x)+8,Math.round(n.y)+15,8,3.5,0,0,7);E.stroke()}
  const all=AMB.map(a=>({...a,amb:1})).concat(SEATOV,WALK.map(w=>({L:w.L,x:w.x,y:w.y,dir:w.dir,f:w.stop?0:(tm*7|0)})),SERVERS.map(s=>({L:s.L,x:s.x,y:s.y,dir:s.dir,f:s.stop?0:(tm*7|0)})),STAND.map(s=>({L:s.L,x:s.x,y:s.y,dir:s.dir,f:0})),NPC.map(n=>({L:LOOK[n.id],x:n.x,y:n.y,dir:n.dir,f:0,npc:n})),[{L:LOOK.player,x:P.x,y:P.y,dir:P.dir,f:P.moving?P.f+1:0}]).sort((a,b)=>a.y-b.y);
  for(const n of NPC)npcFx(n);
  sparks();
@@ -402,33 +407,38 @@ function worldDraw(){objT-=fdt;if(objT<=0||!OB){OB=objective();objT=.35}
  for(const t of TALKERS)if(t.close&&mode==='world')drawMark(t,'.',t.L.kid?-6:t.amb?-2:2);
  finaleDraw(cx,cy);
  lowOff();
- for(const e of all){if(e.ov){if(e.px-cx>-64&&e.px-cx<VW+16){lowOn();X.translate(-cx,-cy);SEATBACK[e.ov](X,e.px,e.py,e.w);lowOff()}continue}const sx=(e.x+8-cx)*SC;if(sx<-40||sx>SWd()+40)continue;const still=!(e.f>0),o={blink:(tm+e.x*.37)%3.7<.13,breath:still&&Math.sin(tm*2.4+e.x)>0,talk:mode==='dlg'&&(e.npc?D.por===e.npc.id:D.por==='_t'&&LOOK._t===e.L)&&D.cur&&D.shown<D.cur.text.length&&Math.sin(tm*20)>0};
+ for(const e of all){if(CRED&&!e.ov&&(e.y>27.5*16||e.L===LOOK.player))continue;if(e.ov){if(e.px-cx>-64&&e.px-cx<VW+16){lowOn();X.translate(-cx,-cy);SEATBACK[e.ov](X,e.px,e.py,e.w);lowOff()}continue}const sx=(e.x+8-cx)*SC;if(sx<-40||sx>SWd()+40)continue;const still=!(e.f>0),o={blink:(tm+e.x*.37)%3.7<.13,breath:still&&Math.sin(tm*2.4+e.x)>0,talk:mode==='dlg'&&(e.npc?D.por===e.npc.id:D.por==='_t'&&LOOK._t===e.L)&&D.cur&&D.shown<D.cur.text.length&&Math.sin(tm*20)>0};
   if(e.amb){if(e.legs)o.sit=1;drawHD(X,e.L,sx,(e.y+16-cy)*SC,e.dir,0,e.legs?2:1,o)}else drawHD(X,e.L,sx,(e.y+15-cy)*SC,e.dir,e.f||0,0,o)}
  if(hold){const hc=CARD[hold.id],r=RAR[hc.r],x=(P.x+8-cx)*SC,y=(P.y-22-cy)*SC-Math.sin(Math.min(1,(.95-hold.t)*4)*1.57)*18;X.globalCompositeOperation='lighter';glow(x,y,70,'255,220,120',.5);X.globalCompositeOperation='source-over';const th=cardThumb(hold.id);X.imageSmoothingEnabled=true;X.drawImage(th,x-26,y-36,52,73)}
+ /* the day goes by as the binder fills: late afternoon, game time, then night under the lights */
+ const night=clamp((count()-10)/23,0,1);if(night>0){X.fillStyle=`rgba(14,18,52,${(night*.16).toFixed(3)})`;X.fillRect(0,0,SWd(),SHd())}
  // light
  X.fillStyle='rgba(18,22,44,.16)';X.fillRect((16-cx)*SC,(48-cy)*SC,30*16*SC,18*16*SC);X.fillRect((31*16-cx)*SC,(18*16-cy)*SC,8*16*SC,3*16*SC);
  X.globalCompositeOperation='lighter';
- for(const g of GLOWS)glow((g.x-cx)*SC,(g.y-cy)*SC,g.r*SC,g.col,g.a*(.85+.15*Math.sin(tm*3+g.x)));
+ for(const g of GLOWS)glow((g.x-cx)*SC,(g.y-cy)*SC,g.r*SC,g.col,g.a*(1+night*.8)*(.85+.15*Math.sin(tm*3+g.x)));
  for(const tv of TVS)glow((tv.x+tv.w/2-cx)*SC,(tv.y+tv.h+14-cy)*SC,34*SC,'120,190,255',.1);
  glow((TRON.x+TRON.w/2-cx)*SC,(TRON.y+TRON.h+30-cy)*SC,70*SC,'130,220,150',.13);
  {const g=NPC.find(n=>n.id==='garrett');if(g&&(tm%4)<.14)glow((g.x+8-cx)*SC,(g.y+4-cy)*SC,70,'255,255,255',.9)}
  X.globalCompositeOperation='source-over';
  // patio string lights
  for(let s=0;s<3;s++){const x0=(8+s*160-cx)*SC,x1=(8+(s+1)*160-cx)*SC,y0=(23*16+6-cy)*SC;if(x1<0||x0>SWd()||y0>SHd()+20||y0<-80)continue;X.strokeStyle='#17131a';X.lineWidth=2;X.beginPath();for(let i=0;i<=20;i++){const u=i/20,px=x0+(x1-x0)*u,py=y0+Math.sin(u*Math.PI)*34;i?X.lineTo(px,py):X.moveTo(px,py)}X.stroke();
-  for(let i=1;i<10;i++){const u=i/10,px=x0+(x1-x0)*u,py=y0+Math.sin(u*Math.PI)*34+5,tw=.6+.4*Math.sin(tm*2.5+i*1.7+s);X.globalCompositeOperation='lighter';glow(px,py,22,'255,220,130',.35*tw);X.globalCompositeOperation='source-over';X.fillStyle='#17131a';X.fillRect(px-1.5,py-7,3,4);X.fillStyle='#fff3c4';X.beginPath();X.ellipse(px,py,3.4,4.4,0,0,7);X.fill();X.fillStyle='#ffffffaa';X.beginPath();X.arc(px-1,py-1.4,1.1,0,7);X.fill()}}
- {const x=(866-cx)*SC,y=(166-cy)*SC;if(x>-80&&x<SWd()&&y>-40&&y<SHd()){const on=Math.sin(tm*4)>-.3;X.fillStyle='#17131a';X.fillRect(x,y,54,20);X.fillStyle=on?'#ff3b3b':'#5a1c1c';X.fillRect(x+2,y+2,50,16);X.font='10px "Press Start 2P",monospace';X.fillStyle='#fff';X.textAlign='center';X.fillText('ON AIR',x+27,y+15);X.textAlign='left'}}
- {const x=(44*16-cx)*SC,y=(20*16-8-cy)*SC;if(x>-100&&x<SWd()&&y>-60&&y<SHd()){X.textAlign='center';X.font='9px "Press Start 2P",monospace';X.fillStyle='#F0C75E';X.fillText('NEW DROPS',x+48,y+23);X.font='600 13px Oswald,"Arial Narrow",Arial,sans-serif';X.fillStyle='#fff';X.fillText('@graybos_cards',x+48,y+41);X.textAlign='left'}}
+  for(let i=1;i<10;i++){const u=i/10,px=x0+(x1-x0)*u,py=y0+Math.sin(u*Math.PI)*34+5,tw=.6+.4*Math.sin(tm*2.5+i*1.7+s);X.globalCompositeOperation='lighter';glow(px,py,22,'255,220,130',.35*tw*(1+night));X.globalCompositeOperation='source-over';X.fillStyle='#17131a';X.fillRect(px-1.5,py-7,3,4);X.fillStyle='#fff3c4';X.beginPath();X.ellipse(px,py,3.4,4.4,0,0,7);X.fill();X.fillStyle='#ffffffaa';X.beginPath();X.arc(px-1,py-1.4,1.1,0,7);X.fill()}}
+ /* ON AIR light, on the studio wall */
+ {const x=(850-cx)*SC,y=(101-cy)*SC,bw=UPRIGHT?124:54,bh=UPRIGHT?32:20;if(x>-130&&x<SWd()&&y>-40&&y<SHd()){const on=Math.sin(tm*4)>-.3;X.fillStyle='#17131a';X.fillRect(x,y,bw,bh);X.fillStyle=on?'#ff3b3b':'#5a1c1c';X.fillRect(x+2,y+2,bw-4,bh-4);X.font=(UPRIGHT?20:10)+'px "Press Start 2P",monospace';X.fillStyle='#fff';X.textAlign='center';X.fillText('ON AIR',x+bw/2,y+bh/2+(UPRIGHT?10:5));X.textAlign='left'}}
+ {const x=(44*16-cx)*SC,y=(20*16-8-cy)*SC;if(UPRIGHT&&x>-100&&x<SWd()&&y>-60&&y<SHd()){X.textAlign='center';X.font='19px "Press Start 2P",monospace';X.fillStyle='#F0C75E';X.fillText('NEW',x+48,y+24);X.fillText('DROPS',x+48,y+47);X.textAlign='left'}else if(x>-100&&x<SWd()&&y>-60&&y<SHd()){X.textAlign='center';X.font='9px "Press Start 2P",monospace';X.fillStyle='#F0C75E';X.fillText('NEW DROPS',x+48,y+23);X.font='600 13px Oswald,"Arial Narrow",Arial,sans-serif';X.fillStyle='#fff';X.fillText('@graybos_cards',x+48,y+41);X.textAlign='left'}}
  drawPergola(cx,cy);
  // name tags for the people you can talk to
- for(const n of NPC)if(n.close||n===near){const w=n.n.length*5+6,x=n.x+8-cx,y=n.y-22-cy;plate(x-w/2,y-7,w,9,n.x<35*16?'#D9432Eee':'#1D8EBEee');txt(n.n.toUpperCase(),x,y,'#fff','center',5)}
+ {/* name tags: the person you're facing, plus anyone close with a gold !; tags that would overlap stack upward */
+  const ns=UPRIGHT?Math.max(6,TMINW):5,placed=[];for(const n of NPC){if(!(n===near||(n.close&&mark(n.id)==='!')))continue;if(n.back&&!S.flags.backOpen)continue;const w=n.n.length*ns+6;let x=n.x+8-cx,y=n.y-22-cy;
+  for(let k=0;k<3;k++){if(placed.some(p=>Math.abs(p.x-x)<(p.w+w)/2&&Math.abs(p.y-y)<ns+4))y-=ns+5;else break}placed.push({x,y,w});plate(x-w/2,y-ns-2,w,ns+4,n.x<35*16?'#D9432Eee':'#1D8EBEee');txt(n.n.toUpperCase(),x,y,'#fff','center',ns)}}
  for(const f of floats)txt(f.s,f.x-cx,f.y-cy,f.col,'center',6);
  if(FIN||CRED){finaleText(cx,cy);flushText();return}
  // HUD: count, goal, map, prompt
- plate(4,4,98,13);txt(`CARDS ${String(count()).padStart(2,'0')}/${TOTAL}`,8,14,'#58C7D8');
- if(mode==='world'&&OB){/* the NEXT line wraps on the upright console, where the view is narrower */
-  const fs=UPRIGHT?6:5,lim=UPRIGHT?GW-58:270,per=Math.max(12,Math.floor((lim-8)/fs)),lines=[];let cur='';for(const w of ('NEXT: '+OB.s).split(' ')){if(cur&&(cur+' '+w).length>per){lines.push(cur);cur=w}else cur=cur?cur+' '+w:w}if(cur)lines.push(cur);
-  const lh=fs+4;lines.forEach((l,i)=>{plate(4,19+i*lh,Math.min(lim,l.length*fs+8),lh,'#000c');txt(l,8,19+i*lh+fs+1.5,'#F0C75E','left',fs)});
-  const top=(19+lines.length*lh)*SC+16,bot=SHd()-44;
+ /* held upright, CARDS and NEXT live in the console's LCD strip above the screen instead */
+ if(!UPRIGHT){plate(4,4,98,13);txt(`CARDS ${String(count()).padStart(2,'0')}/${TOTAL}`,8,14,'#58C7D8')}
+ if(mode==='world'&&OB){const fs=UPRIGHT?6:5,lim=UPRIGHT?GW-58:270,per=Math.max(12,Math.floor((lim-8)/fs)),lines=[];let cur='';for(const w of ('NEXT: '+OB.s).split(' ')){if(cur&&(cur+' '+w).length>per){lines.push(cur);cur=w}else cur=cur?cur+' '+w:w}if(cur)lines.push(cur);
+  const lh=fs+4;if(!UPRIGHT)lines.forEach((l,i)=>{plate(4,19+i*lh,Math.min(lim,l.length*fs+8),lh,'#000c');txt(l,8,19+i*lh+fs+1.5,'#F0C75E','left',fs)});
+  const top=UPRIGHT?(MH*2+24)*1+16:(19+lines.length*lh)*SC+16,bot=SHd()-44;
   if(OB.t){const tx=(OB.t.x+8-cx)*SC,ty=(OB.t.y+4-cy)*SC,on=tx>36&&tx<SWd()-36&&ty>top&&ty<SHd()-34;X.fillStyle='#F0C75E';X.strokeStyle='#17131a';X.lineWidth=4;X.lineJoin='round';
    if(!on){const ax0=SWd()/2,ay0=(top+bot)/2,a=Math.atan2(ty-ay0,tx-ax0),k=Math.min((SWd()/2-48)/Math.abs(Math.cos(a)||1e-6),((bot-top)/2)/Math.abs(Math.sin(a)||1e-6)),pu=Math.sin(tm*6)*5,px=ax0+Math.cos(a)*(k+pu),py=ay0+Math.sin(a)*(k+pu);X.save();X.translate(px,py);X.rotate(a);X.beginPath();X.moveTo(17,0);X.lineTo(-9,-14);X.lineTo(-3,0);X.lineTo(-9,14);X.closePath();X.stroke();X.fill();X.restore()}
    else if(OB.soft){const py=ty-(OB.t.lines?96:62)+Math.sin(tm*6)*5;X.beginPath();X.moveTo(tx,py+15);X.lineTo(tx-13,py-6);X.lineTo(tx,py);X.lineTo(tx+13,py-6);X.closePath();X.stroke();X.fill()}}}
@@ -464,7 +474,7 @@ function startScene(k){mode='scene';toastT=0;$('toast').classList.remove('on');p
 function overBox(a,b){if(UPRIGHT){overP=[a,b];return}lowOn();X.fillStyle='rgba(8,10,14,.45)';X.fillRect(0,0,VW,VH);rrect(X,57,57,206,66,5,'#17131a');rrect(X,60,60,200,60,3,'#17282D');R(X,64,62,192,1.5,'#58C7D8');R(X,64,116.5,192,1.5,'#58C7D8');lowOff();txt(a,160,82,'#F0C75E','center');txt(b,160,98,'#FFF4E8','center',b.length>22?6:8);txt(TOUCH?'TAP TO CONTINUE':'PRESS SPACE',160,113,'#8fb3bb','center',6)}
 const sparks=()=>{for(const p of parts){X.globalAlpha=Math.min(1,p.life*3);circ(X,p.x,p.y,1.3,p.col)}X.globalAlpha=1};
 const BK=[{k:'base',v:1,c:'#e9e3d6',p:.53},{k:'ref',v:3,c:'#7ef9ff',p:.25},{k:'gold',v:5,c:'#F0C75E',p:.1},{k:'one',v:15,c:'#EB1E90',p:.03},{k:'crease',v:0,c:'#777',p:.09}];
-function breakUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('break',s.score);endScene(s.score>=need('break'),4,'wonBreak',{win:`${s.score} points. That's a real break. Card's yours.`,again:`${s.score} points. Chat's going crazy.`,lose:has(4)?`${s.score} points. Rough box. It happens to every breaker.`:`${s.score} points. Need ${need('break')} for my card. Run it back anytime.`},'nate',nb)}return}
+function breakUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('break',s.score);endScene(s.score>=need('break'),4,'wonBreak',{win:`${s.score} points. That's a real break. Card's yours.`,again:`${s.score} points. Chat's going crazy.`,lose:has(4)?`${s.score} points. Rough box. It happens to every breaker.`:`${s.score} points. Need ${need('break')} for my card. Every breaker gets a cold box sometimes.`},'nate',nb)}return}
  s.t-=dt;if(s.sq>0)s.sq-=dt;if(s.tx!=null)s.x+=clamp(s.tx-s.x,-460*dt,460*dt);else s.x+=((keys.right?1:0)-(keys.left?1:0))*200*dt;s.x=clamp(s.x,92,302);s.sp-=dt;
  if(s.sp<=0){s.sp=.42-Math.min(.2,(30-s.t)*.006);let r=Math.random(),acc=0,kind=BK[0];for(const b of BK){acc+=b.p;if(r<acc){kind=b;break}}s.items.push({x:rnd(84,300),y:-16,vy:55+rnd(0,40)+(30-s.t)*2.2,kind,rot:rnd(-.3,.3)})}
  for(const it of s.items){it.y+=it.vy*dt;if(!it.gone&&it.y>138&&it.y<162&&Math.abs(it.x-s.x)<20){it.gone=1;if(it.kind.k==='crease'){s.lives--;s.streak=0;shake=.2;stopT=.07;buzz(60);sfx.bad();float('CREASED',it.x,140,'#D9432E')}else{s.streak++;s.sq=.12;const bonus=s.streak>=5?1:0;s.score+=it.kind.v+bonus;it.kind.v>=5?sfx.pick():sfx.ok();float('+'+(it.kind.v+bonus)+(it.kind.k==='one'?' 1 OF 1':it.kind.k==='gold'?' GOLD':''),it.x,138,it.kind.v>=5?'#EB1E90':'#1D8EBE');burst(it.x,148,it.kind.v>=5?16:6,[it.kind.c,'#fff'],70)}}}
@@ -500,7 +510,7 @@ function rushUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('ru
  if((take('a')||s.fire)&&s.cd<=0){s.slides.push({lane:s.lane,x:54,item:(Math.random()*3)|0});s.cd=.3;sfx.swoosh()}s.fire=0;
  s.sp-=dt;if(s.sp<=0){s.sp=Math.max(.5,1.75-el*.028)*rnd(.8,1.15);const n=el>35&&Math.random()<.3?2:1;for(let i=0;i<n;i++){const ln=(Math.random()*5)|0;if(s.guests.filter(g=>g.lane===ln).length>=4)continue;s.guests.push({lane:ln,x:300+i*14,v:rnd(15,23)+el*.38,L:GUEST[(Math.random()*GUEST.length)|0]})}}
  for(const g of s.guests){g.x-=g.v*dt;if(g.x<56&&!g.gone){g.gone=1;s.lives--;s.streak=0;shake=.25;stopT=.07;buzz(80);sfx.bad();float('TOO SLOW',70,Math.max(56,LANE(g.lane)),'#D9432E')}}
- for(const sl of s.slides){sl.x+=175*dt;const g=s.guests.filter(g=>!g.gone&&g.lane===sl.lane&&g.x<=sl.x+4).sort((a,b)=>a.x-b.x)[0];if(g&&!sl.gone){g.gone=1;sl.gone=1;s.served++;s.streak++;sfx.ok();if(s.served===need('rush')){sfx.pick();float('CARD EARNED. KEEP GOING FOR A HIGH SCORE',160,96,'#F0C75E')}float(s.streak>=4?'STREAK '+s.streak:'SERVED',g.x,Math.max(30,LANE(g.lane)-16),s.streak>=4?'#F0C75E':'#FFF4E8');burst(g.x,LANE(g.lane)+2,5,['#F0C75E','#fff'],50)}
+ for(const sl of s.slides){sl.x+=175*dt;const g=s.guests.filter(g=>!g.gone&&g.lane===sl.lane&&g.x<=sl.x+4).sort((a,b)=>a.x-b.x)[0];if(g&&!sl.gone){g.gone=1;sl.gone=1;s.served++;s.streak++;sfx.ok();if(s.served===need('rush')){sfx.pick();float('CARD EARNED!',160,96,'#F0C75E')}float(s.streak>=4?'STREAK '+s.streak:'SERVED',g.x,Math.max(30,LANE(g.lane)-16),s.streak>=4?'#F0C75E':'#FFF4E8');burst(g.x,LANE(g.lane)+2,5,['#F0C75E','#fff'],50)}
   if(sl.x>304&&!sl.gone){sl.gone=1;s.streak=0;s.cd=Math.max(s.cd,.8);sfx.bad();float('WASTED',292,Math.max(56,LANE(sl.lane)),'#D9432E')}}
  s.guests=s.guests.filter(g=>!g.gone);s.slides=s.slides.filter(x=>!x.gone);if(s.t<=0||s.lives<=0){s.over=1;s.t=Math.max(0,s.t)}}
 function rushItem(x,y,k){ell(X,x+.5,y+5.2,6.5,1.6,'rgba(0,0,0,.28)');
@@ -522,14 +532,14 @@ function rushDraw(){const s=scene;lowOn();
  const pl=IMG['parlay-logo-white.png'];if(pl){X.imageSmoothingEnabled=true;X.imageSmoothingQuality='high';const h=64,w=h*pl.width/pl.height;X.drawImage(pl,24,12,w,h)}
  for(const g of s.guests)drawHD(X,g.L,g.x*SC,(LANE(g.lane)+6)*SC,'left',(tm*7|0));drawHD(X,LOOK.bart,45*SC,(LANE(s.lane)+6)*SC,'right',0);
  if(!UPRIGHT){txt('GAMEDAY RUSH',150,13,'#FFF4E8','center');txt(`${Math.ceil(s.t)}s`,HX,13,'#F0C75E','right');txt(`SERVED ${s.served}/${need('rush')}`,150,25,'#58C7D8','center');txt(bestOf('rush'),52,25,'#F0C75E','left',5);txt('♥'.repeat(Math.max(0,s.lives)),HX,25,'#F067A6','right')}
- for(let i=0;i<5;i++)txt('BAY '+(i+1),44,LANE(i)+11.5,'#ffffffaa','left',5);
+ for(let i=0;i<5;i++)txt('BAY '+(i+1),62,LANE(i)+11.5,'#ffffffaa','left',5);
  if(!UPRIGHT)txt(TOUCH?'TAP A BAY TO SLIDE AN ORDER DOWN IT':'UP/DOWN: PICK A BAY   SPACE: SLIDE THE ORDER',150,176,'#231F20','center',5);
  for(const f of floats)txt(f.s,f.x,f.y,f.col,'center',6);
  if(s.over)overBox(s.served>=need('rush')?'GAME DAY HANDLED':'LAST CALL',`SERVED ${s.served}`);flushText()}
 /* every hole has at least one clean one-stroke line (checked with a physics sweep), and the wood blocks punish the lazy line */
 const HOLES=[{s:[60,90],h:[262,90],w:[]},{s:[60,150],h:[262,42],w:[[150,20,10,66]]},{s:[60,40],h:[252,140],w:[[112,20,10,36],[202,126,10,34]]}];const PUTT_CAP=6;
 function puttHole(){const s=scene,H=HOLES[s.hole];Object.assign(s,{picked:0,bx:H.s[0],by:H.s[1],vx:0,vy:0,ang:Math.atan2(H.h[1]-H.s[1],H.h[0]-H.s[0]),pw:0,pd:1,charging:0,strokes:0,sunk:0,drag:null,rel:0})}
-function puttUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('putt',s.total,1);endScene(s.total<=need('putt'),9,'wonPutt',{win:`${s.total} strokes. Par is 9. Nice touch, the card's yours.`,again:`${s.total} strokes. Par is 9.`+(s.hio?' And a hole in one.':''),lose:has(9)?`${s.total} strokes. The green always wins eventually.`:`${s.total} strokes. Need ${need('putt')} or fewer for the card. The green will be here.`},null,nb)}return}
+function puttUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('putt',s.total,1);endScene(s.total<=need('putt'),9,'wonPutt',{win:`${s.total} strokes. Par is 9. Nice touch, the card's yours.`,again:`${s.total} strokes. Par is 9.`+(s.hio?' And a hole in one.':''),lose:has(9)?`${s.total} strokes. The green always wins eventually.`:`${s.total} strokes. Need ${need('putt')} or fewer for the card. The green will be here.`},'flag',nb)}return}
  const H=HOLES[s.hole],moving=Math.hypot(s.vx,s.vy)>2;
  if(s.sunk){s.sunk+=dt;if(s.sunk>1){s.total+=s.strokes;s.hole++;if(s.hole>=3)s.over=1;else puttHole()}return}
  /* six strokes and you pick it up, so nobody is stuck on a hole */
@@ -546,7 +556,7 @@ function puttUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('pu
   if(nx<22||nx>298||inW(nx,s.by)){s.vx*=-.7;sfx.step()}else s.bx=nx;
   if(ny<22||ny>158||inW(s.bx,ny)){s.vy*=-.7;sfx.step()}else s.by=ny}
  const f=Math.pow(.42,dt);s.vx*=f;s.vy*=f;
- if(Math.hypot(s.bx-H.h[0],s.by-H.h[1])<5&&Math.hypot(s.vx,s.vy)<150){s.sunk=.001;if(s.strokes===1)s.hio=1;s.bx=H.h[0];s.by=H.h[1];s.vx=s.vy=0;sfx.pick();buzz(40);burst(H.h[0],H.h[1],14,['#F0C75E','#fff','#58C7D8'],70);float(s.strokes===1?'HOLE IN ONE':'IN THE CUP',H.h[0],H.h[1]-22)}}
+ if(Math.hypot(s.bx-H.h[0],s.by-H.h[1])<5&&Math.hypot(s.vx,s.vy)<150){s.sunk=.001;if(s.strokes===1&&s.hole>0)s.hio=1;s.bx=H.h[0];s.by=H.h[1];s.vx=s.vy=0;sfx.pick();buzz(40);burst(H.h[0],H.h[1],14,['#F0C75E','#fff','#58C7D8'],70);float(s.strokes===1?'HOLE IN ONE':'IN THE CUP',H.h[0],H.h[1]-22)}}
 function golfFlag(x,y,h,col){R(X,x-.35,y-h,.7,h,'#f4f4f0');circ(X,x,y-h,.8,'#f4f4f0');const w=Math.sin(tm*3+x)*1.2;X.fillStyle=col||'#D9432E';X.beginPath();X.moveTo(x+.35,y-h+.6);X.quadraticCurveTo(x+5,y-h+1.2+w*.6,x+9,y-h+3.4+w);X.quadraticCurveTo(x+5,y-h+4.8+w*.4,x+.35,y-h+6.4);X.fill()}
 function puttDraw(){const s=scene,H=HOLES[Math.min(s.hole,2)];lowOn();
  R(X,0,0,VW,VH,'#d5672f');X.fillStyle=lin(X,0,0,0,18,'#17181b','#222327');X.fillRect(0,0,VW,18);R(X,0,162,VW,18,'#a39e96');R(X,0,162,VW,.7,'#8d8881');
@@ -567,7 +577,7 @@ function puttDraw(){const s=scene,H=HOLES[Math.min(s.hole,2)];lowOn();
  for(const f of floats)txt(f.s,f.x,f.y,f.col,'center',6);
  if(s.over)overBox(s.total<=need('putt')?'NICE ROUND':'ROUND OVER',`TOTAL ${s.total}, PAR 9. ${bestOf('putt')}`);flushText()}
 
-function hoopUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('hoop',s.score);endScene(s.score>=need('hoop'),28,'wonHoop',{win:`${s.score} points. Nothing but net. The card drops out of the prize slot.`,again:`${s.score} points. The machine plays a little fanfare.`,lose:has(28)?`${s.score} points. The rim is not your friend today.`:`${s.score} points. Need ${need('hoop')} for the card.`},null,nb)}return}
+function hoopUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('hoop',s.score);endScene(s.score>=need('hoop'),28,'wonHoop',{win:`${s.score} points. Nothing but net. The card drops out of the prize slot.`,again:`${s.score} points. The machine plays a little fanfare.`,lose:has(28)?`${s.score} points. The rim is not your friend today.`:`${s.score} points. Need ${need('hoop')} for the card.`},'hoop',nb)}return}
  s.t-=dt;s.cd-=dt;const sp=70+s.score*9;s.hx+=Math.sign(s.hv)*sp*dt;if(s.hx<64){s.hx=64;s.hv=1}if(s.hx>256){s.hx=256;s.hv=-1}
  if((take('a')||s.fire)&&s.cd<=0){s.balls.push({u:0,money:s.t<6});s.cd=.5;sfx.swoosh()}s.fire=0;
  for(const b of s.balls){b.u+=dt/.62;if(b.u>=1&&!b.done){b.done=1;const d=Math.abs(s.hx-160);if(d<14){const money=b.money?2:1;s.score+=money;s.streak++;sfx.pick();buzz(25);float((d<5?'SWISH':'BUCKET')+(money>1?' +2':''),160,58,'#F0C75E');burst(160,52,d<5?14:7,['#F36F21','#fff'],60)}else{s.streak=0;sfx.bad();float(d<28?'OFF THE RIM':'AIR BALL',160,58,'#D9432E');if(d<28)shake=.12}}}
@@ -589,7 +599,7 @@ function hoopDraw(){const s=scene;lowOn();
  if(s.over)overBox(s.score>=need('hoop')?'BALL GAME':'FINAL BUZZER',`${s.score} POINTS · NEED ${need('hoop')}`);flushText()}
 const rack=()=>{const a=[];for(let r=0;r<4;r++)for(let i=0;i<=r;i++)a.push({x:160+(i-r/2)*16,y:68-r*11,up:1});return a};
 /* bowling: 5 frames, two balls a frame, so a miss on the first ball can still be picked up as a spare. Pins topple onto their neighbours more often the squarer the hit. */
-function bowlUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('bowl',s.total);endScene(s.total>=need('bowl'),29,'wonBowl',{win:`${s.total} pins. That's a Trade Night story now. The card's yours.`,again:`${s.total} pins. The lane approves.`,lose:has(29)?`${s.total} pins. Lanes don't care who's watching.`:`${s.total} pins. Need ${need('bowl')} for the card. Lanes don't care who's watching. Roll it again.`},null,nb)}return}
+function bowlUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('bowl',s.total);endScene(s.total>=need('bowl'),29,'wonBowl',{win:`${s.total} pins. That's a Trade Night story now. The card's yours.`,again:`${s.total} pins. The lane approves.`,lose:has(29)?`${s.total} pins. Lanes don't care who's watching.`:`${s.total} pins. Need ${need('bowl')} for the card. Lanes don't care who's watching.`},'lane',nb)}return}
  if(s.wait>0){s.wait-=dt;if(s.wait<=0){if(s.next==='b2'){s.ball=2;s.roll=null;for(const p of s.pins)if(!p.up)p.gone=1}else{s.frame++;s.ball=1;s.fr=0;if(s.frame>=5)s.over=1;else{s.pins=rack();s.roll=null}}}return}
  if(!s.roll){const sp=85+s.frame*18;s.bx+=Math.sign(s.bv)*sp*dt;if(s.bx<108){s.bx=108;s.bv=1}if(s.bx>212){s.bx=212;s.bv=-1}if(take('a')||s.fire){s.roll={x:s.bx,y:150};sfx.swoosh()}s.fire=0;return}
  s.fire=0;hit.a=false;s.roll.y-=230*dt;
@@ -618,32 +628,36 @@ function bowlDraw(){const s=scene;lowOn();
 /* ---------- mini-games on the upright console ----------
    The 320x180 stage is scaled to the full width of the screen. The space above it becomes a scoreboard and the space below it the controls card, in big type, so nothing has to be read off the small stage. */
 let overP=null;
-const stageFit=()=>{const k=GW/VW,h=VH*k,free=GH-h;return{k,ox:0,oy:Math.round(free*.5)}};
+/* in portrait each mini-game shows only the part of its stage that matters, so it can be drawn bigger: [left edge, width] in stage pixels */
+const CROP={bowl:[65,190],hoop:[40,240],break:[70,250]};
+const stageFit=()=>{const c=(UPRIGHT&&scene&&CROP[scene.k])||[0,VW],k=GW/c[1],h=VH*k;return{k,ox:-c[0]*k,oy:Math.round(Math.max(0,GH-h)*.5),cx:c[0],cw:c[1]}};
 const hearts=n=>'♥'.repeat(Math.max(0,n));
 const SHUD={
- break:s=>({t:'BREAK NIGHT',c:'#F067A6',l:[['TIME',Math.ceil(s.t)+'s'],['SCORE',s.score+'/'+need('break')],['',hearts(s.lives),'#D9432E']],h:'DRAG ON THE SCREEN OR USE THE D-PAD. CATCH THE HITS, SKIP THE CREASES.'}),
- rush:s=>({t:'GAMEDAY RUSH',c:'#F36F21',l:[['TIME',Math.ceil(s.t)+'s'],['SERVED',s.served+'/'+need('rush')],['',hearts(s.lives),'#F067A6']],h:'TAP A BAY TO SLIDE AN ORDER DOWN IT. OR PICK A BAY WITH THE D-PAD AND PRESS A.'}),
- putt:s=>({t:'PUTTING GREEN',c:'#7cc673',l:[['HOLE',Math.min(s.hole+1,3)+'/3'],['STROKES',s.strokes+'/'+PUTT_CAP],['TOTAL',s.total]],h:'PULL BACK ANYWHERE ON THE SCREEN AND LET GO. OR AIM WITH THE D-PAD AND HOLD A FOR POWER.'}),
- hoop:s=>({t:'BUZZER BEATER',c:'#F36F21',l:[['TIME',Math.ceil(s.t)+'s'],['POINTS',s.score+'/'+need('hoop')]],h:'TAP OR PRESS A WHEN THE RIM IS OVER THE BALL. THE LAST 6 SECONDS COUNT DOUBLE.'}),
- bowl:s=>({t:'TRIBUTE LANE',c:'#58C7D8',l:[['FRAME',Math.min(s.frame+1,5)+'/5'],['BALL',s.ball],['PINS',s.total+'/'+need('bowl')]],h:'THE BALL SLIDES ON ITS OWN. TAP OR PRESS A TO ROLL. TWO BALLS A FRAME, SO PICK UP THE SPARE.'})};
+ break:s=>({t:'BREAK NIGHT',c:'#F067A6',logo:'fanatics-live.png',l:[['TIME',Math.ceil(s.t)+'s'],['SCORE',s.score+'/'+need('break')],['',hearts(s.lives),'#D9432E']],h:'DRAG OR USE THE D-PAD. CATCH THE HITS, SKIP THE CREASES.'}),
+ rush:s=>({t:'GAMEDAY RUSH',c:'#F36F21',l:[['TIME',Math.ceil(s.t)+'s'],['SERVED',s.served+'/'+need('rush')],['',hearts(s.lives),'#F067A6']],h:'TAP A BAY, OR PICK ONE WITH THE D-PAD AND PRESS A.'}),
+ putt:s=>({t:'PUTTING GREEN',c:'#7cc673',l:[['HOLE',Math.min(s.hole+1,3)+'/3'],['STROKES',s.strokes+'/'+PUTT_CAP],['TOTAL',s.total]],h:'PULL BACK AND LET GO. OR AIM WITH THE D-PAD, HOLD A.'}),
+ hoop:s=>({t:'BUZZER BEATER',c:'#F36F21',l:[['TIME',Math.ceil(s.t)+'s'],['POINTS',s.score+'/'+need('hoop')]],h:'TAP OR PRESS A WHEN THE RIM IS OVER THE BALL.'}),
+ bowl:s=>({t:'TRIBUTE LANE',c:'#58C7D8',l:[['FRAME',Math.min(s.frame+1,5)+'/5'],['BALL',s.ball],['PINS',s.total+'/'+need('bowl')]],h:'TAP OR PRESS A TO ROLL.'})};
 const wrapTo=(s,per)=>{const out=[];let cur='';for(const w of s.split(' ')){if(cur&&(cur+' '+w).length>per){out.push(cur);cur=w}else cur=cur?cur+' '+w:w}if(cur)out.push(cur);return out};
 function drawScene(){const draw=SCN[scene.k][1];if(!UPRIGHT){draw();return}
  const F=stageFit(),s=scene,h=SHUD[s.k](s),sh=VH*F.k;overP=null;
  X.fillStyle='#0d1417';X.fillRect(0,0,SWd(),SHd());
  lowOn();for(let y=0;y<GH;y+=3)R(X,0,y,GW,1,'#ffffff05');R(X,0,F.oy-2,GW,1,h.c);R(X,0,F.oy+sh+1,GW,1,h.c);lowOff();
- X.save();X.translate(F.ox*SC,F.oy*SC);X.scale(F.k,F.k);X.beginPath();X.rect(0,0,VW*SC,VH*SC);X.clip();draw();X.restore();
+ X.save();X.translate(F.ox*SC,F.oy*SC);X.scale(F.k,F.k);X.beginPath();X.rect(F.cx*SC,0,F.cw*SC,VH*SC);X.clip();TMIN=10/(F.k*CPW);draw();TMIN=0;X.restore();
  /* scoreboard */
- const top=F.oy-2,mid=top/2;
- txt(h.t,GW/2,Math.max(14,mid-3),h.c,'center',9);
- const b=bestOf(s.k),cells=h.l.concat(b?[['BEST',b.slice(5),'#F0C75E']]:[]),str=c=>(c[0]?c[0]+' ':'')+c[1];
- let fs=7;const gap=10,width=()=>cells.reduce((a,c)=>a+str(c).length*fs,0)+gap*(cells.length-1);while(width()>GW-10&&fs>5)fs--;
+ const top=F.oy-2,mid=top/2,ty=Math.max(14,mid-3);
+ txt(h.t,GW/2,ty,h.c,'center',9);
+ /* the Fanatics Live logo (cropped to the wordmark) above the Break Night title, since the stage's own logo panel is cropped out */
+ if(h.logo&&IMG[h.logo]&&ty>26){const im=IMG[h.logo],lh=13,lw=lh*305/58;X.imageSmoothingEnabled=true;X.drawImage(im,48,105,305,58,(GW/2-lw/2)*SC,(ty-26)*SC,lw*SC,lh*SC)}
+ const b=bestOf(s.k);let cells=h.l.concat(b?[['BEST',b.slice(5),'#F0C75E']]:[]);const str=c=>(c[0]?c[0]+' ':'')+c[1];
+ const fs=7,gap=8,width=()=>cells.reduce((a,c)=>a+str(c).length*fs,0)+gap*(cells.length-1);if(width()>GW-10&&b)cells=h.l;
  let x=GW/2-width()/2;const y=Math.max(28,mid+11);for(const c of cells){if(c[0])txt(c[0],x,y,'#8fb3bb','left',fs);txt(String(c[1]),x+(c[0]?(c[0].length+1)*fs:0),y,c[2]||'#FFF4E8','left',fs);x+=str(c).length*fs+gap}
  /* controls card */
- const by=F.oy+sh+2,room=GH-by,lines=wrapTo(h.h,Math.floor((GW-16)/6));
- const y0=by+Math.max(10,(room-lines.length*10-12)/2+8);lines.forEach((l,i)=>txt(l,GW/2,y0+i*10,'#d6eef2','center',6));
- txt('PRESS START TWICE TO LEAVE',GW/2,Math.min(GH-6,y0+lines.length*10+6),'#6f8f97','center',5);
+ const by=F.oy+sh+2,room=GH-by,lines=wrapTo(h.h,Math.floor((GW-16)/7));
+ const y0=by+Math.max(10,(room-lines.length*10-12)/2+8);lines.forEach((l,i)=>txt(l,GW/2,y0+i*10,'#d6eef2','center',7));
+ txt('PRESS MENU TWICE TO LEAVE',GW/2,Math.min(GH-5,y0+lines.length*10+5),'#8fb3bb','center',7);
  if(overP){const [a,b2]=overP,w=GW-24,hh=58,x0=12,yy=F.oy+sh/2-hh/2;lowOn();X.fillStyle='rgba(8,10,14,.5)';X.fillRect(0,F.oy,GW,sh);rrect(X,x0-3,yy-3,w+6,hh+6,5,'#17131a');rrect(X,x0,yy,w,hh,3,'#17282D');R(X,x0+4,yy+2,w-8,1.5,'#58C7D8');R(X,x0+4,yy+hh-3.5,w-8,1.5,'#58C7D8');lowOff();
-  txt(a,GW/2,yy+18,'#F0C75E','center',9);txt(b2,GW/2,yy+34,'#FFF4E8','center',Math.min(7,Math.floor((w-8)/b2.length)));txt('TAP OR PRESS A',GW/2,yy+48,'#8fb3bb','center',6)}
+  txt(a,GW/2,yy+18,'#F0C75E','center',9);txt(b2,GW/2,yy+34,'#FFF4E8','center',Math.max(7,Math.min(8,Math.floor((w-8)/b2.length))));txt('TAP OR PRESS A',GW/2,yy+49,'#8fb3bb','center',7)}
  flushText()}
 const SCN={break:[breakUpdate,breakDraw],rush:[rushUpdate,rushDraw],putt:[puttUpdate,puttDraw],hoop:[hoopUpdate,hoopDraw],bowl:[bowlUpdate,bowlDraw]};
 
@@ -669,53 +683,75 @@ function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(document.h
  else if(mode==='done'){if(take('a')){$('done').classList.remove('on');mode='world'}}
  else if(mode==='title'){if(take('a'))($('cont').hidden?$('start'):$('cont')).click()}
  if(mode==='scene'&&scene){if(stopT>0)stopT-=dt;else SCN[scene.k][0](dt)}
- if(mode==='scene'&&scene)drawScene();else if(mode!=='title')worldDraw();
- hit.esc=false;if(mode!=='world'&&mode!=='binder')hit.b=false;
+ if(mode==='scene'&&scene)drawScene();else if(mode!=='title'){TMIN=TMINW;worldDraw();TMIN=0}
+ hit.esc=false;if(mode!=='world'&&mode!=='binder')hit.b=false;lcdUpdate();
  if(mode==='binder'){if(bigCard){drawCard($('big').querySelector('canvas').getContext('2d'),bigCard,tm*.8+bigT)}else if((tm*15|0)!==(window._bf||0)){window._bf=tm*15|0;CARDS.forEach((c,i)=>{if(c.r!=='base'&&has(c.id)){const cv=$('grid').children[i]&&$('grid').children[i].querySelector('canvas');cv&&drawCard(cv.getContext('2d'),c,tm+i*.3)}})}}}
 /* if a device cannot draw a frame comfortably at this sharpness, step the sharpness down one notch (never below the original) */
 let lastNow=0,perfI=0;function loop(now){const d=now-lastNow;lastNow=now;const t0=performance.now();try{step(now)}catch(e){console.error(e)}
  if(Q>4&&mode!=='title'&&d>0&&d<200){const c=performance.now()-t0;perfN++;perfT+=c;perfI+=d;if(perfN>=90){const cost=perfT/perfN,gap=perfI/perfN;perfN=perfT=perfI=0;if(Q>4&&(cost>9||(gap>30&&cost>3))){QMAX=Q-1;setQ(Q-1)}}}
  requestAnimationFrame(loop)}
 addEventListener('resize',fitQ);document.addEventListener('fullscreenchange',fitQ);document.addEventListener('webkitfullscreenchange',fitQ);if(window.ResizeObserver)new ResizeObserver(fitQ).observe(CV);if(window.matchMedia)try{matchMedia('(resolution: 1dppx)').addEventListener('change',fitQ)}catch(e){}
-function begin(fresh){loadArt();FIN=null;CRED=null;RAT=null;beatDue=0;if(fresh){S={owned:[],flags:{},t:0};save();Object.assign(P,SPAWN);P.dir='up';OB=null;for(const t of TALKERS)t.li=0;for(const k in LI)delete LI[k]}
+function begin(fresh){loadArt();document.body.classList.remove('fin');FIN=null;CRED=null;GLITCH=null;beatDue=0;COINS=[];if(fresh){S={owned:[],flags:{},t:0};save();Object.assign(P,SPAWN);P.dir='up';OB=null;for(const t of TALKERS)t.li=0;for(const k in LI)delete LI[k]}
  /* CONTINUE picks up where you were standing; if that spot is blocked now, you start at the front entrance */
  else if(S.px!=null){if(!solidAt(S.px+4,S.py+11)&&!solidAt(S.px+12,S.py+15)){P.x=S.px;P.y=S.py}else Object.assign(P,T(35,19))}
+ /* a save that already has all 33 (say the phone was locked during the last reveal or the credits) goes straight to the post-game */
+ if(!fresh&&count()>=TOTAL&&!S.flags.backOpen){S.flags.backOpen=1;save()}
  applyDoors();$('title').classList.remove('on');fitQ();stayAwake();mode='world';cam.snap=true;unlock();sfx.ok();musicOn();
- if(!S.flags.intro){S.flags.intro=1;save();talk([['',"3117 W Leigh St, Richmond. One building: Parlay Bar & Lounge on the left, Graybo's Sports Cards on the right."],['','The Graybo\'s door is right in front of you. Head in and find Gray at the counter. A gold ! means someone has something for you.'],['','The NEXT line at the top always says what to do, and the gold arrow points the way. You can also talk to the servers and guests.']])}}
+ if(!fresh&&count()>=TOTAL&&!S.flags.doneShown){setTimeout(()=>{if(mode==='world')showDone()},400);return}
+ if(!S.flags.intro){S.flags.intro=1;save();talk([['',"3117 W Leigh St, Richmond. Parlay Bar & Lounge on the left, Graybo's Sports Cards on the right. The Graybo's door is right in front of you."],['','Find Gray at the counter. '+(UPRIGHT?'The NEXT line above the screen':'The NEXT line at the top')+' always says what to do, the gold arrow points the way, and a gold ! means someone has something for you.']])}}
 
-/* ---------- the story: the Pack Rat, the patio finale, the credits ---------- */
+/* ---------- the story: Glitch, the patio finale, the credits ---------- */
 /* chain lines from several speakers, each with their own portrait. Entries are [portrait, name, text] or a function to run between lines. */
 function say(seq,done){const s=seq.slice();const nx=()=>{const e=s.shift();if(!e){done&&done();return}if(typeof e==='function'){e();nx();return}talk([[e[1],e[2]]],nx,e[0]||null)};nx()}
-const RAT_BEATS=[null,
- [['','','Something with a tail just ran past you. It was carrying a card.'],['','',"It dropped a note. Very small handwriting: 'FINDERS KEEPERS. MOSTLY. P.R.'"],['','','The crew calls it the Pack Rat. Ask around.']],
- [['','','The Pack Rat again. This time it stops, looks at your binder, and nods. Respect. Also: rivalry.'],['','SOMEBODY AT THE BAR','IT WENT UNDER THE BAY SOFAS!']],
- [['','',"The Pack Rat is dragging something shiny toward the patio. Whatever it is, it's not letting go."]]];
-function ratBeat(tier){const dir=Math.random()<.5?1:-1,y=clamp(P.y+(tier===2?-28:26),3*16,28*16);RAT={x:dir>0?cam.x-16:cam.x+GW+16,y,vx:dir*130,show:1,tier,card:1};toast(['','SOMETHING JUST RAN PAST','THE PACK RAT!','THERE IT GOES'][tier]);beep(1760,.05,'square',.03);setTimeout(()=>beep(2093,.05,'square',.03),70)}
-let beatDue=0;function ratUpdate(dt){if(beatDue&&mode==='world'&&!RAT){const t=beatDue;beatDue=0;say(RAT_BEATS[t]);return}if(!RAT||RAT.fin)return;RAT.x+=RAT.vx*dt;if(RAT.x<cam.x-30||RAT.x>cam.x+GW+30){beatDue=RAT.tier;RAT=null}}
-/* finale: at 32 cards the crew waits on the patio. Walk up and the ParlayTron flips through your binder, the Pack Rat gives back the last card, and the crew hands over the 1 of 1. */
+/* Glitch is a little ghost left over from The Circuit arcade. It flickers past at 8, 16 and 24 cards and leaves glowing coins that point toward the nearest loose card. */
+const GLITCH_BEATS=[null,
+ [['','',"There's Glitch: a little pixel ghost, flickering across the room with one of your cards."],['','',"It leaves a glowing coin behind. Stamped on it: 'PLAYER 2?' Gray wasn't kidding."]],
+ [['','','Glitch again. It stops, peeks at your binder, and spells out a score in the air: 16. Then it blinks out.'],['','SOMEBODY NEARBY','Did the lights just flicker?']],
+ [['','',"Glitch drifts toward the patio with something shiny. A trail of coins blinks on behind it."]]];
+let GLITCH=null,beatDue=0,COINS=[];
+function glitchBeat(tier){const dir=Math.random()<.5?1:-1,y=clamp(P.y-22,3*16,27*16);GLITCH={x:dir>0?cam.x-16:cam.x+GW+16,y,vx:dir*120,show:1,tier,card:1};toast(['','SOMETHING JUST FLICKERED PAST','GLITCH!','THERE IT GOES'][tier]);[1568,1976,2349].forEach((f,i)=>setTimeout(()=>beep(f,.05,'square',.03),i*60))}
+/* coins: three glowing coins on the floor between you and the nearest loose card (or the patio, for the last beat) */
+function dropCoins(tier){const h=tier===3&&!PICK.some(p=>!has(p.id))?FIN_SPOT:nearestHidden()||FIN_SPOT;COINS=[];for(const u of[.25,.5,.75]){const x=P.x+(h.x-P.x)*u,y=P.y+(h.y-P.y)*u;if(!solidAt(x+8,y+13))COINS.push({x,y,t:14})}}
+function glitchUpdate(dt){for(const c of COINS){c.t-=dt;if(!c.got&&Math.hypot(c.x-P.x,c.y-P.y)<12){c.got=1;c.t=Math.min(c.t,.3);beep(1319,.05,'square',.03);setTimeout(()=>beep(1760,.08,'square',.03),50)}}COINS=COINS.filter(c=>c.t>0);
+ if(beatDue&&mode==='world'&&!GLITCH){const t=beatDue;beatDue=0;say(GLITCH_BEATS[t],()=>dropCoins(t));return}if(!GLITCH||GLITCH.fin)return;GLITCH.x+=GLITCH.vx*dt;if(GLITCH.x<cam.x-30||GLITCH.x>cam.x+GW+30){beatDue=GLITCH.tier;GLITCH=null}}
+function coinsDraw(){for(const c of COINS){const a=Math.min(1,c.t/.6),b=Math.sin(tm*5+c.x)*1.2;X.globalAlpha=a;X.globalCompositeOperation='lighter';glowW(c.x+8,c.y+9+b,9,'240,199,94',.5);X.globalCompositeOperation='source-over';ell(X,c.x+8,c.y+14,3,1,'rgba(0,0,0,.25)');circ(X,c.x+8,c.y+9+b,3.2,'#17131a');circ(X,c.x+8,c.y+9+b,2.5,'#F0C75E');R(X,c.x+7.6,c.y+7.6+b,.8,2.8,'#fff3c2');X.globalAlpha=1}}
+const glowW=(x,y,r,col,a)=>{const g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);X.fillStyle=g;X.fillRect(x-r,y-r,r*2,r*2)};
+/* finale: at 32 cards the crew waits on the patio. Walk up and the ParlayTron flips through your binder, Glitch hands back the last card and gets a new high score, and the crew hands over the 1 of 1. */
 let FIN=null,CRED=null,wheelAng=0;
 const FIN_CREW={gray:T(9.7,24.7),fitz:T(11.1,24.3),duke:T(12.5,24.7)};
-function startFinale(){if(S.t!=null&&S.sec==null){S.sec=Math.max(1,Math.round(S.t))}save();mode='cut';near=null;P.dir='left';P.moving=false;FIN={t:0,ph:'flip'};RAT={x:-12,y:25.7*16,vx:0,show:1,fin:1,card:1};$('dlg').classList.remove('on');sfx.swoosh()}
+function startFinale(){document.body.classList.add('fin');if(S.t!=null&&S.sec==null){S.sec=Math.max(1,Math.round(S.t))}save();mode='cut';near=null;
+ /* you stand in front of the crew, facing them, where the camera can see everybody */
+ Object.assign(P,T(11.4,26.55));P.dir='up';P.moving=false;FIN={t:0,ph:'flip'};GLITCH={x:-12,y:24.9*16,vx:0,show:1,fin:1,card:1};COINS=[];$('dlg').classList.remove('on');sfx.swoosh()}
 function finaleTalk(){if(!FIN||FIN.ph!=='flip')return;FIN.ph='talk';
- say([['gray','Gray','There it is. Your whole binder, up on the ParlayTron.'],['fitz','Fitz',"And there's our rat. Holding the last one."],['duke','Duke',"Hey. That's the 1 of 1. That's the building."],
-  ['','','The Pack Rat looks at the crowd. Looks at your binder. Sets the card down, very politely, and takes a pretzel bite for the road.'],()=>{RAT.vx=-80;RAT.card=0;RAT.dir='left'},
-  ['gray','Gray',`${TOTAL-1} cards. You found every one it dropped.`],['duke','Duke',"This one's the whole building. It's yours."]],
+ say([['gray','Gray','There it is. Your whole binder, up on the ParlayTron.'],['fitz','Fitz',"And there's Glitch. Holding the last one."],['duke','Duke',"That's the 1 of 1. That's the building."],
+  ['','','Glitch looks at the crowd. Looks at your binder. Then it sets the card down in your hands, very politely.'],()=>{GLITCH.card=0;FIN.hi=1;[523,659,784,1047,784,1047,1319].forEach((q,i)=>setTimeout(()=>beep(q,.09,'square',.04),i*70))},
+  ['','','The ParlayTron flashes NEW HIGH SCORE: GLITCH. Glitch does a happy loop and blinks out.'],()=>{GLITCH.vx=-70;GLITCH.dir='left'},
+  ['gray','Gray',`Thirty-two in the binder. Glitch never stood a chance.`],['duke','Duke',"It's yours. One of one. Don't trade it to a ghost."]],
   ()=>{cheer();for(let i=0;i<5;i++)setTimeout(()=>burst(11*16+rnd(-50,50),23*16+rnd(-10,10),24,['#F0C75E','#F067A6','#58C7D8','#F36F21','#fff'],90),i*160);give(COMPLETE,startCredits)})}
 function cheer(){if(muted)return;try{unlock();if(!AC||!MUS.noise)return;const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=MUS.noise;s.loop=true;f.type='bandpass';f.frequency.value=1200;f.Q.value=.6;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.12,AC.currentTime+.15);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+1.8);s.connect(f).connect(g).connect(AC.destination);s.start();s.stop(AC.currentTime+1.9)}catch(e){}[523,659,784,1047,1319,1568].forEach((q,i)=>setTimeout(()=>beep(q,.14,'square',.04),i*80))}
-const CAST=[['gray','Gray'],['fitz','Fitz'],['duke','Duke'],['nate','Nate'],['evan','Evan'],['mac','Mac'],['garrett','Garrett'],['bart','Tee'],['jacob','Jacob'],['duffy','DJ Duffy'],['host','Host'],['cook','Cook'],['srv','Floor crew'],['coal','Coal'],['fishguts','Fishguts'],['zig','Zig'],['rat','The Pack Rat']];
-function startCredits(){mode='cut';FIN=null;RAT=null;CRED={t:0,x0:cam.x-20};musicOn()}
-function endCredits(){CRED=null;S.flags.backOpen=1;applyDoors();save();cam.snap=true;showDone()}
-function cutUpdate(dt){if(FIN){FIN.t+=dt;if(RAT&&RAT.fin){if(FIN.ph==='flip'){const tx=4.2*16;if(FIN.t>1.2)RAT.x=Math.min(tx,RAT.x+110*dt)}}
-  if(FIN.ph==='flip'){if((tm*6|0)!==FIN.pg){FIN.pg=tm*6|0;beep(vary(1200),.02,'square',.02)}if(FIN.t>3.2||(FIN.t>.6&&take('a')))finaleTalk()}}
- if(CRED){CRED.t+=dt;if((CRED.t>1&&take('a'))||CRED.t>CAST.length*38/90+GW/90+1.5)endCredits()}}
-function finaleDraw(cx,cy){/* the crowd, the rat, the credits walk. World layer. */
- if(RAT&&RAT.show){if(RAT.fin&&RAT.vx)RAT.x+=RAT.vx*fdt;drawRat(X,RAT.x,RAT.y,RAT.dir||(RAT.vx<0?'left':'right'),RAT.vx||(FIN&&FIN.ph==='flip'&&FIN.t>1.2&&FIN.t<2.6)?tm*12:0,RAT.card)}
- if(CRED){CAST.forEach((c,i)=>{const x=CRED.x0+CRED.t*90-i*38,y=25.4*16;if(x<cam.x-30||x>cam.x+GW+30)return;if(c[0]==='rat'){drawRat(X,x+8,y+15,'right',tm*12,0);return}
-  const L=c[0]==='srv'?SRV_LOOK[1]:LOOK[c[0]];lowOff();drawHD(X,L,(x+8-cx)*SC,(y+15-cy)*SC,'right',(tm*7|0)+i,0,{});lowOn();X.translate(-cx,-cy)})}}
-function finaleText(cx,cy){if(CRED){CAST.forEach((c,i)=>{const x=CRED.x0+CRED.t*90-i*38;if(x<cam.x-40||x>cam.x+GW+40)return;const w=c[1].length*5+6,tx=x+8-cx,ty=25.4*16-(c[0]==='rat'?6:i%2?20:29)-cy;plate(tx-w/2,ty-7,w,9,'#17282Dee');txt(c[1].toUpperCase(),tx,ty,'#fff','center',5)});
-  plate(0,0,GW,UPRIGHT?44:34,'#000a');txt("GRAYBO'S QUEST",GW/2,13,'#F0C75E','center',9);txt('A PARLAY X GRAYBO\'S THING · 3117 W LEIGH ST',GW/2,24,'#FFF4E8','center',UPRIGHT?4:5);if(S.sec!=null)txt('YOUR TIME '+clock(S.sec),GW/2,UPRIGHT?36:31,'#58C7D8','center',5);
-  txt(TOUCH?'A: SKIP':'SPACE: SKIP',GW-6,GH-6,'#ffffff99','right',5)}
- if(FIN&&FIN.ph==='flip'&&FIN.t>.6)txt(TOUCH?'A: SKIP':'SPACE: SKIP',GW-6,GH-6,'#ffffff99','right',5)}
+const CAST=[['gray','Gray'],['fitz','Fitz'],['duke','Duke'],['nate','Nate'],['evan','Evan'],['mac','Mac'],['garrett','Garrett'],['bart','Tee'],['jacob','Jacob'],['duffy','DJ Duffy'],['host','Host'],['cook','Cook'],['srv','Floor crew'],['coal','Coal'],['fishguts','Fishguts'],['zig','Zig'],['glitch','Glitch'],['player','You']];
+/* the credits walk along the sidewalk, the one row with nothing on it */
+const CRED_Y=28.2*16,CRED_GAP=48;
+function startCredits(){mode='cut';FIN=null;GLITCH=null;for(const n of NPC)if(FIN_CREW[n.id]){n.x=n.hx;n.y=n.hy;n.home=n.id==='duke'?'left':'down'}CRED={t:0,x0:cam.x-20};musicOn()}
+function endCredits(){document.body.classList.remove('fin');CRED=null;S.flags.backOpen=1;applyDoors();save();cam.snap=true;showDone()}
+function cutUpdate(dt){if(FIN){FIN.t+=dt;if(GLITCH&&GLITCH.fin&&FIN.ph==='flip'&&FIN.t>1.2)GLITCH.x=Math.min(7*16,GLITCH.x+90*dt);
+  if(FIN.ph==='flip'){if((FIN.t*2.5|0)!==FIN.pg){FIN.pg=FIN.t*2.5|0;beep(vary(1200),.02,'square',.02)}if(FIN.t>4||(FIN.t>.6&&take('a')))finaleTalk()}}
+ if(CRED){CRED.t+=dt;if((CRED.t>1&&take('a'))||CRED.t>(CAST.length*CRED_GAP+GW+40)/90)endCredits()}}
+function finaleDraw(cx,cy){/* Glitch, the credits walk. World layer. */
+ if(GLITCH&&GLITCH.show){if(GLITCH.fin&&GLITCH.vx){GLITCH.x+=GLITCH.vx*fdt;if(GLITCH.x<cam.x-20)GLITCH.show=0}drawGlitch(X,GLITCH.x,GLITCH.y,GLITCH.dir||(GLITCH.vx<0?'left':'right'),tm,GLITCH.card)}
+ if(CRED){CAST.forEach((c,i)=>{const x=CRED.x0+CRED.t*90-i*CRED_GAP;if(x<cam.x-30||x>cam.x+GW+30)return;if(c[0]==='glitch'){drawGlitch(X,x+8,CRED_Y+12,'right',tm,0);return}
+  const L=c[0]==='srv'?SRV_LOOK[1]:LOOK[c[0]];lowOff();/* you walk at the end of the line */drawHD(X,L,(x+8-cx)*SC,(CRED_Y+15-cy)*SC,'right',(tm*7|0)+i,0,{});lowOn();X.translate(-cx,-cy)})}}
+function finaleText(cx,cy){const fs=UPRIGHT?7:5;
+ if(CRED){CAST.forEach((c,i)=>{const x=CRED.x0+CRED.t*90-i*CRED_GAP;if(x<cam.x-60||x>cam.x+GW+60)return;const w=c[1].length*fs+6,tx=x+8-cx,ty=CRED_Y-(c[0]==='glitch'?14:i%2?24:24+fs+6)-cy;plate(tx-w/2,ty-fs-2,w,fs+4,'#17282Dee');txt(c[1].toUpperCase(),tx,ty,'#fff','center',fs)});
+  const bh=UPRIGHT?52:36;plate(0,0,GW,bh,'#000b');txt("GRAYBO'S QUEST",GW/2,13,'#F0C75E','center',9);
+  if(UPRIGHT){txt("A PARLAY X GRAYBO'S THING",GW/2,25,'#FFF4E8','center',7);txt('3117 W LEIGH ST',GW/2,35,'#FFF4E8','center',7);if(S.sec!=null)txt('YOUR TIME '+clock(S.sec),GW/2,46,'#58C7D8','center',7)}
+  else{txt("A PARLAY X GRAYBO'S THING · 3117 W LEIGH ST",GW/2,24,'#FFF4E8','center',5);if(S.sec!=null)txt('YOUR TIME '+clock(S.sec),GW/2,32,'#58C7D8','center',5)}
+  txt(TOUCH?'A: SKIP':'SPACE: SKIP',GW-6,GH-6,'#ffffffbb','right',fs)}
+ if(FIN&&FIN.ph==='flip'){
+  /* held upright, the ParlayTron is small on screen, so a close-up of the card it is showing floats above it */
+  if(UPRIGHT&&FIN.t>.4){const ids=S.owned.filter(i=>i!==COMPLETE),id=ids[Math.floor(FIN.t*2.5)%ids.length],ch=Math.min(GH*.42,120),cw=ch*5/7,x0=GW/2-cw/2,y0=26,a=Math.min(1,(FIN.t-.4)*3);
+   X.globalAlpha=a;plate(x0-8,y0-18,cw+16,ch+26,'#000c');txt('YOUR BINDER',GW/2,y0-7,'#F0C75E','center',7);X.imageSmoothingEnabled=true;X.drawImage(bigThumb(id),x0*SC,y0*SC,cw*SC,ch*SC);X.globalAlpha=1}
+  if(FIN.t>.6)txt(TOUCH?'A: SKIP':'SPACE: SKIP',GW-6,GH-6,'#ffffffbb','right',fs)}}
 /* ---------- leaderboard ----------
    Completions, fastest times and finisher codes live in a small database. The game only calls three functions there
    (the key below is the public one meant for browsers). If the network is blocked, the game still plays and the board says so. */
@@ -738,12 +774,14 @@ function boardList(){$('boardTotal').textContent='Loading...';$('boardList').inn
  rpc('gq_board',{p_level:1,p_limit:10}).then(d=>{$('boardTotal').textContent=d.total===1?'1 binder completed so far.':`${d.total} binders completed so far.`+(d.board.length?' Fastest times:':'');const ol=$('boardList');
   d.board.forEach((r,i)=>{const li=document.createElement('li');if(S.sub&&S.name===r.n&&S.sec===r.s)li.className='me';[['rk',i+1],['nm',r.n],['tm',clock(r.s)],['dt',r.d]].forEach(([c,v])=>{const sp=document.createElement('span');sp.className=c;sp.textContent=v;li.appendChild(sp)});ol.appendChild(li)})})
  .catch(()=>{$('boardTotal').textContent="The leaderboard couldn't be reached. Check your connection and try again."})}
-function openBoard(){boardOpen=true;document.body.classList.add('brd');$('boardMsg').textContent='';$('board').classList.add('on');boardSide();boardList()}
+function openBoard(){placeBoard();boardOpen=true;document.body.classList.add('brd');$('boardMsg').textContent='';$('board').classList.add('on');boardSide();boardList()}
 function closeBoard(){boardOpen=false;document.body.classList.remove('brd');$('board').classList.remove('on');for(const k in hit)hit[k]=false}
 for(const id of['bName','bEmail'])$(id).addEventListener('focus',()=>setTimeout(()=>{try{$(id).scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}},320));
 $('lbBtn').onclick=openBoard;$('doneBoard').onclick=openBoard;$('boardClose').onclick=closeBoard;
 $('boardForm').onsubmit=e=>{e.preventDefault();if(boardBusy)return;const email=$('bEmail').value.trim(),name=$('bName').value.trim(),m=$('boardMsg');
- if(S.sub&&!email){m.textContent='Enter your email to get your code.';return}if(!S.sub&&name.length<2){m.textContent=LBERR.name;return}
+ if(S.sub&&!email){m.textContent='Enter your email to get your code.';return}
+ /* a sanity check before anything is sent: a full run takes well over 3 minutes, so a faster time can't be real */
+ if(!S.sub&&S.sec!=null&&S.sec<180){m.textContent="That time is too fast to be a real run, so it can't go on the board.";return}if(!S.sub&&name.length<2){m.textContent=LBERR.name;return}
  boardBusy=true;m.textContent='Sending...';
  (S.sub?rpc('gq_add_email',{p_device:deviceId(),p_email:email,p_level:1}):rpc('gq_submit_run',{p_name:name,p_seconds:S.sec==null?null:S.sec,p_device:deviceId(),p_email:email||null,p_cards:count(),p_level:1}))
  .then(r=>{boardBusy=false;if(!r.ok){m.textContent=LBERR[r.error]||"That didn't go through. Try again.";return}
@@ -751,30 +789,54 @@ $('boardForm').onsubmit=e=>{e.preventDefault();if(boardBusy)return;const email=$
  .catch(()=>{boardBusy=false;m.textContent="Couldn't reach the leaderboard. Check your connection and try again."})};
 /* back to the title screen, after asking. Progress is already saved as you go. */
 function goHome(){save();mode='title';near=null;$('title').classList.add('on');$('cont').hidden=false;$('cont').parentNode.insertBefore($('cont'),$('start'));$('cont').className='btn';$('start').className='btn alt';$('start').textContent='NEW GAME';wipeAsk=0}
-$('home').onclick=()=>{if(mode!=='world')return;talk([{who:'',text:'Go back to the home screen? Your cards are saved on this device.',choices:[['Keep playing',null],['Yes, go home',goHome]]}])};
+const askHome=()=>talk([{who:'',text:'Go back to the home screen? Your cards are saved on this device.',choices:[['Keep playing',null],['Yes, go home',goHome]]}]);
+/* the corner MENU button (sideways phones and computers) opens the same pause menu as the console's MENU button */
+$('home').onclick=()=>{if(mode==='world')openMenu()};
 let wipeAsk=0;$('start').onclick=()=>{if(!$('cont').hidden&&!wipeAsk){wipeAsk=1;$('start').textContent='ERASE AND START OVER?';return}begin(true)};$('cont').onclick=()=>begin(false);
 /* ---------- START and the pause menu ---------- */
 let startArm=0;
 function openMenu(){if(mode!=='world')return;sfx.ok();const t=S.t!=null&&S.sec==null?` Play time ${clock(Math.floor(S.t))}.`:'';
- talk([{who:'PAUSED',text:`${count()} of ${TOTAL} cards in your binder.${t}`,choices:[['Keep playing',null],['Open the binder',openBinder],['Leaderboard',openBoard],['Home screen',()=>$('home').onclick()]]}])}
+ const how=UPRIGHT?'D-pad to move. A to talk and confirm. B opens the binder. SOUND changes the sound. MENU pauses.':TOUCH?'Stick to move. A or tap to talk. BINDER opens the binder. MENU pauses.':'Arrows or WASD to move. Space to talk. B opens the binder. M changes the sound. Esc or P pauses.';
+ talk([{who:'PAUSED',text:`${count()} of ${TOTAL} cards in your binder.${t}`,choices:[['Keep playing',null],['Open the binder',openBinder],['Sound: '+['off','effects only','all'][sound],()=>{cycleSound();openMenu()}],['How to play',()=>talk([['',how]],openMenu)],['Leaderboard',openBoard],['Home screen',askHome]]}])}
 function startPress(){if(booting){bootEnd(true);return}if(boardOpen){closeBoard();return}
  if(mode==='title'){($('cont').hidden?$('start'):$('cont')).click();return}
  if(mode==='world'){openMenu();return}
  if(mode==='binder'){bigCard?closeBig():closeBinder();return}
- if(mode==='scene'){if(startArm>tm){startArm=0;quitScene()}else{startArm=tm+2.2;toast('PRESS START AGAIN TO LEAVE');sfx.blip()}return}
+ if(mode==='scene'){if(startArm>tm){startArm=0;quitScene()}else{startArm=tm+2.2;toast(UPRIGHT?'PRESS MENU AGAIN TO LEAVE':'PRESS P AGAIN TO LEAVE');sfx.blip()}return}
  if(mode==='reveal'||mode==='done')hit.a=true}
 
+
+/* ---------- the LCD strip on the console: card count and what to do next ---------- */
+let lcdLast='',lcdN=-1;
+function lcdUpdate(){if(!UPRIGHT)return;const n=count();if(n!==lcdN){const b=$('lcdN');b.textContent=String(n).padStart(2,'0');if(lcdN>=0){b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip')}lcdN=n}
+ let t;if(booting||mode==='title')t=boardOpen?'LEADERBOARD':'PRESS A TO START';else if(mode==='scene'&&scene)t='NOW PLAYING: '+SHUD[scene.k](scene).t+'. MENU TWICE TO LEAVE';else if(mode==='binder')t='YOUR BINDER. B TO CLOSE';else if(mode==='cut')t=CRED?'ROLL CREDITS':'THE CREW IS ON THE PATIO';else if(mode==='done')t='BINDER COMPLETE';else if(mode==='reveal')t='NEW CARD!';else t='NEXT: '+((OB&&OB.s)||'KEEP EXPLORING');
+ t=t.replace(/ (\d+\/\d+)/g,' $1');if(t!==lcdLast){lcdLast=t;$('lcdT').textContent=t}}
+/* the leaderboard, held upright, sits inside the console screen */
+function placeBoard(){const b=$('board');if(!UPRIGHT){b.style.cssText='';return}const r=$('frame').getBoundingClientRect();Object.assign(b.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',right:'auto',bottom:'auto',padding:'12px',fontSize:'17px',borderRadius:'4px'})}
+/* ---------- share card: your completed binder and time as an image, no personal details ---------- */
+function shareCard(){const W=1080,H=1920,c=mk(W,H),x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#17282D');g.addColorStop(1,'#05080a');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.globalAlpha=.08;for(let i=0;i<H;i+=6){x.fillStyle='#58C7D8';x.fillRect(0,i,W,2)}x.globalAlpha=1;
+ const lg=IMG['graybos-logo-white.png'],pl=IMG['parlay-logo-white.png'];if(lg)x.drawImage(lg,140,110,330,330*lg.height/lg.width);if(pl)x.drawImage(pl,600,170,340,340*pl.height/pl.width);x.fillStyle='#58C7D8';x.font='48px "Press Start 2P",monospace';x.textAlign='center';x.fillText('X',W/2+12,330);
+ x.fillStyle='#FFF4E8';x.font='64px "Press Start 2P",monospace';x.fillText("GRAYBO'S QUEST",W/2,560);x.fillStyle='#F0C75E';x.font='40px "Press Start 2P",monospace';x.fillText(`BINDER COMPLETE ${count()}/${TOTAL}`,W/2,650);
+ const cc=mk(450,630);drawCard(cc.getContext('2d'),CARD[COMPLETE],.4);x.save();x.translate(W/2,1110);x.rotate(-.04);x.shadowColor='#000';x.shadowBlur=60;x.drawImage(cc,-300,-420,600,840);x.restore();
+ const ids=CARDS.map(c=>c.id).filter(i=>i!==COMPLETE&&has(i));for(let i=0;i<Math.min(8,ids.length);i++){const th=cardThumb(ids[i*4%ids.length]),tx=60+i*124;x.globalAlpha=.85;x.drawImage(th,tx,1580,110,154);x.globalAlpha=1}
+ x.fillStyle='#58C7D8';x.font='44px "Press Start 2P",monospace';if(S.sec!=null)x.fillText('TIME '+clock(S.sec),W/2,1800);x.fillStyle='#a9c9d0';x.font='34px VT323,monospace';x.fillText("3117 W LEIGH ST, RICHMOND · graybos-quest.vercel.app",W/2,1870);
+ c.toBlob(b=>{if(!b)return;const f=new File([b],'graybos-quest-binder.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Graybo's Quest",text:`I finished the Graybo's Quest binder${S.sec!=null?' in '+clock(S.sec):''}.`}).catch(()=>{})}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='graybos-quest-binder.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('IMAGE SAVED')}},'image/png')}
+$('doneShare').onclick=shareCard;
 /* ---------- layout: upright phones get the handheld console ----------
    The screen takes the full width of the console and as much height as the controls leave, up to a little taller than square.
    The world view inside it is about 1.5 screen points per world pixel, so people and signs read bigger than on the old sideways-only screen. */
 function layout(){const port=innerWidth<innerHeight*.9,fr=$('frame');document.body.classList.toggle('port',port);UPRIGHT=port;
  if(port){const sh=$('shell'),bz=$('bezel'),cs=getComputedStyle(sh),bs=getComputedStyle(bz),n=v=>parseFloat(v)||0;
   const innerW=sh.clientWidth-n(cs.paddingLeft)-n(cs.paddingRight)-n(bs.paddingLeft)-n(bs.paddingRight);
-  const chrome=n(cs.paddingTop)+n(cs.paddingBottom)+n(bs.paddingTop)+n(bs.paddingBottom)+$('bztop').offsetHeight+$('plate').offsetHeight+n(getComputedStyle($('plate')).marginTop)+n(getComputedStyle($('ctl')).minHeight);
+  const chrome=n(cs.paddingTop)+n(cs.paddingBottom)+n(bs.paddingTop)+n(bs.paddingBottom)+$('bztop').offsetHeight+$('lcd').offsetHeight+12+$('plate').offsetHeight+n(getComputedStyle($('plate')).marginTop)+n(getComputedStyle($('ctl')).minHeight);
   const avail=sh.clientHeight-chrome;let w=innerW,h=clamp(avail,w*.86,w*1.36);if(avail<w*.86){w=Math.max(180,avail/.86);h=w*.86}
   GW=clamp(Math.round(w/1.5/2)*2,200,280);GH=Math.round(GW*h/w);h=w*GH/GW;fr.style.width=Math.floor(w)+'px';fr.style.height=Math.floor(h)+'px'}
  else{GW=VW;GH=VH;fr.style.width=fr.style.height=''}
- setHints();fitQ()}
+ CPW=(fr.getBoundingClientRect().width||CV.clientWidth||960)/GW;TMINW=port?10/CPW:0;
+ setHints();fitQ();placeBoard()}
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,120));
 
 /* ---------- boot: the console powers on ----------
