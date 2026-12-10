@@ -156,6 +156,7 @@ const pinsFound=()=>PINS.filter(p=>S.flags['pin'+p.i]).length;
 const CHASE=[
  {id:'C1',n:'The Back Room',r:'gold',serial:7,crew:['coal','fishguts','zig'],c1:'#3a2a1c',c2:'#17131a',side:'g',role:'Online orders',t:'Where online orders get packed and shipped. Coal, Fishguts and Zig run it.',how:'Once the binder is complete, the back room door by the front entrance opens.'},
  {id:'C2',n:'Hole in One',r:'ref',img:'putting.jpg',sticker:['HOLE','IN ONE'],side:'p',role:'Putting green',t:'One putt. Write it down, nobody will believe you.',how:'Ace hole 2 or 3 on the putting green.'},
+ {id:'C4',n:'Certified Giblet',r:'gold',serial:29,art:'giblet',side:'g',role:'Every giblet found',t:'You found every little bit on the side. That is the most Graybo\'s thing a person can do.',how:'Find every giblet. The binder has a GIBLETS tab.'},
  {id:'C3',n:'Glitch',r:'one',art:'glitch',side:'b',role:'House ghost',t:'Left over from The Circuit. Borrows cards, keeps high scores, very polite about it.',how:'Glitch lives in the old arcade cabinet. Once your binder is done, listen for the humming.'}];
 for(const c of CHASE){c.chase=1;CARD[c.id]=c}
 const PICK=[[11,52,4],[12,44,9],[13,43,18],[14,57,13],[15,42,28],[16,12,15],[19,25,16],[20,12,4],[21,23,4],[23,1,25],[24,17,27],[17,21,11]].map(([id,x,y])=>({id,...T(x,y)}));
@@ -197,9 +198,50 @@ const WALK=[{L:GUEST[2],a:[31.6,18.25],b:[35.6,18.25],t:0,sp:.05,role:'Guest',li
  {L:GUEST[3],a:[53,19],b:[40,19],t:.4,sp:.06,role:'Collector',lines:["Here for this week's releases. Hobby box or a blaster, haven't decided.","Nothing beats opening a pack at the bar next door. Ask me how I know.","I'm a set builder. Everyone wants the hits. I want the checklist done."]},
  {L:GUEST[6],a:[3,28],b:[56,28],t:.2,sp:.025,role:'Neighbor',lines:["I live around the corner in Scott's Addition. Cards on one side, the game on the other. Dangerous for my wallet.","I walk my dog past here and somehow end up inside every time.","Back when this was The Circuit I played pinball here. Now I buy cards here. Growth."]}].map(w=>({...w,li:0,x:w.a[0]*16,y:w.a[1]*16,dir:'right'}));
 const TALKERS=[...SERVERS,...WALK,...STAND,...AMB];
+
+/* ---------- giblets ----------
+   At Graybo's, "giblets" are the little bits on the side: lore, tidbits, the good stuff. Here they are an optional
+   collection, separate from the 33 cards and the clock. You pick one up the first time you hear or read it.
+   Every line is fiction about the game's world or general hobby know-how, never prices, dates or claims about real people. */
+const GIBLETS=[
+ {id:'house',t:'The House Set',x:"Every card shop keeps a house set: one of everything, in a binder nobody's allowed to borrow. Glitch borrowed it.",w:'Gray, at the counter'},
+ {id:'player2',t:'Player 2?',x:"Glitch stamps its coins PLAYER 2? It has been waiting for somebody to press start since The Circuit closed.",w:'Keep collecting cards'},
+ {id:'score',t:"Glitch's Score",x:'Glitch keeps score of everything: cards found, pins knocked down, putts sunk. It has never told anyone its initials.',w:'Keep collecting cards'},
+ {id:'cabinet',t:'The Last Cabinet',x:"One cabinet stayed when The Circuit packed up. Its high score table still says GRAYBO at the top. Nobody remembers setting it.",w:"A corner of Graybo's"},
+ {id:'hideout',t:"Glitch's Hideout",x:"Glitch sleeps in the cabinet's coin return. When it's happy, it hums the attract-mode song.",w:'After the binder is done'},
+ {id:'mailer',t:'Mailer or Box',x:"The oldest debate in the back room: bubble mailer or box. You can hear it through the STAFF ONLY door.",w:'Near the front hall'},
+ {id:'packing',t:'Packing Order',x:'Back room rule: penny sleeve, top loader, team bag, mailer. In that order, every order, every time.',w:'Behind a door that opens later'},
+ {id:'askfirst',t:'Ask Before You Touch',x:"The first thing everybody learns at Trade Night: never pull a card out of somebody's binder. Ask, and let them hand it to you.",w:'A sign by the front door'},
+ {id:'pins',t:'Wandering Pins',x:"The tribute lane's pins keep wandering off. Nobody has ever caught them doing it.",w:'Out on the patio'},
+ {id:'spin',t:'Spin Again',x:'The studio prize wheel has a SPIN AGAIN slot. It lands there more often than seems fair.',w:'The break studio'},
+ {id:'lost',t:'Lost and Found',x:'The lost and found by the host stand: three phone chargers, one glove, and a base card nobody will admit is theirs.',w:'By the host stand'},
+ {id:'putter',t:'The Lucky Putter',x:'The putters on the rack are colour coded. Everybody has a favourite. Everybody swears theirs is the lucky one.',w:'The putting green'},
+ {id:'onair',t:'Whisper, We Are Live',x:"When the ON AIR light is red, a break is running. Talk softly, and save your reaction for when the stream's done.",w:'The break studio wall'},
+ {id:'mural',t:'The Pixel Wall',x:"The wall by the front hall is every colour in the card aisle at once. Glitch likes to flicker against it, where it's hardest to spot.",w:'The front hall'},
+ {id:'tv',t:'Promises to the TV',x:'Third quarter is when fans start making promises to the TV. The TV has never once held up its end.',w:'Somebody in the bays'},
+ {id:'twodoors',t:'Two Sides, One Building',x:'People walk in for the game and find a card shop, or walk in for cards and find the game. Either way, they stay.',w:'Somebody in the bays'},
+ {id:'outoftown',t:'Out-of-Town Fans',x:'With Sunday Ticket, every out-of-town fan in Richmond has a home. You can spot them: they explain their team to strangers.',w:'Somebody in the bays'},
+ {id:'onepoint',t:'Lost by One',x:'Every trivia team at Parlay has a lost-by-one-point story. Jacob has heard all of them. He stands by his rulings.',w:'Somebody in the bays'},
+ {id:'second',t:'The Second Half',x:'Every Barlay player has the same enemy: the second half. Ask any regular, they have a story.',w:'A regular at a table in Parlay'},
+ {id:'turf',t:'Not for Putting',x:'The patio turf looks like a putting green. It is not a putting green. The real one is inside, in the back.',w:'Somebody on the patio'},
+ {id:'rainbow',t:'Building a Rainbow',x:'A rainbow is every colour parallel of one card. It is a long road. It is a very colourful road.',w:'A parent waiting in Parlay'},
+ {id:'sleeve',t:'Sleeve First',x:'Penny sleeve first, then the top loader. Do it the other way round and a corner pays for it.',w:"Somebody sitting in Graybo's"},
+ {id:'nod',t:'The Nod',x:'Every parent at a card shop learns the nod: the one you give while your kid explains a trade you do not understand.',w:"A parent in Graybo's"},
+ {id:'of25',t:'Out of 25',x:'A number like 7/25 means only 25 were made and yours is the 7th stamped. The kid will tell you this. Twice.',w:"A kid in Graybo's"},
+ {id:'centering',t:'Centering',x:'Graders look at centering, corners, edges and surface. Collectors check centering first, because it is the first thing your eye catches.',w:'By the slab case'},
+ {id:'comps',t:'Comps, Not Vibes',x:'Before a trade, check what the card actually sold for. Vibes are not a price guide.',w:'By the trade table'},
+ {id:'bothsides',t:'Both Sides Putt',x:'The putting green sits in the back, between the bar and the card shop. It is the one spot where both sides of the building play the same game.',w:'Somebody walking in Parlay'},
+ {id:'checklist',t:'The Checklist',x:'Set builders chase the checklist, not the hits. Every base card is somebody\'s last one.',w:"Somebody walking in Graybo's"},
+ {id:'newgames',t:'Same Building, New Games',x:'Some neighbours played pinball here when it was The Circuit. Now they come back for cards and the game on TV.',w:'Somebody out on the sidewalk'}];
+const GIB=Object.fromEntries(GIBLETS.map(g=>[g.id,g]));
+/* who or what hands out each giblet */
+[[AMB,0,'tv'],[AMB,1,'twodoors'],[AMB,2,'outoftown'],[AMB,5,'onepoint'],[AMB,7,'second'],[AMB,9,'turf'],[AMB,11,'rainbow'],[AMB,12,'sleeve'],[STAND,0,'nod'],[STAND,1,'of25'],[STAND,2,'centering'],[STAND,3,'comps'],[WALK,0,'bothsides'],[WALK,1,'checklist'],[WALK,2,'newgames']].forEach(([a,i,g])=>a[i].gib=g);
+/* spots that had nothing to say before: small giblet corners */
+const GSPOTS=[{id:'g_lost',n:'Lost and found',gib:'lost',...T(29.7,17.2),spot:1},{id:'g_putter',n:'Putter rack',gib:'putter',...T(37.3,6),spot:1},{id:'g_onair',n:'ON AIR light',gib:'onair',...T(53.6,7),spot:1},{id:'g_mural',n:'The pixel wall',gib:'mural',...T(32,17),spot:1}];
+OBJ.push(...GSPOTS);
 function chat(t){const b=t.lines[t.li%t.lines.length];t.li++;LOOK._t=t.L;
  if(t.srv!=null&&!S.flags['srv'+t.srv]){S.flags['srv'+t.srv]=1;save();if(!has(32)&&[0,1,2].every(i=>S.flags['srv'+i])){talk([[t.role,b],[t.role,"Hold on. The floor crew signed one of these for you. Don't spill on it."]],()=>give(32),'_t');return}}
- talk([[t.role,b]],null,'_t')}
+ talk([[t.role,b]],null,'_t');if(t.gib)gotGiblet(t.gib)}
 
 const AREA_PHOTO={"GRAYBO'S SPORTS CARDS":'shop.jpg','LIVE BREAK STUDIO':'studio.jpg','THE BAYS':'bay.jpg','PUTTING GREEN':'putting.jpg','THE PATIO':'exterior.jpg'};
 function areaAt(px,py){const tx=px/TS|0,ty=py/TS|0;if(ty>=23)return tx<31?'THE PATIO':'W LEIGH ST';if(ty>=18&&tx>=31&&tx<=38)return 'FRONT ENTRANCE';
@@ -219,17 +261,17 @@ const glitchLine=who=>({gray:"That was Glitch. Harmless. It just misses having p
 const replay=(who,k,label)=>({who,text:S.best&&S.best[k]>0?`${label} again? Your best is ${S.best[k]}.`:`${label} again?`,choices:[["Let's go",()=>startScene(k)],['Maybe later',null]]});
 function interact(t){if(t.lines){chat(t);return}if(t.back&&!S.flags.backOpen)return;const id=t.id,gl=(S.flags.glitchBeat||0)>=1;
  if(id==='gray'){
-  if(!S.flags.metGray){S.flags.metGray=1;save();const h=hiddenFound();
+  if(!S.flags.metGray){S.flags.metGray=1;save();gotGiblet('house');const h=hiddenFound();
    const intro=[['Gray',"Welcome to Graybo's. Parlay's the other half of the building. Bad news: Glitch got into our house set again."],['Gray',`Glitch is a ghost from The Circuit, the arcade that used to be here. It misses having players, so it hides our cards. All ${TOTAL} of them.`]];
-   if(h>=3){talk([...intro,['Gray',"And you already picked up three on the way in. You've got the eye. Here, this one's mine."],['','Press B anytime to open your binder.']],()=>give(1),'gray');return}
-   talk([...intro,['Gray',(h?`You've already got ${h}. `:'')+`Some are loose on the floor. Look for the sparkle. Find ${3-h} ${h?'more ':''}and come back. The rest, the crew hands over when you earn them.`],['','Press B anytime to open your binder.']],null,'gray');return}
+   if(h>=3){talk([...intro,['Gray',"And you already picked up three on the way in. You've got the eye. Here, this one's mine."],['','Press B anytime to open your binder. The cards are the set. The giblets are the good stuff on the side.']],()=>give(1),'gray');return}
+   talk([...intro,['Gray',(h?`You've already got ${h}. `:'')+`Some are loose on the floor. Look for the sparkle. Find ${3-h} ${h?'more ':''}and come back. The rest, the crew hands over when you earn them.`],['','Press B anytime to open your binder. The cards are the set. The giblets are the good stuff on the side.']],null,'gray');return}
   if(!has(1)&&hiddenFound()>=3){talk([['Gray',"Three already. You've got the eye. Here, this one's mine."]],()=>give(1),'gray');return}
   if(!has(1)){talk([['Gray',`${hiddenFound()} of 3 so far. ${floorTip()||'Look for the sparkle on the floor.'}`]],null,'gray');return}
-  const tip=floorTip();talk([['Gray',pickLine('gray',["Nate's live in the studio. If you hear yelling, somebody pulled something good.",tip||"Every loose card in the building is back in a binder. Yours. Now go earn the rest.","If a card's on the floor, it's probably ours. If it's in a top loader, it's definitely somebody's.",gl?glitchLine('gray'):"Somebody always leaves Trade Night with a better binder than they brought."])]],null,'gray');return}
+  const tip=floorTip();talk([['Gray',pickLine('gray',["Nate's live in the studio. If you hear yelling, somebody pulled something good.",tip||"Every loose card in the building is back in a binder. Yours. Now go earn the rest.","Little stories like the ones the regulars tell you? Giblets. Collect those too.",gl?glitchLine('gray'):"Somebody always leaves Trade Night with a better binder than they brought."])]],null,'gray');return}
  if(id==='nate'){if(has(4)){talk([['Nate',pickLine('nate',["Random team breaks: you get the team you're dealt. Sometimes that's the team with the rookie everybody wants.","Breaker lingo: base is the plain stuff. Hits are autos, relics and numbered parallels.","Best part of the job? The two seconds after somebody sees what they pulled."])],replay('Nate','break','Run another break')],null,'nate');return}
   talk([['Nate',`I break for Graybo's on Fanatics Live, weekdays 9 to 5. Want to run Break Night? Catch the hits, skip the creases. ${need('break')} points gets my card.`],{who:'Nate',text:'Ready?',choices:[['Rip it',()=>startScene('break')],['Not yet',null]]}],null,'nate');return}
  if(id==='evan'){if(!has(5)){talk([['Evan',"I'm on eBay Live for Graybo's. Same shop, different app."],['Evan',"Hold on, you're putting the house set back together? Glitch left this one behind the case. It's yours."]],()=>give(5),'evan');return}
-  talk([['Evan',pickLine('evan',["Can't make it in? Catch us on eBay Live.","Take a slow lap past the slab case before you leave. Check the centering on the top row.","Raw or graded? Raw if you want to hold it. Graded if you want it safe forever.",gl?glitchLine('evan'):"Top loaders are cheap. Regret is expensive."])]],null,'evan');return}
+  talk([['Evan',pickLine('evan',["Can't make it in? Catch us on eBay Live.","Take a slow lap past the slab case before you leave. Every case has a giblet or two in it.","Raw or graded? Raw if you want to hold it. Graded if you want it safe forever.",gl?glitchLine('evan'):"Top loaders are cheap. Regret is expensive."])]],null,'evan');return}
  if(id==='duke'){const lore=['Duke',"Before this was Graybo's and Parlay, it was The Circuit, the arcade bar. Glitch never really left."];
   if(!S.flags.duke){S.flags.duke=1;save();if(S.flags.arcade&&!has(2)){talk([lore,['Duke',"And you found the last cabinet before I could even tell you about it. That one's earned."]],()=>give(2),'duke');return}
    talk([lore,['Duke','One of the old cabinets is still here too. Front right corner of the shop, by the windows. Go say hi to it.']],null,'duke');return}
@@ -239,7 +281,7 @@ function interact(t){if(t.lines){chat(t);return}if(t.back&&!S.flags.backOpen)ret
  if(id==='fitz'){if(has(3)){talk([['Fitz',pickLine('fitz',["Trade Night is once a month here. Bring a binder, leave with a different one.","Trade etiquette: never pull a card out of somebody's binder. Ask, and let them hand it to you.","Ask what someone chases before you offer a trade. Everybody's got a PC.",gl?glitchLine('fitz'):"Comps first, then talk. Nobody likes a trade that starts with 'trust me'."])]],null,'fitz');return}
   if(count()>=8){talk([['Fitz',`${count()} cards. That's a real binder now. Here's mine, for nothing. Worst trade I've ever made, don't tell anyone.`]],()=>give(3),'fitz');return}
   talk([['Fitz',pickLine('fitzw',[`You're at ${count()}. Come back with 8 and I'll trade you something good.`,`${count()} cards. A binder starts getting interesting around 8. Come back then.`,`Still ${count()}? Glitch is ahead of you. Get to 8 and I'll make it worth the walk.`])]],null,'fitz');return}
- if(id==='garrett'){if(has(26)){talk([['Garrett',pickLine('garrett',["That shot's going up tonight.","If you see me crouched on the floor, I'm getting the slab case at eye level. Step around me.","Golden hour on the patio does half my job for me.",gl?glitchLine('garrett'):"Every card in your binder, I've shot at least twice. The slab case, more like ten times."])]],null,'garrett');return}
+ if(id==='garrett'){if(has(26)){talk([['Garrett',pickLine('garrett',["That shot's going up tonight.","Behind-the-scenes stuff is my favourite kind of giblet. Ask the back room crew sometime.","Golden hour on the patio does half my job for me.",gl?glitchLine('garrett'):"Every card in your binder, I've shot at least twice. The slab case, more like ten times."])]],null,'garrett');return}
   if(count()>=12){talk([['Garrett','Hold that binder up. Little higher. Perfect. That one is going on the Story.']],()=>give(26),'garrett');return}
   talk([['Garrett',pickLine('garrettw',[`I'm shooting content all over the building today. Get to 12 cards and I'll put you on camera. You're at ${count()}.`,`${count()} cards. At 12 you're camera-ready. Before that you're b-roll.`,`Can't shoot a half-empty binder. Come find me at 12. You're at ${count()}.`])]],null,'garrett');return}
  if(id==='bart'){if(S.flags.wonRush&&!has(27)){talk([['Tee','You kept up on a game day. Not everybody does. Here, my card.']],()=>give(27),'bart');return}
@@ -260,26 +302,27 @@ function interact(t){if(t.lines){chat(t);return}if(t.back&&!S.flags.backOpen)ret
  if(id==='host'){if(!has(8)){talk([['Host',"Welcome to Parlay! Six or more of you? Bays are free for up to 3 hours. Four games on every TV, so nobody has to pick."],['Host','Somebody left this at the host stand. Looks like it belongs in your binder.']],()=>give(8),'host');return}
   talk([['Host',pickLine('host',["Reservations go through Toast, or just ask me.","Bays go fast on Sundays. Six friends and a plan is all it takes.","Want some air with your game? The ParlayTron's out on the patio."])]],null,'host');return}
  if(id==='coal'||id==='fishguts'||id==='zig'){backRoom(id);return}
- if(id==='bdoor'){if(S.flags.backOpen){talk([['','The back room. Online orders, packed and out the door.']]);return}
+ if(t.spot){const g=GIB[t.gib];talk([['',g.x]],()=>gotGiblet(t.gib));return}
+ if(id==='bdoor'){gotGiblet('mailer');if(S.flags.backOpen){talk([['','The back room. Online orders, packed and out the door.']]);return}
   talk([['',pickLine('bdoor',["STAFF ONLY. Behind this door, online orders get packed and shipped.","You can hear a tape gun and somebody saying 'bubble mailer, not the box'.","Still locked. Maybe once your binder is finished."])]]);return}
- if(id==='arcade'){if(!S.flags.arcade){S.flags.arcade=1;save();talk([['',"The screen flickers on. INSERT COIN. A leftover from The Circuit."],['','Taped inside the coin door: a card.']],()=>give(22));return}
+ if(id==='arcade'){if(!S.flags.arcade){S.flags.arcade=1;save();gotGiblet('cabinet');talk([['',"The screen flickers on. INSERT COIN. A leftover from The Circuit."],['','Taped inside the coin door: a card.']],()=>give(22));return}
   /* after the binder is done, Glitch is home: inside the old cabinet */
-  if(S.flags.doneShown&&!hasChase('C3')){say([['','',"The cabinet is humming a little tune to itself. The screen reads: PLAYER 1, CONTINUE?"],['glitch','Glitch','!!'],['','',"Glitch pops out of the coin return, does a happy loop around your head, and slides one more card into your hand."]],()=>giveChase('C3'));return}
+  if(S.flags.doneShown&&!hasChase('C3')){say([['','',"The cabinet is humming a little tune to itself. The screen reads: PLAYER 1, CONTINUE?"],['glitch','Glitch','!!'],['','',"Glitch pops out of the coin return, does a happy loop around your head, and slides one more card into your hand."]],()=>{gotGiblet('hideout');giveChase('C3')});return}
   talk([['',pickLine('arcade',S.flags.doneShown?['HIGH SCORE: GLITCH. 999,999. It is not even trying to hide it.','2ND PLACE: GRAYBO. He would like a rematch.','The cabinet hums. Somewhere inside, a tiny ghost is practicing.']:['HIGH SCORE: GRAYBO. Some things never change.','2ND PLACE: DUKE. He would like a rematch.','INSERT COIN. You check your pockets. Just cards.'])]]);return}
  if(id==='flag'){const won=has(9);talk([{who:'',text:won?`The putting green. 3 holes, par 9. ${S.best&&S.best.putt!=null?'Your best is '+S.best.putt+'. ':''}Go again?`:`The putting green. 3 holes, par 9. Finish at ${need('putt')} strokes or fewer for the card.`,choices:[['Play',()=>startScene('putt')],['Walk away',null]]}],null,'flag');return}
- if(id==='sign'){const n=pinsFound();if(!S.flags.pete){S.flags.pete=1;save();talk([['',"TRADE NIGHT: once a month at Graybo's. Bring your binder."],['','PBA Hall of Famer Pete Weber came through on December 3, 2026. In his honor there is a tribute lane on the patio, but three of its pins wandered off.'],['','Find the 3 pins around the building, then roll on the lane.']],null,'lane');return}
+ if(id==='sign'){gotGiblet('askfirst');const n=pinsFound();if(!S.flags.pete){S.flags.pete=1;save();talk([['',"TRADE NIGHT: once a month at Graybo's. Bring your binder."],['','PBA Hall of Famer Pete Weber came through on December 3, 2026. In his honor there is a tribute lane on the patio, but three of its pins wandered off.'],['','Find the 3 pins around the building, then roll on the lane.']],null,'lane');return}
   talk([['',n<3?`Tribute lane: ${n} of 3 pins found so far.`:has(29)?"TRADE NIGHT: once a month at Graybo's. Bring your binder.":'All 3 pins found. The tribute lane is ready on the patio.']],null,'lane');return}
- if(id==='lane'){const n=pinsFound();if(!S.flags.pete){talk([['','A tribute lane, roped off for now. The Trade Night sign by the front door explains it.']],null,'lane');return}
+ if(id==='lane'){if(S.flags.pete)gotGiblet('pins');const n=pinsFound();if(!S.flags.pete){talk([['','A tribute lane, roped off for now. The Trade Night sign by the front door explains it.']],null,'lane');return}
   if(n<3){talk([['',`The tribute lane needs its pins. ${n} of 3 found so far.`]],null,'lane');return}
   talk([{who:'',text:has(29)?`Tribute lane. 5 frames, 2 balls each.${S.best&&S.best.bowl?' Your best is '+S.best.bowl+'.':''} Bowl again?`:`Tribute lane. 5 frames, 2 balls each. Knock down ${need('bowl')} pins for the card.`,choices:[['Bowl',()=>startScene('bowl')],['Walk away',null]]}],null,'lane');return}
  if(id==='tron'){if(has(31)){talk([['',pickLine('tron',['Third down. The whole patio leans forward.','The ParlayTron cuts to a replay. Somebody on the turf yells at the ref anyway.','A commercial break. Everyone checks their phones at once.'])]]);return}
   talk([['','The ParlayTron. The big screen out on the patio.'],['','You grab a seat and catch a few plays. Somebody in the last row hands you a card.']],()=>give(31));return}
  if(id==='hoop'){talk([{who:'',text:has(28)?`Hoop game. 30 seconds, and the last 6 are money balls worth 2.${S.best&&S.best.hoop?' Your best is '+S.best.hoop+'.':''} Shoot again?`:`Hoop game. The rim keeps moving. Score ${need('hoop')} in 30 seconds for the card. The last 6 seconds count double.`,choices:[['Shoot',()=>startScene('hoop')],['Walk away',null]]}],null,'hoop');return}
  if(id==='drops'){if(has(33)){talk([['',pickLine('drops',["NEW DROPS. This week's releases are on the board. The video's on @graybos_cards.",'Somebody drew a tiny ghost in the corner of the board. Speech bubble: PLAYER 2?','NEW DROPS. Hobby, blasters, hangers. The board changes every week.'])]]);return}talk([['',"NEW DROPS. New releases land at Graybo's every week."],['',"The release video goes up on @graybos_cards on Instagram. The weekly newsletter and the shop are at graybos.co."],['','Pinned to the corner of the board: a card.']],()=>give(33));return}
- if(id==='wheel'){if(has(10)){talk([['','You give the prize wheel another spin. It clicks around and lands on SPIN AGAIN. Classic.']]);return}wheelSpin=1.6;sfx.swoosh();talk([['','You give the prize wheel a spin. Click, click, click... it lands on the card slot.']],()=>give(10),'fanatics');return}
+ if(id==='wheel'){gotGiblet('spin');if(has(10)){talk([['','You give the prize wheel another spin. It clicks around and lands on SPIN AGAIN. Classic.']]);return}wheelSpin=1.6;sfx.swoosh();talk([['','You give the prize wheel a spin. Click, click, click... it lands on the card slot.']],()=>give(10),'fanatics');return}
 }
 /* the back room crew, after the binder is complete. Real people: their lines stay about the work. */
-function backRoom(id){if(!S.flags.backOpen)return;const nm={coal:'Coal',fishguts:'Fishguts',zig:'Zig'}[id];
+function backRoom(id){if(!S.flags.backOpen)return;gotGiblet('packing');const nm={coal:'Coal',fishguts:'Fishguts',zig:'Zig'}[id];
  const L={coal:["Every order gets a penny sleeve, a top loader and a team bag before it goes in the mailer.","Online orders come in, we pack them, they ship. That's the back room.","Packed face up, labeled, tracked. Every time."],
   fishguts:["Bubble mailers on the left, boxes on the right. Don't mix them up.","Shipping labels print over there. The tape gun is mine.","Every order leaves here packed like it's a 1 of 1."],
   zig:["You finished the house set? Nice work.","Orders in, orders packed, orders out. Repeat.","Careful with the outgoing pile. Those are somebody's cards."]}[id];

@@ -90,6 +90,33 @@ canvas#g{display:block;width:100%;height:100%}
 .slot.empty{border:0;background:none;position:relative}
 .chaseh{grid-column:1/-1;margin:6px 0 2px;font-family:'Press Start 2P',monospace;font-size:max(10px,.8cqw);line-height:1.5;color:#F067A6}
 .slot.chase.have{box-shadow:0 0 0 2px #F067A6}
+/* binder tabs and the giblets list */
+#binder .tabs{display:flex;gap:6px;flex-wrap:wrap}
+#binder .tabs button{all:unset;cursor:pointer;font:max(16px,1.9cqw)/1 VT323,monospace;letter-spacing:.04em;color:#8fb3bb;padding:8px 10px;min-height:28px;border-radius:5px;border:2px solid #3a5560;display:flex;align-items:center;gap:6px;white-space:nowrap}
+#binder .tabs button.on{color:#17282D;background:var(--gd);border-color:var(--gd)}
+#binder .tabs button:focus-visible{outline:2px solid var(--cy)}
+/* the Snip icon, pixel-crisp */
+.snip{display:inline-block;flex:none;line-height:0}.snip svg{display:block;width:100%;height:100%}
+#lcd .lc-g .snip{width:9px;height:11px;margin-right:2px;align-self:center}
+#binder .tabs .snip{width:14px;height:17px}
+#gpop .snip{width:22px;height:26px}
+#glist .gn .snip{display:block;width:16px;height:19px;margin-bottom:4px}
+#glist{display:none;flex:1;margin:0;padding:0 2px;list-style:none;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#binder.gtab #grid{display:none}#binder.gtab #glist{display:block}
+#glist li{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;padding:7px 9px;margin-bottom:5px;border-radius:5px;background:#ffffff08;border:1px solid #ffffff12}
+#glist li.got{background:#ef66a814;border-color:#ef66a855}
+#glist .gn{grid-row:1/3;font:10px 'Press Start 2P',monospace;color:#F2C230aa;padding-top:3px;display:flex;flex-direction:column;align-items:center}
+#glist b{font:max(12px,1.2cqw)/1.4 'Press Start 2P',monospace;color:#F2C230;font-weight:normal}
+#glist li:not(.got) b{color:#ffffff55}
+#glist p{margin:0;font-size:max(17px,1.9cqw);line-height:1.05;color:#d6eef2}
+#glist li:not(.got) p{color:#8fb3bb}
+/* the GIBLET +1 pop */
+#gpop{position:absolute;left:50%;top:15%;transform:translate(-50%,-8px);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 12px;border-radius:6px;background:#1b1f2bf2;border:2px solid #F2C230;box-shadow:0 0 14px #F2C23055;opacity:0;pointer-events:none;z-index:7;transition:opacity .2s,transform .2s;max-width:88%;text-align:center}
+#gpop.on{opacity:1;transform:translate(-50%,0)}
+#gpop i{font:normal max(10px,1cqw) 'Press Start 2P',monospace;color:#F2C230;letter-spacing:.05em;white-space:nowrap}
+#gpop b{font:normal max(17px,2cqw)/1 VT323,monospace;color:#fff}
+body.port #gpop{top:16%}
+@media (prefers-reduced-motion:reduce){#gpop{transition:none}}
 .slot.shiny{position:relative}
 .slot.shiny::after{content:'';position:absolute;inset:0;border-radius:4px;pointer-events:none;background:linear-gradient(105deg,#fff0 40%,#ffffff55 50%,#fff0 60%) no-repeat;background-size:250% 100%;animation:sheen 2.6s ease-in-out infinite;mix-blend-mode:overlay}
 .slot.shiny.r-ref::after{background-image:linear-gradient(105deg,#fff0 35%,#ff9de088 45%,#8ff7ff88 55%,#fff0 65%)}
@@ -318,8 +345,11 @@ body.port #post div{font:14px/1 VT323,monospace;padding:4px 0}
 /* the LCD status strip: card count and the NEXT line, above the screen */
 #lcd{display:none}
 body.port #lcd{display:flex;align-items:center;gap:10px;margin:4px 0 8px;padding:5px 9px;height:50px;min-height:0;border-radius:5px;background:linear-gradient(#0b2124,#0f2a2e);box-shadow:inset 0 2px 4px #000c,0 1px 0 #ffffff14;color:#7ef0ff;font:19px/1 VT323,monospace;text-shadow:0 0 6px #58c7d877}
-#lcd .lc-c{flex:none;display:flex;align-items:baseline;gap:4px;padding-right:9px;border-right:1px solid #58c7d833;font-size:15px;color:#8fd8e2}
-#lcd .lc-c b{font:700 26px/1 VT323,monospace;color:#F0C75E;display:inline-block;text-shadow:0 0 8px #f0c75e88}
+#lcd .lc-c{flex:none;display:flex;flex-direction:column;justify-content:center;gap:1px;padding-right:9px;border-right:1px solid #58c7d833;font-size:15px;color:#8fd8e2;line-height:1}
+#lcd .lc-c>div{display:flex;align-items:baseline;gap:4px}
+#lcd .lc-g{font-size:13px;color:#f59cc6}
+#lcd .lc-c .lc-g b{font-size:16px;color:#ef66a8;text-shadow:0 0 6px #ef66a888}
+#lcd .lc-c b{font:700 22px/1 VT323,monospace;color:#F0C75E;display:inline-block;text-shadow:0 0 8px #f0c75e88}
 #lcd .lc-c span{font-size:17px;color:#8fd8e2}
 #lcd .lc-c b.flip{animation:odo .45s cubic-bezier(.2,1.5,.4,1)}
 @keyframes odo{0%{transform:translateY(-70%) scaleY(.4);opacity:0}100%{transform:none;opacity:1}}
@@ -336,7 +366,10 @@ body.port #reveal #revhint{font-size:15px}
  body.port #plate{display:none}
  body.port .bz-top{height:14px;font-size:10px}
  body.port #lcd{margin:3px 0 6px;height:44px;font-size:17px}
- body.port #lcd .lc-c b{font-size:22px}
+ body.port #lcd .lc-c b{font-size:19px}
+ body.port #lcd .lc-c .lc-g b{font-size:14px}
+ body.port #lcd .lc-c{font-size:13px}
+ body.port #lcd .lc-g{font-size:12px}
  body.port #ctl{min-height:190px;--dp:clamp(108px,30vw,126px);--ab:clamp(50px,14vw,58px)}
  body.port #ss button{min-height:40px;padding-top:4px}
  body.port #title .logos{height:22%}
@@ -365,6 +398,9 @@ body.port #reveal #revhint{font-size:15px}
  body.port #reveal .fl{font-size:13px;line-height:1}
  body.port #reveal .nm{font-size:10px}
  body.port #ss em,body.port #abx em{font-size:10px}
+ body.port #binder .tabs button{font-size:15px;padding:5px 6px;gap:4px}
+ body.port #binder .tabs .snip{width:11px;height:13px}
+ body.port #binder .btn{padding:8px 9px}
  body.port #dlg .ch button{padding:3px 8px;font-size:16px}
  body.port #dlg .ch{gap:2px}
 }
@@ -375,16 +411,16 @@ body.port #reveal #revhint{font-size:15px}
  <div id="shell">
   <div id="bezel">
    <div class="bz-top" id="bztop" aria-hidden="true"><span class="bz-led"><i></i>POWER</span><span class="bz-name">GRAYBO'S <b>X</b> PARLAY</span><span class="bz-st"></span></div>
-   <div id="lcd" aria-live="polite"><div class="lc-c">CARDS<b id="lcdN">00</b><span>/33</span></div><div class="lc-n" id="lcdT">PRESS A TO START</div></div>
+   <div id="lcd" aria-live="polite"><div class="lc-c"><div>CARDS<b id="lcdN">00</b><span>/33</span></div><div class="lc-g"><span class="snip"></span>GIBLETS<b id="lcdG">0</b></div></div><div class="lc-n" id="lcdT">PRESS A TO START</div></div>
   <div id="frame"><div id="scr">
     <canvas id="g" width="960" height="540" aria-label="Graybo's Quest game screen"></canvas>
     <div id="tools"><button id="quit" hidden>QUIT</button><button id="home" aria-label="Menu">MENU</button><button id="fs" aria-label="Full screen">FULL</button><button id="mute" aria-label="Toggle sound">SOUND ON</button></div>
-    <div id="toast"></div>
+    <div id="toast"></div><div id="gpop" aria-live="polite"><span class="snip"></span><i></i><b></b></div>
     <div id="post"><img alt=""><div></div></div>
     <div id="dlg" class="ov" role="dialog" aria-live="polite"><canvas class="por" width="384" height="384"></canvas><div class="body"><div class="who"></div><div class="txt"></div><div class="ch"></div><div class="more blink">&#9660;</div></div></div>
     <div id="binder" class="ov" role="dialog" aria-label="Binder">
-      <header><h2>BINDER <span id="bcount"></span></h2><button class="btn alt" id="bclose">CLOSE</button></header>
-      <div id="grid"></div>
+      <header><div class="tabs" role="tablist"><button id="tabC" class="on" role="tab" aria-selected="true">CARDS <span id="bcount"></span></button><button id="tabG" role="tab" aria-selected="false"><span class="snip"></span>GIBLETS <span id="gcount"></span></button></div><button class="btn alt" id="bclose">CLOSE</button></header>
+      <div id="grid"></div><ol id="glist"></ol>
       <div id="big"><canvas width="450" height="630"></canvas><p></p></div>
       <div id="detail">Pick a card to read it. Empty slots are still out there somewhere in the building.</div>
     </div>

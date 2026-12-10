@@ -324,6 +324,9 @@ function cardArt(c,card,x,y,w,h,t){const im=card.img&&IMG[card.img];
  const bgi=card.bgImg&&IMG[card.bgImg];if(bgi){cardImg(c,bgi,x,y,w,h)}else{const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,card.c1||'#2a3c42');g.addColorStop(1,card.c2||'#0c1517');c.fillStyle=g;c.fillRect(x,y,w,h)}
  if(card.look){const k=h/112;c.save();c.translate(x+w/2-32*k,y+h*.1);c.scale(k,k);hdPerson(c,LOOK[card.look],'down',0);c.restore();return}
  if(card.crew){const k=h/150,lk=Array.isArray(card.crew)?card.crew.map(n=>LOOK[n]):SRV_LOOK;[[-.28,0],[.28,0],[0,.06]].forEach(([dx,dy],i)=>{c.save();c.translate(x+w*(.5+dx)-32*k,y+h*(.16+dy));c.scale(k,k);hdPerson(c,lk[i],'down',0);c.restore()});return}
+ if(card.art==='giblet'){/* Certified Giblet: the seal over a scatter of little bits */const g=c.createRadialGradient(x+w/2,y+h*.42,4,x+w/2,y+h*.42,h*.7);g.addColorStop(0,'#2b3247');g.addColorStop(1,'#10131c');c.fillStyle=g;c.fillRect(x,y,w,h);
+  for(let i=0;i<40;i++){const px=x+hash(i,11)*w,py=y+hash(i,17)*h*.78,s=w*(.014+hash(i,5)*.02);c.save();c.translate(px,py);c.rotate(hash(i,3)*6);c.fillStyle=['#F2C230','#ef66a8','#59c8d9','#F6F1E6'][i%4];c.beginPath();c.moveTo(-s,-s);c.lineTo(s,-s);c.lineTo(s,s);c.closePath();c.fill();c.restore()}
+  drawSeal(c,x+w/2,y+h*.4,w*.42);return}
  if(card.art==='glitch'){glitchScene(c,x,y,w,h);c.fillStyle='#F0C75E';c.font=`700 ${w*.09}px ${CF}`;c.textAlign='center';c.fillText('HI SCORE 999,999',x+w/2,y+h*.15);drawGlitch(c,x+w/2,y+h*.66,'right',0,1,w/20);return}
  if(card.art==='arcade'){const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#150a2e');g.addColorStop(1,'#04030a');c.fillStyle=g;c.fillRect(x,y,w,h);
   c.globalAlpha=.35;for(let i=0;i<9;i++){c.strokeStyle=i%2?'#F067A6':'#58C7D8';c.lineWidth=1;c.beginPath();c.moveTo(x,y+h*.78+i*i*h*.004);c.lineTo(x+w,y+h*.78+i*i*h*.004);c.stroke()}c.globalAlpha=1;
@@ -422,3 +425,19 @@ function drawGlitch(c,x,y,dir,t,card,k=1.5){c.save();c.translate(x,y+Math.sin(t*
 function glitchScene(c,x,y,w,h){const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#150a2e');g.addColorStop(1,'#04030a');c.fillStyle=g;c.fillRect(x,y,w,h);
  c.globalAlpha=.3;for(let i=0;i<h;i+=3){c.fillStyle='#58C7D8';c.fillRect(x,y+i,w,1)}c.globalAlpha=1;
  for(let i=0;i<14;i++){c.fillStyle=GB[i%8];c.fillRect(x+hash(i,3)*w,y+hash(i,7)*h*.8,w*.025,w*.025)}}
+
+/* ---------- the Giblets mark, in pixels ----------
+   "The Snip": a trading card with its top corner snipped off; the little corner is the giblet.
+   Pink card, yellow corner on dark backgrounds (the merch team's mark, redrawn on an 11x13 pixel grid). */
+const SNIP=['.......YYYY','.PPPP...YYY','PPPPPP...YY','PPPPPPP...Y','PPPPPPPP...','PPPPPPPP...','PPPPPPPP...','PPPPPPPP...','PPPPPPPP...','PPPPPPPP...','PPPPPPPP...','PPPPPPPP...','.PPPPPP....'];
+const SNIPCOL={P:'#ef66a8',Y:'#F2C230'},SNIPDIM={P:'#5b5f6e',Y:'#7a7f8f'};
+function drawSnip(c,x,y,cell,col){col=col||SNIPCOL;SNIP.forEach((r,j)=>{for(let i=0;i<r.length;i++){const k=r[i];if(k!=='.'){c.fillStyle=col[k];c.fillRect(x+i*cell,y+j*cell,cell+.02,cell+.02)}}})}
+function snipSVG(dim){const col=dim?SNIPDIM:SNIPCOL;let r='';SNIP.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]!=='.')r+=`<rect x="${i}" y="${j}" width="1" height="1" fill="${col[row[i]]}"/>`});return `<svg viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
+/* the Certified Giblet seal: navy disc, ring text, cream centre, the Snip in the middle, two yellow dots */
+function drawSeal(c,cx,cy,r){c.save();c.fillStyle='#1b1f2b';c.beginPath();c.arc(cx,cy,r,0,7);c.fill();
+ c.strokeStyle='#F6F1E680';c.lineWidth=Math.max(1,r*.015);c.beginPath();c.arc(cx,cy,r*.94,0,7);c.stroke();
+ c.fillStyle='#F6F1E6';c.beginPath();c.arc(cx,cy,r*.58,0,7);c.fill();
+ const arc=(txt,fs,rad,a0,a1,top)=>{c.font=`${fs}px "Press Start 2P",monospace`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#F6F1E6';const n=txt.length;for(let i=0;i<n;i++){const a=(a0+(a1-a0)*(n>1?i/(n-1):.5))*Math.PI/180;c.save();c.translate(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad);c.rotate(a+(top?Math.PI/2:-Math.PI/2));c.fillText(txt[i],0,0);c.restore()}};
+ arc('CERTIFIED GIBLET',r*.13,r*.77,203,337,1);arc("GRAYBO'S QUEST",r*.085,r*.78,148,32,0);
+ c.fillStyle='#F2C230';for(const a of[0,Math.PI]){c.beginPath();c.arc(cx+Math.cos(a)*r*.77,cy+Math.sin(a)*r*.77,r*.035,0,7);c.fill()}
+ const cell=r*.075;drawSnip(c,cx-5.5*cell+cell*.4,cy-6.5*cell,cell);c.restore()}

@@ -110,10 +110,19 @@ const MM=mk(MW,MH);{const m=MM.getContext('2d'),C={p:'#8a7f70',c:'#aab4b8',g:'#3
 /* ---------- state ---------- */
 const KEY='graybos-quest-v3';
 let S={owned:[],flags:{}};
-const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.owned)&&s.flags){S=s;if(S.flags.ratBeat&&!S.flags.glitchBeat)S.flags.glitchBeat=S.flags.ratBeat}}catch(e){}};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.owned)&&s.flags){S=s;if(S.flags.ratBeat&&!S.flags.glitchBeat)S.flags.glitchBeat=S.flags.ratBeat;if(!Array.isArray(S.gib))S.gib=[];gibRetro()}}catch(e){}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const has=id=>S.owned.includes(id),count=()=>S.owned.length;
 const hasChase=id=>!!(S.chase&&S.chase.includes(id));
+/* giblets: optional lore bits, saved in S.gib. Finding all of them gives the Certified Giblet chase card. */
+const gibN=()=>(S.gib||[]).filter(g=>GIB[g]).length,hasGib=id=>!!(S.gib&&S.gib.includes(id));
+let gibT=null;
+function gotGiblet(id){if(!GIB[id]||hasGib(id))return;S.gib=S.gib||[];S.gib.push(id);save();
+ const el=$('gpop');el.querySelector('b').textContent=GIB[id].t;el.querySelector('i').textContent=`GIBLET +1  ·  ${gibN()}/${GIBLETS.length}`;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(gibT);gibT=setTimeout(()=>el.classList.remove('on'),2200);
+ beep(1568,.05,'triangle',.035);setTimeout(()=>beep(2093,.07,'triangle',.03),60);buzz(8);
+ if(gibN()>=GIBLETS.length&&!hasChase('C4'))setTimeout(()=>{if(mode==='dlg'||mode==='reveal'||mode==='world')giveChase('C4')},400)}
+/* saves from before giblets existed get the ones their progress already covers */
+const gibRetro=()=>{S.gib=S.gib||[];const f=S.flags;if(f.metGray&&!hasGib('house'))S.gib.push('house');if(f.arcade&&!hasGib('cabinet'))S.gib.push('cabinet');if((f.glitchBeat||0)>=1&&!hasGib('player2'))S.gib.push('player2');if((f.glitchBeat||0)>=2&&!hasGib('score'))S.gib.push('score');if(f.pete&&!hasGib('askfirst'))S.gib.push('askfirst')};
 let doorsDrawn=null;
 /* the back room door opens once the binder is complete */
 const applyDoors=()=>{const o=!!S.flags.backOpen;if(o!==doorsDrawn){doorsDrawn=o;BGC.clear()}for(const x of[34,35])for(const y of[16,17])SOL[y][x]=!o};
@@ -151,7 +160,7 @@ function objective(){if(hold&&OB)return OB;const f=S.flags,by=id=>NPC.find(n=>n.
  if(!has(1)){if(hiddenFound()>=3||!left.length)return{t:by('gray'),s:'GO BACK TO GRAY FOR HIS CARD'};return{t:left.sort((a,b)=>d(a)-d(b))[0],s:`FIND LOOSE CARDS ${hiddenFound()}/3. FOLLOW THE ARROW`,soft:1}}
  if(finalePhase())return{t:FIN_SPOT,s:'THE CREW IS WAITING FOR YOU ON THE PATIO'};
  if(count()>=TOTAL){if(f.backOpen&&!hasChase('C1'))return{t:by('zig'),s:OBJT.zig};const n=CHASE.filter(c=>hasChase(c.id)).length;
-  if(n<CHASE.length)return{t:null,s:`SECRET CHASE CARDS ${n}/${CHASE.length}. CHECK THE BINDER FOR HINTS`};return{t:null,s:'EVERYTHING FOUND. YOU KNOW THIS PLACE'}}
+  if(n<CHASE.length-1||(n<CHASE.length&&hasChase('C4')))return{t:null,s:`SECRET CHASE CARDS ${n}/${CHASE.length}. CHECK THE BINDER FOR HINTS`};if(!hasChase('C4'))return{t:null,s:`GIBLETS ${gibN()}/${GIBLETS.length}. FIND THEM ALL FOR THE LAST CHASE CARD`};return{t:null,s:'EVERYTHING FOUND. YOU KNOW THIS PLACE'}}
  const c=[];
  for(const t of NPC.concat(OBJ))if(mark(t.id)==='!'){let s=OBJT[t.id]||('GO SEE '+t.n.toUpperCase());if(t.id==='duke')s=f.duke&&f.arcade?'GO BACK TO DUKE FOR HIS CARD':"TALK TO DUKE IN GRAYBO'S";if(t.id==='mac')s=f.metMac?'GO BACK TO MAC FOR HIS CARD':"MEET MAC IN GRAYBO'S";if(t.id==='gray'&&f.metGray)s='GO BACK TO GRAY FOR HIS CARD';c.push({t,s,w:d(t)+((cool[t.id]||0)>tm?3000:0)})}
  if(f.pete&&!has(29))for(const p of PINS)if(!f['pin'+p.i])c.push({t:p,s:`FIND THE TRIBUTE LANE PINS ${pinsFound()}/3`,w:d(p),soft:1});
@@ -170,7 +179,7 @@ addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 for(const ev of['gesturestart','contextmenu','dblclick'])document.addEventListener(ev,e=>e.preventDefault());
 /* no page scrolling or zoom, except inside the binder grid and the leaderboard */
-document.addEventListener('touchmove',e=>{if(!e.target.closest||!e.target.closest('#grid,#board,#dlg'))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(!e.target.closest||!e.target.closest('#grid,#glist,#board,#dlg'))e.preventDefault()},{passive:false});
 document.querySelectorAll('#pad [data-k],#ctl [data-k]').forEach(b=>{const k=b.dataset.k;
  b.addEventListener('pointerdown',e=>{e.preventDefault();unlock();try{b.setPointerCapture(e.pointerId)}catch(_){}press(k);b.classList.add('on');buzz(k==='a'||k==='b'?10:7)});
  const up=()=>{keys[k]=false;b.classList.remove('on')};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)});
@@ -292,20 +301,28 @@ function revealUpdate(dt){revT+=dt;const r0=revQ[0],card=CARD[r0.id],el=$('revea
 $('reveal').addEventListener('pointerdown',()=>hit.a=true);
 function showDone(){S.flags.doneShown=1;if(S.t!=null&&S.sec==null)S.sec=Math.max(1,Math.round(S.t));save();mode='done';$('doneTime').textContent=S.sec!=null?`Your time: ${clock(S.sec)}`:'';$('doneText').textContent=`All ${TOTAL}. The house set is back together. Come see the real thing in Scott's Addition: @graybos_cards for releases, @parlayrva for what's on at the bar. One more thing: the back room door just opened.`;$('done').classList.add('on')}
 $('doneOk').onclick=()=>{$('done').classList.remove('on');mode='world'};
-function openBinder(){mode='binder';$('binder').classList.add('on');$('bcount').textContent=`${count()}/${TOTAL}`;$('detail').textContent=count()<TOTAL?'Pick a card to read it. Tap an empty slot for a hint.':'Every card in the house set. Pick one to read it.';const g=$('grid');g.innerHTML='';
+function openBinder(){mode='binder';$('gpop').classList.remove('on');$('binder').classList.add('on');binderTab(binderTabG);$('bcount').textContent=`${count()}/${TOTAL}`;$('gcount').textContent=`${gibN()}/${GIBLETS.length}`;renderGiblets();$('detail').textContent=count()<TOTAL?'Pick a card to read it. Tap an empty slot for a hint.':'Every card in the house set. Pick one to read it.';const g=$('grid');g.innerHTML='';
  CARDS.forEach(card=>{const b=document.createElement('button');b.className='slot'+(has(card.id)?' have':'');b.setAttribute('aria-label',has(card.id)?card.n:'Empty slot '+card.id);
   /* shiny cards get a CSS sheen in the grid (cheap); the big card view still animates the real foil */
   if(has(card.id)){const cv=mk(240,336);b.appendChild(cv);drawCard(cv.getContext('2d'),card,.6);if(card.r!=='base')b.classList.add('shiny','r-'+card.r);b.onclick=()=>openBig(card)}
   else{b.classList.add('empty');const cv=mk(120,168);drawCardBack(cv.getContext('2d'),.22);b.appendChild(cv);const s=document.createElement('span');s.textContent=String(card.id).padStart(2,'0');b.appendChild(s);b.onclick=()=>{const p=PICK.find(q=>q.id===card.id);$('detail').textContent='Not found yet. Hint: '+howOf(card)+(p?' '+radar(p):'')}}
   g.appendChild(b)});
  /* after the binder is complete, a short row of secret chase cards appears under it */
- if(S.flags.doneShown){const h=document.createElement('div');h.className='chaseh';h.textContent=`SECRET CHASE ${CHASE.filter(c=>hasChase(c.id)).length}/${CHASE.length}. THESE DON'T COUNT TOWARD THE 33 OR YOUR TIME.`;g.appendChild(h);
+ if(S.flags.doneShown||(S.chase&&S.chase.length)){const h=document.createElement('div');h.className='chaseh';h.textContent=`SECRET CHASE ${CHASE.filter(c=>hasChase(c.id)).length}/${CHASE.length}. THESE DON'T COUNT TOWARD THE 33 OR YOUR TIME.`;g.appendChild(h);
   CHASE.forEach(card=>{const b=document.createElement('button');const got=hasChase(card.id);b.className='slot chase'+(got?' have':' empty');b.setAttribute('aria-label',got?card.n:'Secret chase card');
    if(got){const cv=mk(240,336);b.appendChild(cv);drawCard(cv.getContext('2d'),card,0);b.onclick=()=>openBig(card)}else{const cv=mk(120,168);drawCardBack(cv.getContext('2d'),.22);b.appendChild(cv);const s=document.createElement('span');s.textContent='?';b.appendChild(s);b.onclick=()=>{$('detail').textContent='Secret chase card. Hint: '+card.how}}
    g.appendChild(b)})}}
 /* card radar: for a loose card, how far and which way from where you are standing */
 const radar=p=>{const dx=p.x-P.x,dy=p.y-P.y,n=Math.max(1,Math.round(Math.hypot(dx,dy)/16)),v=dy<-24?'up':dy>24?'down':'',h=dx<-24?'left':dx>24?'right':'';return n<=2?'Card radar: it is right next to you.':`Card radar: about ${n} steps ${v&&h?v+' and to the '+h:v?v:'to the '+h} from where you're standing.`};
 const howOf=c=>typeof c.how==='function'?c.how():c.how;
+
+/* the binder's GIBLETS tab: found ones read in full, locked ones show ??? and a hint of where */
+let binderTabG=false;
+function binderTab(g){binderTabG=!!g;$('binder').classList.toggle('gtab',binderTabG);$('tabC').classList.toggle('on',!binderTabG);$('tabG').classList.toggle('on',binderTabG);$('tabC').setAttribute('aria-selected',!binderTabG);$('tabG').setAttribute('aria-selected',binderTabG);
+ if(binderTabG){closeBig();$('detail').textContent=gibN()<GIBLETS.length?'Giblets are the good stuff on the side. They don\'t count toward the 33 or your time.':'Every giblet found. Certified.'}else $('detail').textContent=count()<TOTAL?'Pick a card to read it. Tap an empty slot for a hint.':'Every card in the house set. Pick one to read it.'}
+function renderGiblets(){const L=$('glist');L.innerHTML='';GIBLETS.forEach((g,i)=>{const li=document.createElement('li'),got=hasGib(g.id);li.className=got?'got':'';const n=document.createElement('span');n.className='gn';n.innerHTML=`<i class="snip">${snipSVG(!got)}</i>`+String(i+1).padStart(2,'0');const b=document.createElement('b');b.textContent=got?g.t:'???';const p=document.createElement('p');p.textContent=got?g.x:'Where: '+g.w+'.';li.append(n,b,p);L.appendChild(li)})}
+document.querySelectorAll('.snip').forEach(e=>e.innerHTML=snipSVG());
+$('tabC').onclick=()=>binderTab(false);$('tabG').onclick=()=>binderTab(true);
 function closeBinder(){closeBig();$('binder').classList.remove('on');mode='world'}
 $('bclose').onclick=closeBinder;
 let bigCard=null,bigT=0;function openBig(card){bigCard=card;bigT=0;const el=$('big');el.classList.add('on');const p=el.querySelector('p');p.innerHTML='';const s=document.createElement('b');s.textContent=card.n+'  ·  '+rarLine(card)+'. ';p.append(s,card.t);sfx.ok()}
@@ -426,6 +443,8 @@ function worldDraw(){objT-=fdt;if(objT<=0||!OB){OB=objective();objT=.35}
  sparks();
  for(const t of NPC.concat(OBJ)){const m=mark(t.id);if(m&&Math.abs(t.x-P.x)<200&&Math.abs(t.y-P.y)<120)drawMark(t.id==='tron'?{x:TRON.x+TRON.w+8,y:t.y-2}:t,m,t===near||t.close?10:0)}
  for(const t of TALKERS)if(t.close&&mode==='world')drawMark(t,'.',t.L.kid?-6:t.amb?-2:2);
+ /* giblet corners shimmer until you've read them */
+ for(const g of GSPOTS)if(!hasGib(g.gib)&&Math.abs(g.x-P.x)<220&&Math.abs(g.y-P.y)<160){const u=tm*3+g.x,x=g.x+8,y=g.y+2+Math.sin(u)*1.5;star4(X,x,y,1.6+Math.sin(u*1.7)*.8,'#F2C230');star4(X,x+5,y+4,.9+Math.cos(u)*.5,'#ef66a8')}
  finaleDraw(cx,cy);
  lowOff();
  for(const e of all){if(CRED&&!e.ov&&(e.y>27.5*16||e.L===LOOK.player))continue;if(e.ov){if(e.px-cx>-64&&e.px-cx<VW+16){lowOn();X.translate(-cx,-cy);SEATBACK[e.ov](X,e.px,e.py,e.w);lowOff()}continue}const sx=(e.x+8-cx)*SC;if(sx<-40||sx>SWd()+40)continue;const still=!(e.f>0),o={blink:(tm+e.x*.37)%3.7<.13,breath:still&&Math.sin(tm*2.4+e.x)>0,talk:mode==='dlg'&&(e.npc?D.por===e.npc.id:D.por==='_t'&&LOOK._t===e.L)&&D.cur&&D.shown<D.cur.text.length&&Math.sin(tm*20)>0};
@@ -700,7 +719,7 @@ function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(document.h
  else if(mode==='dlg')dlgUpdate(dt);
  else if(mode==='cut')cutUpdate(dt);
  else if(mode==='reveal')revealUpdate(dt);
- else if(mode==='binder'){if(bigCard){if(take('b')||take('esc')||take('a'))closeBig()}else if(take('b')||take('esc')||take('a'))closeBinder()}
+ else if(mode==='binder'){if(bigCard){if(take('b')||take('esc')||take('a'))closeBig()}else{if(take('left')||take('right'))binderTab(!binderTabG);if(take('b')||take('esc')||take('a'))closeBinder()}}
  else if(mode==='done'){if(take('a')){$('done').classList.remove('on');mode='world'}}
  else if(mode==='title'){if(take('a'))($('cont').hidden?$('start'):$('cont')).click()}
  if(mode==='scene'&&scene){if(stopT>0)stopT-=dt;else SCN[scene.k][0](dt)}
@@ -734,7 +753,7 @@ function glitchBeat(tier){const dir=Math.random()<.5?1:-1,y=clamp(P.y-22,3*16,27
 /* coins: three glowing coins on the floor between you and the nearest loose card (or the patio, for the last beat) */
 function dropCoins(tier){const h=tier===3&&!PICK.some(p=>!has(p.id))?FIN_SPOT:nearestHidden()||FIN_SPOT;COINS=[];for(const u of[.25,.5,.75]){const x=P.x+(h.x-P.x)*u,y=P.y+(h.y-P.y)*u;if(!solidAt(x+8,y+13))COINS.push({x,y,t:14})}}
 function glitchUpdate(dt){for(const c of COINS){c.t-=dt;if(!c.got&&Math.hypot(c.x-P.x,c.y-P.y)<12){c.got=1;c.t=Math.min(c.t,.3);beep(1319,.05,'square',.03);setTimeout(()=>beep(1760,.08,'square',.03),50)}}COINS=COINS.filter(c=>c.t>0);
- if(beatDue&&mode==='world'&&!GLITCH){const t=beatDue;beatDue=0;say(GLITCH_BEATS[t],()=>dropCoins(t));return}if(!GLITCH||GLITCH.fin)return;GLITCH.x+=GLITCH.vx*dt;if(GLITCH.x<cam.x-30||GLITCH.x>cam.x+GW+30){beatDue=GLITCH.tier;GLITCH=null}}
+ if(beatDue&&mode==='world'&&!GLITCH){const t=beatDue;beatDue=0;say(GLITCH_BEATS[t],()=>{dropCoins(t);if(t===1)gotGiblet('player2');if(t===2)gotGiblet('score')});return}if(!GLITCH||GLITCH.fin)return;GLITCH.x+=GLITCH.vx*dt;if(GLITCH.x<cam.x-30||GLITCH.x>cam.x+GW+30){beatDue=GLITCH.tier;GLITCH=null}}
 function coinsDraw(){for(const c of COINS){const a=Math.min(1,c.t/.6),b=Math.sin(tm*5+c.x)*1.2;X.globalAlpha=a;X.globalCompositeOperation='lighter';glowW(c.x+8,c.y+9+b,9,'240,199,94',.5);X.globalCompositeOperation='source-over';ell(X,c.x+8,c.y+14,3,1,'rgba(0,0,0,.25)');circ(X,c.x+8,c.y+9+b,3.2,'#17131a');circ(X,c.x+8,c.y+9+b,2.5,'#F0C75E');R(X,c.x+7.6,c.y+7.6+b,.8,2.8,'#fff3c2');X.globalAlpha=1}}
 const glowW=glow;
 /* finale: at 32 cards the crew waits on the patio. Walk up and the ParlayTron flips through your binder, Glitch hands back the last card and gets a new high score, and the crew hands over the 1 of 1. */
@@ -828,8 +847,8 @@ function startPress(){if(booting){bootEnd(true);return}if(boardOpen){closeBoard(
 
 
 /* ---------- the LCD strip on the console: card count and what to do next ---------- */
-let lcdLast='',lcdN=-1;
-function lcdUpdate(){if(!UPRIGHT)return;const n=count();if(n!==lcdN){const b=$('lcdN');b.textContent=String(n).padStart(2,'0');if(lcdN>=0){b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip')}lcdN=n}
+let lcdLast='',lcdN=-1,lcdG=-1;
+function lcdUpdate(){if(!UPRIGHT)return;const n=count();if(n!==lcdN){const b=$('lcdN');b.textContent=String(n).padStart(2,'0');if(lcdN>=0){b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip')}lcdN=n}const gn=gibN();if(gn!==lcdG){$('lcdG').textContent=gn;lcdG=gn}
  let t;if(booting||mode==='title')t=boardOpen?'LEADERBOARD':'PRESS A TO START';else if(mode==='scene'&&scene)t='NOW PLAYING: '+SHUD[scene.k](scene).t+'. MENU TWICE TO LEAVE';else if(mode==='binder')t='YOUR BINDER. B TO CLOSE';else if(mode==='cut')t=CRED?'ROLL CREDITS':'THE CREW IS ON THE PATIO';else if(mode==='done')t='BINDER COMPLETE';else if(mode==='reveal')t='NEW CARD!';else t='NEXT: '+((OB&&OB.s)||'KEEP EXPLORING');
  t=t.replace(/ (\d+\/\d+)/g,' $1');if(t!==lcdLast){lcdLast=t;$('lcdT').textContent=t}}
 /* the leaderboard, held upright, sits inside the console screen */
@@ -839,7 +858,9 @@ function shareCard(){const W=1080,H=1920,c=mk(W,H),x=c.getContext('2d');const g=
  x.globalAlpha=.08;for(let i=0;i<H;i+=6){x.fillStyle='#58C7D8';x.fillRect(0,i,W,2)}x.globalAlpha=1;
  const lg=IMG['graybos-logo-white.png'],pl=IMG['parlay-logo-white.png'];if(lg)x.drawImage(lg,140,110,330,330*lg.height/lg.width);if(pl)x.drawImage(pl,600,170,340,340*pl.height/pl.width);x.fillStyle='#58C7D8';x.font='48px "Press Start 2P",monospace';x.textAlign='center';x.fillText('X',W/2+12,330);
  x.fillStyle='#FFF4E8';x.font='64px "Press Start 2P",monospace';x.fillText("GRAYBO'S QUEST",W/2,560);x.fillStyle='#F0C75E';x.font='40px "Press Start 2P",monospace';x.fillText(`BINDER COMPLETE ${count()}/${TOTAL}`,W/2,650);
- const cc=mk(450,630);drawCard(cc.getContext('2d'),CARD[COMPLETE],.4);x.save();x.translate(W/2,1040);x.rotate(-.04);x.shadowColor='#000';x.shadowBlur=60;x.drawImage(cc,-300,-420,600,840);x.restore();
+ const cc=mk(450,630);drawCard(cc.getContext('2d'),CARD[COMPLETE],.4);x.save();x.translate(W/2,1065);x.rotate(-.04);x.shadowColor='#000';x.shadowBlur=60;x.drawImage(cc,-270,-378,540,756);x.restore();
+ /* finished every giblet: the Certified Giblet seal, stamped on the corner of the card */
+ if(hasChase('C4')){x.save();x.translate(W-215,1300);x.rotate(-.12);x.shadowColor='#000a';x.shadowBlur=30;drawSeal(x,0,0,140);x.restore()}
  /* the bottom ~230 px stay empty: on a Story that's where the reply bar sits */
  const ids=CARDS.map(c=>c.id).filter(i=>i!==COMPLETE&&has(i));for(let i=0;i<Math.min(8,ids.length);i++){const th=cardThumb(ids[i*4%ids.length]),tx=60+i*124;x.globalAlpha=.85;x.drawImage(th,tx,1450,110,154);x.globalAlpha=1}
  x.fillStyle='#58C7D8';x.font='52px "Press Start 2P",monospace';if(S.sec!=null)x.fillText('TIME '+clock(S.sec),W/2,1660);x.fillStyle='#F0C75E';x.font='40px "Press Start 2P",monospace';x.fillText('graybos-quest.vercel.app',W/2,1735);x.fillStyle='#d6eef2';x.font='40px VT323,monospace';x.fillText("3117 W LEIGH ST · RICHMOND",W/2,1795);
