@@ -13,7 +13,9 @@ const TOUCH=matchMedia('(pointer:coarse)').matches;if(TOUCH)document.body.classL
 const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 const IMG={};
-FILES.forEach(f=>{const i=new Image();i.onload=()=>{IMG[f]=i};i.src='assets/'+f});
+/* the game art loads after the title screen's own images, at low priority, so a cold phone link gets to the title fast */
+let artGo=false;const loadArt=()=>{if(artGo)return;artGo=true;FILES.forEach(f=>{const i=new Image();try{i.fetchPriority='low'}catch(e){}i.decoding='async';i.onload=()=>{IMG[f]=i};i.src='assets/'+f})};
+if(document.readyState==='complete')setTimeout(loadArt,0);else{addEventListener('load',()=>setTimeout(loadArt,0));setTimeout(loadArt,2500)}
 ['lg1','lg2'].forEach(id=>{$(id).onerror=()=>{$(id).style.display='none';document.querySelector('#title .x').style.display='none'}});
 $('revhint').textContent=TOUCH?'TAP TO CONTINUE':'PRESS SPACE';if(TOUCH)$('hint').textContent='Stick to move · A or tap the screen to talk · '+((document.fullscreenEnabled||document.webkitFullscreenEnabled)?'Turn your phone sideways and tap for full screen':'Turn your phone sideways for a bigger view');if(TOUCH&&(document.fullscreenEnabled||document.webkitFullscreenEnabled))$('rot').textContent='Turn your phone sideways, then tap the screen for full screen';
 /* iPhone Safari cannot go full screen from a page, but a page saved to the home screen opens without the browser bars */
