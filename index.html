@@ -296,8 +296,7 @@ body:not(.port) .mg-f{height:24px;font-size:17px}
 
 /* ---------- the Big Game group photo ---------- */
 #photo3{flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px;background:rgba(6,12,14,.94);z-index:11}
-.ph-card{background:#fff;padding:6px 6px 0;width:84%;max-width:calc(100dvh*.9);transform:rotate(-2deg);box-shadow:0 0 0 2px var(--ink),0 5px 0 2px var(--ink)}
-body:not(.port) .ph-card{width:56%}
+.ph-card{background:#fff;padding:6px 6px 0;width:84%;transform:rotate(-2deg);box-shadow:0 0 0 2px var(--ink),0 5px 0 2px var(--ink)}
 .ph-card img{display:block;width:100%}
 .ph-cap{padding:6px 0 7px;text-align:center;font:10px/1.5 'Press Start 2P',monospace;color:#231F20}.ph-cap span{display:block;font:16px/1.1 VT323,monospace;color:#555}
 .ph-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.ph-row .btn{text-decoration:none;display:flex;align-items:center}
@@ -589,7 +588,7 @@ body.land #home,body.land #mute{display:none!important}
     </div>
     <div id="reveal" class="ov"><div class="beat"></div><div class="rv-card"><canvas width="450" height="630"></canvas></div><div class="rv-t"><div class="nm"></div><div class="rar"></div><div class="fl"></div></div><div id="revhint"></div><div class="flash"></div></div>
     <div id="done" class="ov"><div class="dn-a"><h2>BINDER COMPLETE</h2><div class="dn-t"><span>YOUR TIME</span><b id="doneTime"></b></div><div class="dn-fan"><canvas width="150" height="210"></canvas><canvas width="150" height="210"></canvas><canvas width="150" height="210"></canvas></div></div><div class="dn-b"><p id="doneText"></p><button class="btn" id="doneBoard">POST MY TIME</button><div class="dn-row"><button class="btn ghost" id="doneShare">SHARE</button><button class="btn ghost" id="doneOk">KEEP PLAYING</button></div></div></div>
-    <div id="photo3" class="ov"><div class="ph-card"><img id="ph3img" alt="Big Game group photo"><div class="ph-cap">THE BIG GAME AT PARLAY BAR &amp; LOUNGE<span>3117 W Leigh St, Scott's Addition, Richmond</span></div></div><div class="ph-row"><a class="btn ghost" id="ph3save" download="Graybos Quest - The Big Game.jpg">SAVE PHOTO</a><button class="btn" id="ph3go">CONTINUE</button></div></div>
+    <div id="photo3" class="ov"><div class="ph-card" id="ph3card"><img id="ph3img" alt="Big Game group photo"><div class="ph-cap">THE BIG GAME AT PARLAY BAR &amp; LOUNGE<span>3117 W Leigh St, Scott's Addition, Richmond</span></div></div><div class="ph-row"><a class="btn ghost" id="ph3save" download="Graybos Quest - The Big Game.jpg">SAVE PHOTO</a><button class="btn" id="ph3go">CONTINUE</button></div></div>
     <div id="title" class="ov on">
       <div class="tl-a"><div class="logos"><img id="lg1" src="assets/graybos-logo-white.png" alt="Graybo's Sports Cards"><span class="x">X</span><img id="lg2" src="assets/parlay-logo-white.png" alt="Parlay Bar &amp; Lounge"></div>
       <h1>GRAYBO'S QUEST</h1>
@@ -632,6 +631,7 @@ body.land #home,body.land #mute{display:none!important}
 <script src="js/data.js"></script>
 <script src="js/level2.js"></script>
 <script src="js/level3.js"></script>
+<script src="js/level3games.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

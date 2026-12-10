@@ -105,7 +105,7 @@ function weekDraw(){const s=scene;lowOn();
  const w=WEEK[s.sel],lines=wrapTo(w.k==='big'&&!weekPick(w)?'Play all five nights to unlock.':w.x,Math.floor(272/Math.max(7,TMIN)));lines.slice(0,3).forEach((l,i)=>txt(l.toUpperCase(),160,WK_Y+WK_H*8+14+i*(Math.max(7,TMIN)+3),'#d9e6e0','center',7));
  flushText()}
 SCN_L.week=[weekUpdate,weekDraw];SCN_INIT.week=weekInit;CROP_L.week=[12,296];
-SHUD_L.week=s=>({t:'THE WEEK AT PARLAY',side:'p',l:[['NIGHTS',nightsDone()+'/5']],h:TOUCH?(s.armed===s.sel?'Tap it again to go.':'Tap a night, then tap it again to go.'):'Up and down to pick. Space goes. Esc closes.'});
+SHUD_L.week=s=>({t:'THE WEEK AT PARLAY',side:'p',l:[['NIGHTS',nightsDone()+'/5']],h:TOUCH?(s.armed===s.sel?'Tap it again to go. B closes.':'Tap a night twice to go. B closes.'):'Up and down to pick. Space goes. B closes.'});
 
 /* ---------- night transition: stripes in, a day card, stripes out ---------- */
 let TR=null;
@@ -145,7 +145,7 @@ function nightLights(cx,cy){const N=curNight(),g=(x,y,r,col,a)=>glow((x-cx)*SC,(
    ['emote',id,k] ['emoteall',k,[skip]] ['say',id|'',text] ['wait',s] ['cam',x,y,snap] ['fade','in'|'out',s] ['bars',0|1] ['hop',id] ['hopall',[skip]]
    ['banner',a,b] ['fx',fn] ['photo'].  MENU twice (or Esc) skips. */
 const CUT={on:0,steps:[],i:0,acts:{},cam:null,bars:0,bt:0,fade:0,fadeTo:0,fadeSp:2,flash:0,banner:null,wait:null,end:null,snap:0,photo:0,count:null};
-function playCut(steps,end){Object.assign(CUT,{on:1,steps,i:0,acts:CUT.acts||{},cam:null,wait:null,end,count:null});if(!TR)mode='cs';hold=null;near=null;ovClear();for(const k in keys)keys[k]=false;P.moving=false}
+function playCut(steps,end){Object.assign(CUT,{steps,i:0,acts:CUT.acts||{},cam:CUT.on?CUT.cam:null,wait:null,end,count:null,on:1});if(!TR)mode='cs';hold=null;near=null;ovClear();for(const k in keys)keys[k]=false;P.moving=false}
 function actor(id){if(CUT.acts[id])return CUT.acts[id];let a=null;
  if(id==='player')a={id,o:P,name:'You'};else{const n=NPC.find(n=>n.id===id);if(n)a={id,o:n,name:n.n,por:id,ox:n.x,oy:n.y,odir:n.dir,ohome:n.home}}
  if(a){a.sp=72;CUT.acts[id]=a}return a}
@@ -194,7 +194,7 @@ function csFinish(){for(const ac of Object.values(CUT.acts)){const o=ac.o;if(o==
 function csSkip(){if(!CUT.on)return;if(mode==='dlg'){$('dlg').classList.remove('on');D.q=[];D.done=null}csFinish()}
 
 /* ---------- the group photo at the Big Game (the #photo3 overlay in index.html) ---------- */
-function showPhoto(url){if(!url){CUT.photo=2;return}$('ph3img').src=url;$('ph3save').href=url;$('photo3').classList.add('on');CUT.photo=1}
+function showPhoto(url){if(!url){CUT.photo=2;return}const r=$('scr').getBoundingClientRect(),wide=!UPRIGHT;$('ph3card').style.width=Math.round(Math.min(r.width*(wide?.6:.86),(r.height-(wide?118:134))*(wide?16/9:4/3)))+'px';$('ph3img').src=url;$('ph3save').href=url;$('photo3').classList.add('on');CUT.photo=1}
 function closePhoto(quiet){$('photo3').classList.remove('on');if(!quiet)sfx.ok();CUT.photo=2}
 
 /* ---------- overlay drawn last in the world view: countdown, confetti, emotes, banner, bars, fades, the day card ---------- */
@@ -217,7 +217,7 @@ function lv3Overlay(cx,cy){const dt=fdt,W=SWd(),H=SHd(),u=SC/CPW;if(CUT.on)TQ=[]
  // confetti
  if(CONF.length){for(const p of CONF){p.vy+=260*dt;p.vx*=1-1.2*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;p.life-=dt}CONF=CONF.filter(p=>p.life>0&&p.y<H+60);for(const p of CONF){X.save();X.translate(p.x,p.y);X.rotate(p.r);X.fillStyle=p.col;X.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*1.7)));X.restore()}}
  // the group photo is taken here, before the bubbles and bars are drawn. Glitch slips into the corner.
- if(CUT.snap){CUT.snap=0;let url=null;try{const pw=1080,ph=Math.round(Math.min(1080,pw*CV.height/CV.width)),t=mk(pw,ph),c=t.getContext('2d');c.drawImage(CV,0,0,pw,ph);drawGlitch(c,pw-70,ph-24,'left',tm,0,5);url=t.toDataURL('image/jpeg',.85)}catch(e){url=null}CUT.flash=CALM?.3:1;[1568,2093].forEach((f,i)=>setTimeout(()=>beep(f,.07,'square',.04),i*60));setTimeout(()=>showPhoto(url),650)}
+ if(CUT.snap){CUT.snap=0;let url=null;try{const tall=CV.height/CV.width>.75,sw=CV.width,sh=tall?sw*.75:CV.height,sy=tall?clamp((TRON.y-22-cy)*Q,0,CV.height-sh):0,pw=1080,ph=Math.round(pw*sh/sw),t=mk(pw,ph),c=t.getContext('2d');c.drawImage(CV,0,sy,sw,sh,0,0,pw,ph);drawGlitch(c,pw-70,ph-24,'left',tm,0,5);url=t.toDataURL('image/jpeg',.85)}catch(e){url=null}CUT.flash=CALM?.3:1;[1568,2093].forEach((f,i)=>setTimeout(()=>beep(f,.07,'square',.04),i*60));setTimeout(()=>showPhoto(url),650)}
  if(CUT.on){for(const ac of Object.values(CUT.acts))if(ac.emo){const o=ac.o;drawEmo((o.x+8-cx)*SC,(o.y-18-(o.hop||0)-cy)*SC,ac.emo.k,ac.emo.t)}}
  const bh=CUT.bt*H*(UPRIGHT?.07:.09);
  // the level sign: a framed panel in the game's own UI style
@@ -329,9 +329,9 @@ const CUT2=[['fade','out',.4],['bars',1],['tp',66.5,8.6,'down'],['cam',66.5,8.6,
  ['say','host2','Trivia, Thursday with DJ Duffy, Parlay Pregame and gameday. The event board is by the front door. Pick a night.'],
  ['emote','player','!'],['banner','LEVEL 3','PARLAY NIGHTS'],['wait',2.6]];
 /* CUT3, the Big Game: the whole cast out on the patio under the ParlayTron. Rows stand on the open turf between the chairs. */
-const CAST3=[['jacob',.6,24.6],['duffy',2.4,24.6],['cook',4.2,24.6],['host',6,24.6],['bart',7.8,24.6],['nate',9.6,24.6],['evan',11.4,24.6],
- ['mac',1.2,26.55],['fitz',3.2,26.55],['gray',5.2,26.55],['duke',7,26.55],['garrett',11.2,26.55],['coal',2.4,27.6],['zig',4.4,27.6],['fishguts',6.4,27.6]];
-function cut3Setup(){P.x=9*16;P.y=26.55*16;P.dir='up';P.moving=false;Object.assign(CUT,{on:1,acts:{},cam:{x:6.8*16,y:24.4*16},bars:1,bt:1});
+const CAST3=[['jacob',.6,24.5],['duffy',2.4,24.5],['cook',4.2,24.5],['host',6,24.5],['bart',7.8,24.5],['nate',9.6,24.5],['evan',11.4,24.5],
+ ['mac',1.4,25.45],['fitz',3.3,25.45],['gray',5.2,25.45],['duke',7.1,25.45],['garrett',10.9,25.45],['coal',2.6,27.15],['zig',4.6,27.15],['fishguts',6.6,27.15]];
+function cut3Setup(){P.x=9*16;P.y=25.45*16;P.dir='up';P.moving=false;Object.assign(CUT,{on:1,acts:{},cam:{x:6.8*16,y:24.4*16},bars:1,bt:1});
  for(const[id,x,y]of CAST3){const n=NPC.find(n=>n.id===id);if(!n)continue;const ac=actor(id);ac.o.x=x*16;ac.o.y=y*16;ac.o.dir='up'}actor('player');cam.snap=true}
 const CUT3=[['wait',.7],
  ['say','host','Every bay is booked and the patio is full. Here we go.'],
@@ -341,7 +341,7 @@ const CUT3=[['wait',.7],
  ['say','fitz','Cards on one side of the building, the game on the other.'],
  ['say','duke','And everybody ends up out here.'],
  ['hop','duffy'],['say','duffy','Turn it up!'],
- ['walk','garrett',13,25.9,{sp:90}],['face','garrett','left'],
+ ['walk','garrett',13,26.6,{sp:90}],['face','garrett','left'],
  ['say','garrett','Everybody in! Big Game photo for @parlayrva.'],
  ['faceall','down',['garrett']],['wait',.5],['fx',()=>confetti(SWd()/2,SHd()*.12,40)],['wait',.35],['photo'],
  ['faceall','up',['garrett']],['say','gray',"Thanks for pitching in all week. This one's yours."]];

@@ -349,7 +349,8 @@ function openBinder(){mode='binder';ovEnd();$('binder').classList.add('on');bind
  if(S.flags.doneShown||(S.chase&&S.chase.length)){const h=document.createElement('div');h.className='chaseh';const chase=chaseShown();h.innerHTML=`<b>SECRET CHASE ${chase.filter(c=>hasChase(c.id)).length}/${chase.length}</b><span>${LEVELS?"These don't count toward any level or your time.":"These don't count toward the 33 or your time."}</span>`;g.appendChild(h);
   chase.forEach(card=>{const b=document.createElement('button');const got=hasChase(card.id);b.className='slot chase'+(got?' have':' empty');b.setAttribute('aria-label',got?card.n:'Secret chase card');
    if(got){const cv=mk(240,336);b.appendChild(cv);drawCard(cv.getContext('2d'),card,0);b.onclick=()=>openBig(card)}else{const s=document.createElement('span');s.textContent='?';b.appendChild(s);b.onclick=()=>{$('detail').textContent='Secret chase card. Hint: '+card.how}}
-   g.appendChild(b)})}}
+   g.appendChild(b)})}
+ binderTab(binderTabG)}
 /* card radar: for a loose card, how far and which way from where you are standing */
 const radar=p=>{const dx=p.x-P.x,dy=p.y-P.y,n=Math.max(1,Math.round(Math.hypot(dx,dy)/16)),v=dy<-24?'up':dy>24?'down':'',h=dx<-24?'left':dx>24?'right':'';return n<=2?'Card radar: it is right next to you.':`Card radar: about ${n} steps ${v&&h?v+' and to the '+h:v?v:'to the '+h} from where you're standing.`};
 const howOf=c=>typeof c.how==='function'?c.how():c.how;
@@ -815,8 +816,8 @@ const CAST=LEVELS?CAST_ALL.filter(c=>!['coal','fishguts','zig'].includes(c[0])):
 const CRED_Y=28.2*16,credGap=()=>UPRIGHT?66:56;
 function startCredits(list,final){mode='cut';FIN=null;GLITCH=null;finPlaced=false;for(const n of NPC)if(FIN_CREW[n.id]){n.x=n.hx;n.y=n.hy;n.home=n.id==='duke'?'left':'down'}CRED={t:0,x0:cam.x-20,list:list||CAST,final:!!final};document.body.classList.add('fin');musicOn()}
 /* Level 1's credits end on the LEVEL 2 UNLOCKED sign (levels on) and then the done screen; the final credits end on LEVEL 3 COMPLETE and hand the building back */
-function endCredits(){if(LEVELS&&!CRED.end){CRED.end=1;CRED.out=3;CUT.banner={a:CRED.final?'LEVEL 3 COMPLETE':'LEVEL 2 UNLOCKED',b:CRED.final?'THANKS FOR PLAYING':'BEHIND THE COUNTER',t:0,yo:UPRIGHT?46:28};sfx.pick();return}
- const fin=CRED.final;document.body.classList.remove('fin');CRED=null;cam.snap=true;if(fin){mode='world';save();return}if(!LEVELS){S.flags.backOpen=1;applyDoors()}save();showDone()}
+function endCredits(){if(LEVELS&&!CRED.end){CRED.end=1;CRED.out=3;CUT.banner={a:CRED.final?'LEVEL 3 COMPLETE':'LEVEL 2 UNLOCKED',b:CRED.final?'PARLAY NIGHTS':'BEHIND THE COUNTER',t:0,yo:UPRIGHT?58:38};sfx.pick();return}
+ const fin=CRED.final;document.body.classList.remove('fin');CRED=null;cam.snap=true;if(LEVELS)CUT.banner=null;if(fin){mode='world';save();return}if(!LEVELS){S.flags.backOpen=1;applyDoors()}save();showDone()}
 function cutUpdate(dt){if(FIN){FIN.t+=dt;if(GLITCH&&GLITCH.fin&&FIN.ph==='flip'&&FIN.t>1.2)GLITCH.x=Math.min(7*16,GLITCH.x+90*dt);
   if(FIN.ph==='flip'){if((FIN.t*2.5|0)!==FIN.pg){FIN.pg=FIN.t*2.5|0;beep(vary(1200),.02,'square',.02)}if(FIN.t>4||(FIN.t>.6&&take('a')))finaleTalk()}}
  if(CRED){CRED.t+=dt;if(CRED.out){csAnim(dt);if((CRED.out-=dt)<=0)endCredits()}else if((CRED.t>1&&take('a'))||CRED.t>(CRED.list.length*credGap()+GW+40)/90)endCredits()}}
@@ -853,13 +854,13 @@ let boardOpen=false,clockSave=0,boardBusy=false;
 /* the TEST BUILD tag sits on the console's lens, off the screen content (on the plain screen, in the title's corner) */
 const TEST=!!window.GQ_TEST;if(TEST){const b=document.createElement('div');b.id='testb';b.textContent='TEST BUILD';$('title').appendChild(b);$('bztop').insertAdjacentHTML('beforeend','<span class="bz-test">TEST BUILD</span>')}
 /* test builds only: jump straight to a later level from the title screen. Each one writes a made-up save and continues from it. */
-if(TEST&&LEVELS){const base=()=>({intro:1,metGray:1,pete:1,arcade:1,duke:1,metMac:1,doneShown:1,pin0:1,pin1:1,pin2:1,srv0:1,srv1:1,srv2:1,wonBreak:1,wonRush:1,wonPutt:1,glitchBeat:3}),l2={cut1:1,lv2:1,backOpen:1,restock:1,restocked:1,zigAsked:1,shopAsked:1,zigTold:1,helped:1,crate0:1,crate1:1,crate2:1,glitchL2:1,done2:1},ids=n=>{const a=[];for(let i=1;i<=n;i++)a.push(i);return a};
+if(TEST&&LEVELS){const base=()=>({intro:1,metGray:1,pete:1,arcade:1,duke:1,metMac:1,doneShown:1,pin0:1,pin1:1,pin2:1,srv0:1,srv1:1,srv2:1,wonBreak:1,wonRush:1,wonPutt:1,glitchBeat:3}),l2={cut1:1,lv2:1,backOpen:1,restock:1,restocked:1,zigAsked:1,shopAsked:1,zigTold:1,helped:1,crate0:1,crate1:1,crate2:1,done2:1},ids=n=>{const a=[];for(let i=1;i<=n;i++)a.push(i);return a};
  const jump=(owned,flags,x,y)=>{S={owned,flags,gib:[],chase:[],best:{},t:300,sec:300,v:2};gibRetro();S.px=x*16;S.py=y*16;save();begin(false)};
  $('tj2').onclick=()=>jump(ids(33),base(),43.25,6.4);$('tj3').onclick=()=>jump(ids(39),{...base(),...l2},66.5,8.6);$('tjb').onclick=()=>jump(ids(44),{...base(),...l2,cut2:1,lv3:1,tradeGiven:1},29,18);$('tj3').hidden=$('tjb').hidden=!SCN_INIT.trivia3;$('tjump').hidden=false}
 const LBERR={name:'Pick a different name: 2 to 14 letters or numbers.',email:"That email doesn't look right.",time:"That time couldn't be recorded.",slow:'Too many tries. Wait a bit and try again.',norun:'Finish the binder first.'};
 function boardSide(){const done=count()>=TOTAL,f=$('boardForm'),msg=$('boardYou'),code=$('boardCode');code.hidden=true;f.hidden=true;$('bNameL').style.display='';
  if(!done){msg.textContent=`Collect all ${TOTAL} cards to put your name up here. A new game starts the clock.`;return}
- const t=S.sec!=null?`Your time: ${clock(S.sec)}. The clock runs from New Game until you meet the crew on the patio.`:'This save started before the clock was added, so it counts as a finish with no time.';
+ const t=S.sec!=null?`Your time: ${clock(S.sec)}. The clock runs from New Game until you meet the crew on the patio.${LEVELS?' Levels 2 and 3 are not timed.':''}`:'This save started before the clock was added, so it counts as a finish with no time.';
  if(TEST){msg.textContent=`Binder complete. ${t} This is the test build, so times are not saved here.`;return}
  if(!S.sub){msg.textContent=`Binder complete. ${t}`;f.hidden=false;$('bSend').textContent='SUBMIT';return}
  if(S.code){msg.textContent=`${S.name||'You'} ${S.rank?'ranked #'+S.rank+' when you finished. ':'are on the board. '}${S.sec!=null?'Time '+clock(S.sec)+'.':''}`;code.hidden=false;code.textContent='YOUR FINISHER CODE: '+S.code;return}
