@@ -1,4 +1,7 @@
 /* Graybo's Quest: pixel art. Tiles, props, people, cards. */
+/* LEVELS turns on Levels 2 and 3 (level2.js, level3.js, level3games.js). It is on in test builds, off with ?levels=0, on with ?levels=1,
+   and off on the live game until window.GQ_LEVELS is set in index.html. With it off, the game is Level 1 only. */
+const LEVELS=(()=>{try{const q=new URLSearchParams(location.search).get('levels');if(q==='0')return false;if(q==='1')return true}catch(e){}return !!(window.GQ_LEVELS||window.GQ_TEST)})();
 const TS=16,MW=75,MH=31,VW=320,VH=180,SC=3;
 const R=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
 const hash=(x,y)=>{let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
@@ -322,6 +325,9 @@ function cardIcon(c,k,w,h){const s=Math.floor(Math.min(w,h)/16),ox=(w-16*s)/2|0,
  case 'hoop':p(2,1,12,8,'#f6f6f3');p(6,4,4,4,'#D9432E');p(7,5,2,2,'#f6f6f3');p(4,9,8,1,'#F36F21');p(5,10,1,4,'#f6f6f3');p(8,10,1,4,'#f6f6f3');p(10,10,1,4,'#f6f6f3');p(6,12,4,3,'#F36F21');p(7,13,2,1,'#b5521a');break;
  case 'tron':p(1,2,14,10,'#141416');p(2,3,12,8,'#2f7d3b');p(2,7,12,1,'#57b060');p(7,3,1,8,'#57b060');p(4,5,1,1,'#fff');p(10,8,1,1,'#fff');p(8,6,1,1,'#F0C75E');p(2,10,7,1,'#000');p(3,10,2,1,'#fff');p(6,10,1,1,'#F0C75E');p(4,12,1,3,'#141416');p(11,12,1,3,'#141416');p(3,14,10,1,'#202226');break;
  case 'crew':p(2,3,5,5,'#8a5638');p(2,2,5,2,'#1d1d1d');p(1,8,7,6,'#1d1e21');p(3,10,2,1,'#D9432E');p(9,4,5,5,'#ecc3a2');p(9,3,5,2,'#6b4426');p(8,9,7,5,'#1d1e21');p(10,11,2,1,'#D9432E');p(12,1,4,1,'#c9c9c3');p(13,0,1,1,'#f0b43a');break;
+ case 'box':p(2,5,12,9,'#8a6238');p(2,5,12,8,'#b98a55');p(2,5,12,2,'#d2a66e');p(7,5,2,8,'#eadfc4');p(3,9,3,2,'#fff');p(3,10,2,1,'#231F20');p(10,10,3,2,'#58C7D8');p(1,3,6,2,'#c79a66');p(9,3,6,2,'#c79a66');break;
+ case 'rack':p(2,1,1,14,'#454b52');p(13,1,1,14,'#454b52');for(const y0 of[5,10,14])p(2,y0,12,1,'#1d2024');p(3,2,4,3,'#b98a55');p(8,1,4,4,'#F067A6');p(3,7,3,3,'#58C7D8');p(7,6,5,4,'#c79a66');p(4,11,5,3,'#F0C75E');p(10,12,2,2,'#b98a55');break;
+ case 'key':p(4,2,8,12,'#f6f6f3');p(4,2,8,3,'#58C7D8');p(6,6,4,4,'#F0C75E');p(5,11,6,1,'#231F20');p(7,0,2,2,'#231F20');p(7,7,2,2,'#231F20');break;
  case 'pin':p(7,1,2,3,'#f6f6f3');p(6,4,4,1,'#D9432E');p(6,5,4,2,'#f6f6f3');p(5,7,6,6,'#f6f6f3');p(6,13,4,1,'#d9d9d3');p(11,9,4,4,'#1D3a8e');p(12,10,1,1,'#fff');p(1,10,3,3,'#F0C75E');break;
  case 'vintage':p(3,1,10,14,'#e9dcb8');p(4,2,8,9,'#b89a63');p(6,3,4,4,'#7a5b34');p(5,7,6,4,'#6b4d2a');p(4,12,8,2,'#7a5b34');break;
  }}
@@ -329,7 +335,7 @@ function cardIcon(c,k,w,h){const s=Math.floor(Math.min(w,h)/16),ox=(w-16*s)/2|0,
 const CF='"Oswald","Arial Narrow","Helvetica Neue",Arial,sans-serif';
 const SIDE={g:{c:'#1D8EBE',c2:'#58C7D8',logo:'graybos-logo.png'},p:{c:'#D43F27',c2:'#B3CEAD',logo:'parlay-logo-red.png'},b:{c:'#17282D',c2:'#36535A',logo:'graybos-logo.png',logo2:'parlay-logo-red.png'}};
 function cardImg(c,im,x,y,w,h,o){o=o||{};const z=o.z||1,sc=Math.max(w/im.width,h/im.height)*z,dw=im.width*sc,dh=im.height*sc;c.drawImage(im,x+(w-dw)*(o.fx??.5),y+(h-dh)*(o.fy??.5),dw,dh)}
-function cardArt(c,card,x,y,w,h,t){const im=card.img&&IMG[card.img];
+function cardArt(c,card,x,y,w,h,t){const im=card.img&&IMG[card.img];if(card.draw){card.draw(c,x,y,w,h,t);return}
  if(card.art==='leaf'){const bg=c.createRadialGradient(x+w/2,y+h*.4,4,x+w/2,y+h*.5,h*.8);bg.addColorStop(0,'#2c3a3f');bg.addColorStop(1,'#0c1113');c.fillStyle=bg;c.fillRect(x,y,w,h);
   if(im){const ch=h*.8,cw=ch*im.width/im.height,cx=x+(w-cw)/2,cy=y+h*.05;c.save();c.translate(cx+cw/2,cy+ch/2);c.rotate(-.06);c.shadowColor='#000c';c.shadowBlur=w*.08;c.shadowOffsetY=w*.03;c.fillStyle='#fff';c.fillRect(-cw/2-w*.02,-ch/2-w*.02,cw+w*.04,ch+w*.04);c.shadowColor='transparent';c.drawImage(im,-cw/2,-ch/2,cw,ch);
    const g=c.createLinearGradient(-cw/2,-ch/2,cw/2,ch/2);g.addColorStop(0,'#ffffff00');g.addColorStop(.45,'#ffffff30');g.addColorStop(.55,'#ffffff00');c.fillStyle=g;c.fillRect(-cw/2,-ch/2,cw,ch);c.restore()}return}

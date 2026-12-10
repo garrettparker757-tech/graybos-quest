@@ -101,7 +101,8 @@ body.mdim #dim{opacity:.6}body.pdim #dim{opacity:.4}
 #title{flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;z-index:12;
  background:repeating-conic-gradient(#0f1d22 0 25%,var(--ink) 0 50%) 0 0/16px 16px}
 /* two groups: the name (logos, title, address) and the menu (buttons, shell, hints). Stacked upright, side by side on a sideways phone. */
-.tl-a,.tl-b{display:contents}
+.tl-a,.tl-b{display:contents}.tl-sub span{white-space:nowrap}
+body.land #title h1{font-size:calc(12px*var(--k))}
 body.land #title{flex-direction:row;gap:14px;padding:8px 14px}
 body.land .tl-a,body.land .tl-b{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-width:0}
 body.land #title .logos{width:100%;height:min(calc(88px*var(--k)),50%)}body.land #title .row{width:86%}body.land .tl-sub{margin-bottom:0}
@@ -120,13 +121,18 @@ body.land #title .logos{width:100%;height:min(calc(88px*var(--k)),50%)}body.land
 #shPrev::before,#shNext::before{content:'';border:6px solid transparent}
 #shPrev::before{border-right:8px solid var(--gold);border-left:0}#shNext::before{border-left:8px solid var(--gold);border-right:0}
 #shellrow button:active{transform:translateY(1px)}#shellrow button:focus-visible{outline:2px solid var(--gold)}
+/* test builds: jump to a later level */
+#tjump{display:flex;align-items:center;gap:6px;margin-top:8px}#tjump[hidden],#tjump button[hidden]{display:none}
+#tjump span{font:10px/1 'Press Start 2P',monospace;color:var(--ink);background:var(--gold);padding:4px 5px}
+#tjump button{all:unset;cursor:pointer;height:26px;padding:0 6px;display:flex;align-items:center;font:10px/1 'Press Start 2P',monospace;color:var(--crm);background:var(--pan);box-shadow:inset 0 0 0 2px var(--line);white-space:nowrap}
+body.short #tjump{margin-top:1px}body.short #tjump span{display:none}body.short #tjump button{height:22px}
 #hint{margin:10px 0 0;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 #iostip{margin:8px 0 0;font:16px/1 VT323,monospace;color:#a9c9d0}#iostip[hidden]{display:none}
 #testb{position:absolute;left:8px;top:8px;font:10px/1 'Press Start 2P',monospace;color:var(--ink);background:var(--gold);padding:5px 6px;box-shadow:var(--fr)}
 body.port #testb,body.land #testb{display:none}
-body.short #title h1{margin-bottom:6px}
-body.short #title{padding:6px}body.short #title .logos{height:38px;margin-bottom:6px}body.short .tl-sub{margin-bottom:8px}
-body.short #title .row{gap:7px}body.short #title .btn{min-height:36px;padding-top:5px;padding-bottom:7px}body.short #shellrow{margin-top:5px}body.short #shellrow button{height:28px}
+body.short #title h1{margin-bottom:4px}
+body.short #title{padding:4px}body.short #title .logos{height:36px;margin-bottom:4px}body.short .tl-sub{margin-bottom:6px}
+body.short #title .row{gap:5px}body.short #title .btn{min-height:36px;padding-top:5px;padding-bottom:7px}body.short #shellrow{margin-top:2px}body.short #shellrow button{height:26px}
 /* on a short screen the buttons are named on the console itself, so the control hints step aside for the shell picker */
 body.short #hint{display:none}
 
@@ -183,7 +189,12 @@ body.ovl #toast,body.ovl #gpop,body.ovl #post{visibility:hidden}
 #revhint{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;opacity:.75}
 #reveal .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}#reveal .flash.go{animation:flash .5s ease-out}
 @keyframes flash{0%{opacity:.95}100%{opacity:0}}
-body.short #reveal .rv-t{height:88px}body.short #reveal .nm{font-size:12px}
+body.short #reveal .rv-t{height:88px}
+/* sideways: the card on the left, its text on the right, so the card can use the whole height */
+body.land #reveal{flex-direction:row;align-items:center;gap:16px;padding:10px 18px 44px}
+body.land #reveal .beat{position:absolute;left:calc(36% + 34px);right:8px;top:6px;text-align:left}
+body.land #reveal .rv-card{flex:0 0 36%;height:100%}body.land #reveal canvas{max-width:100%}
+body.land #reveal .rv-t{flex:1;height:auto;max-width:none;align-items:flex-start;text-align:left;padding-top:0}body.land #reveal .nm{white-space:normal}body.land #reveal .fl{-webkit-line-clamp:4}body.short #reveal .nm{font-size:12px}
 
 /* ---------- binder ---------- */
 #binder{flex-direction:column;background:var(--ink);padding:8px;gap:8px;z-index:9}
@@ -207,6 +218,8 @@ body.port #grid{grid-template-columns:repeat(6,minmax(0,1fr))}
 .slot.shiny::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,#fff0 40%,#ffffff55 50%,#fff0 60%) no-repeat;background-size:250% 100%;animation:sheen 2.6s ease-in-out infinite;mix-blend-mode:overlay}
 .slot.shiny.r-ref::after{background-image:linear-gradient(105deg,#fff0 35%,#ff9de088 45%,#8ff7ff88 55%,#fff0 65%)}
 @keyframes sheen{0%{background-position:120% 0}60%,100%{background-position:-20% 0}}
+.lvh b{color:var(--gold)!important;display:flex;justify-content:space-between}.lvh i{font-style:normal;color:var(--crm)}
+#glist li.lvh{display:block;padding:6px 2px 4px;margin:0 0 4px;background:none;font:10px/1.4 'Press Start 2P',monospace;color:var(--gold)}
 .chaseh{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;margin:8px 0 2px}
 .chaseh b{font:10px/1.4 'Press Start 2P',monospace;color:#E5629E;font-weight:normal}.chaseh span{font:16px/1 VT323,monospace;color:#a9c9d0}
 #detail{flex:none;min-height:calc(2.1em + 8px);padding-top:6px;border-top:2px solid var(--line);font:calc(17px*var(--k))/1.05 VT323,monospace;color:#d6eef2}
@@ -241,6 +254,7 @@ body.port #grid{grid-template-columns:repeat(6,minmax(0,1fr))}
 #doneText{margin:0;font:calc(17px*var(--k))/1.05 VT323,monospace;color:#d6eef2}
 #doneBoard{width:100%}.dn-row{display:flex;gap:10px;width:100%}.dn-row .btn{flex:1;padding-left:6px;padding-right:6px}
 body.short #done{gap:6px}body.short #done .dn-a,body.short #done .dn-b{gap:7px}body.short .dn-fan{height:46px}body.short #done .btn{min-height:38px;padding-top:6px;padding-bottom:8px}
+body.short:not(.port) .dn-row{flex-direction:column;gap:6px}body.short:not(.port) #doneText{font-size:16px}body.short:not(.port) #done .btn{min-height:34px;padding-top:4px;padding-bottom:6px}body.short:not(.port) #done{padding:6px 16px}body.short:not(.port) #done .dn-b{gap:6px}
 body:not(.port) #done{flex-direction:row;gap:24px;padding:12px 20px}body:not(.port) #done .dn-a,body:not(.port) #done .dn-b{flex:1}
 
 /* ---------- side bar for sideways phones and short computer windows: cards, giblets, NEXT ---------- */
@@ -279,6 +293,14 @@ body:not(.port) .mg-f{height:24px;font-size:17px}
 .mg-box .v{font:12px/1.3 'Press Start 2P',monospace;color:var(--crm);font-weight:normal}.mg-box .v.win{color:var(--gold)}
 .mg-box .sc{font:16px/1.2 'Press Start 2P',monospace;color:var(--crm);font-weight:normal}
 .mg-box .tg{font:10px/1.4 'Press Start 2P',monospace;color:#a9c9d0}
+
+/* ---------- the Big Game group photo ---------- */
+#photo3{flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px;background:rgba(6,12,14,.94);z-index:11}
+.ph-card{background:#fff;padding:6px 6px 0;width:84%;max-width:calc(100dvh*.9);transform:rotate(-2deg);box-shadow:0 0 0 2px var(--ink),0 5px 0 2px var(--ink)}
+body:not(.port) .ph-card{width:56%}
+.ph-card img{display:block;width:100%}
+.ph-cap{padding:6px 0 7px;text-align:center;font:10px/1.5 'Press Start 2P',monospace;color:#231F20}.ph-cap span{display:block;font:16px/1.1 VT323,monospace;color:#555}
+.ph-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.ph-row .btn{text-decoration:none;display:flex;align-items:center}
 
 /* ---------- leaderboard: an arcade high-score table, inside the screen ---------- */
 #board{position:fixed;z-index:60;display:none;flex-direction:column;gap:10px;background:var(--ink);padding:10px;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
@@ -548,11 +570,11 @@ body.land #home,body.land #mute{display:none!important}
  <div id="shell">
   <div id="bezel">
    <div class="bz-top" id="bztop" aria-hidden="true"><span class="bz-led"><i></i>POWER</span><span class="bz-st"></span><span class="bz-name">GRAYBO'S <b>X</b> PARLAY &middot; QUEST SYSTEM</span></div>
-   <div id="lcd" aria-live="polite"><div class="lc-c"><div>CARDS<b id="lcdN">00</b><span>/33</span></div><div class="lc-g"><span class="snip"></span>GIBLETS<b id="lcdG">0</b></div></div><div class="lc-n"><b id="lcdL"></b><span id="lcdT">BOOTING</span></div></div>
+   <div id="lcd" aria-live="polite"><div class="lc-c"><div><span id="lcdC">CARDS</span><b id="lcdN">00</b><span id="lcdD">/33</span></div><div class="lc-g"><span class="snip"></span>GIBLETS<b id="lcdG">0</b></div></div><div class="lc-n"><b id="lcdL"></b><span id="lcdT">BOOTING</span></div></div>
   <div id="frame"><div id="scr">
     <canvas id="g" width="960" height="540" aria-label="Graybo's Quest game screen"></canvas>
     <div id="dim"></div>
-    <div id="hud" aria-live="polite"><span class="hc">CARDS <b id="hudN">00</b>/33</span><span class="hg"><span class="snip"></span><b id="hudG">0</b></span><span class="hn"><b id="hudL"></b><span id="hudT"></span></span></div>
+    <div id="hud" aria-live="polite"><span class="hc"><span id="hudC">CARDS</span> <b id="hudN">00</b><span id="hudD">/33</span></span><span class="hg"><span class="snip"></span><b id="hudG">0</b></span><span class="hn"><b id="hudL"></b><span id="hudT"></span></span></div>
     <div id="tools"><button id="quit" hidden>QUIT</button><button id="home" aria-label="Menu">MENU</button><button id="fs" aria-label="Full screen">FULL</button><button id="mute" aria-label="Toggle sound">SOUND ON</button></div>
     <div id="mg"><div class="mg-h"><canvas id="mglogo" width="305" height="58" hidden></canvas><b id="mgt"></b><span id="mgs"></span></div><div class="mg-f" id="mgf"></div><div id="mgr" hidden><div class="mg-box"><b class="v"></b><b class="sc"></b><span class="tg"></span><div id="mgchip"></div></div></div></div>
     <div id="chip" hidden></div>
@@ -567,12 +589,14 @@ body.land #home,body.land #mute{display:none!important}
     </div>
     <div id="reveal" class="ov"><div class="beat"></div><div class="rv-card"><canvas width="450" height="630"></canvas></div><div class="rv-t"><div class="nm"></div><div class="rar"></div><div class="fl"></div></div><div id="revhint"></div><div class="flash"></div></div>
     <div id="done" class="ov"><div class="dn-a"><h2>BINDER COMPLETE</h2><div class="dn-t"><span>YOUR TIME</span><b id="doneTime"></b></div><div class="dn-fan"><canvas width="150" height="210"></canvas><canvas width="150" height="210"></canvas><canvas width="150" height="210"></canvas></div></div><div class="dn-b"><p id="doneText"></p><button class="btn" id="doneBoard">POST MY TIME</button><div class="dn-row"><button class="btn ghost" id="doneShare">SHARE</button><button class="btn ghost" id="doneOk">KEEP PLAYING</button></div></div></div>
+    <div id="photo3" class="ov"><div class="ph-card"><img id="ph3img" alt="Big Game group photo"><div class="ph-cap">THE BIG GAME AT PARLAY BAR &amp; LOUNGE<span>3117 W Leigh St, Scott's Addition, Richmond</span></div></div><div class="ph-row"><a class="btn ghost" id="ph3save" download="Graybos Quest - The Big Game.jpg">SAVE PHOTO</a><button class="btn" id="ph3go">CONTINUE</button></div></div>
     <div id="title" class="ov on">
       <div class="tl-a"><div class="logos"><img id="lg1" src="assets/graybos-logo-white.png" alt="Graybo's Sports Cards"><span class="x">X</span><img id="lg2" src="assets/parlay-logo-white.png" alt="Parlay Bar &amp; Lounge"></div>
       <h1>GRAYBO'S QUEST</h1>
-      <p class="tl-sub">33 CARDS &middot; 3117 W LEIGH ST</p></div>
+      <p class="tl-sub">33 CARDS &middot; <span>3117 W LEIGH ST</span></p></div>
       <div class="tl-b"><div class="row"><button class="btn" id="start">NEW GAME</button><button class="btn" id="cont" hidden>CONTINUE</button><button class="btn ghost" id="lbBtn">LEADERBOARD</button></div>
       <div id="shellrow"><button id="shPrev" aria-label="Previous shell colour"></button><button id="shLab" aria-label="Change the shell colour">SHELL: <b id="shName">GRAYBO'S</b></button><button id="shNext" aria-label="Next shell colour"></button></div>
+      <div id="tjump" hidden><span>TEST</span><button id="tj2">LEVEL 2</button><button id="tj3">LEVEL 3</button><button id="tjb">BIG GAME</button></div>
       <p id="hint"></p><p id="iostip" hidden>For full screen: tap Share, then Add to Home Screen.</p></div>
     </div>
     <div id="boot" class="ov on" aria-hidden="true"><div class="bt-logos"><img src="assets/graybos-logo-white.png" alt=""><span class="bt-x">X</span><img src="assets/parlay-logo-white.png" alt=""></div><div class="bt-sub"><span>3117 W LEIGH ST &middot; RICHMOND</span></div><div class="bt-load"><i></i></div><div class="bt-skip" id="bootskip"></div></div>
@@ -606,6 +630,8 @@ body.land #home,body.land #mute{display:none!important}
 </div>
 <script src="js/art.js"></script>
 <script src="js/data.js"></script>
+<script src="js/level2.js"></script>
+<script src="js/level3.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

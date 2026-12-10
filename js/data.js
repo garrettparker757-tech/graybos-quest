@@ -151,7 +151,7 @@ const NPC=[
  {id:'bart',n:'Tee',...T(14.5,12),dir:'down'},{id:'cook',n:'Cook',...T(30,4),dir:'down'},{id:'jacob',n:'Jacob',...T(25,11),dir:'down'},
  {id:'mac',n:'Mac',...T(55,4),dir:'down'},{id:'duffy',n:'DJ Duffy',...T(27,20.25),dir:'up'},{id:'host',n:'Host',...T(28,17),dir:'down'},
  /* the back room crew: placeholders until their photos come in */
- {id:'coal',n:'Coal',...T(63.25,8.2),dir:'up',back:1},{id:'fishguts',n:'Fishguts',...T(66.5,15.6),dir:'down',back:1},{id:'zig',n:'Zig',...T(70.5,9),dir:'left',back:1}];
+ {id:'coal',n:'Coal',...T(63.25,6),dir:'down',back:1},{id:'fishguts',n:'Fishguts',...T(66.5,15.2),dir:'down',back:1},{id:'zig',n:'Zig',...T(71,5.2),dir:'down',back:1}];
 const OBJ=[{id:'arcade',n:'Old cabinet',...T(57,19)},{id:'flag',n:'Putting green',...T(35,8)},{id:'wheel',n:'Prize wheel',...T(57,7)},{id:'sign',n:'Trade Night sign',...T(37,19)},{id:'hoop',n:'Hoop game',...T(9,17)},{id:'lane',n:'Mini lane',...T(14,27)},{id:'tron',n:'ParlayTron',...T(4,24)},{id:'drops',n:'New Drops board',...T(44.5,20)},{id:'bdoor',n:'Staff door',...T(58.2,14.4)},{id:'wc',n:'Restrooms',...T(34.5,17.6)}];
 const PINS=[[58,9],[20,6],[33,10]].map(([x,y],i)=>({i,...T(x,y)}));
 const pinsFound=()=>PINS.filter(p=>S.flags['pin'+p.i]).length;
@@ -242,7 +242,7 @@ const GIB=Object.fromEntries(GIBLETS.map(g=>[g.id,g]));
 /* spots that had nothing to say before: small giblet corners */
 const GSPOTS=[{id:'g_lost',n:'Lost and found',gib:'lost',...T(29.7,17.2),spot:1},{id:'g_putter',n:'Putter rack',gib:'putter',...T(37.3,6),spot:1},{id:'g_onair',n:'ON AIR light',gib:'onair',...T(53.6,7),spot:1},{id:'g_mural',n:'The pixel wall',gib:'mural',...T(32,17),spot:1}];
 OBJ.push(...GSPOTS);
-function chat(t){const b=t.lines[t.li%t.lines.length];t.li++;LOOK._t=t.L;
+function chat(t){if(LEVELS&&lv3Chat(t))return;const b=t.lines[t.li%t.lines.length];t.li++;LOOK._t=t.L;
  if(t.srv!=null&&!S.flags['srv'+t.srv]){S.flags['srv'+t.srv]=1;save();if(!has(32)&&[0,1,2].every(i=>S.flags['srv'+i])){talk([[t.role,b],[t.role,"Hold on. The floor crew signed one of these for you. Don't spill on it."]],()=>give(32),'_t');return}}
  talk([[t.role,b]],null,'_t');if(t.gib)gotGiblet(t.gib)}
 
@@ -252,7 +252,7 @@ function areaAt(px,py){const tx=px/TS|0,ty=py/TS|0;if(tx>=60&&ty<21)return ty<12
  if(tx>=35){if(tx>=52&&ty>=8&&ty<=15)return 'LIVE BREAK STUDIO';return "GRAYBO'S SPORTS CARDS"}
  if(ty<=5&&tx<=25)return 'THE BAYS';return 'PARLAY BAR & LOUNGE'}
 /* where a spot is, in words a player can use ("in the bays", "on the patio") */
-const zoneOf=t=>{const a=areaAt(t.x+8,t.y+12);return{"GRAYBO'S SPORTS CARDS":"in Graybo's",'LIVE BREAK STUDIO':'in the break studio','THE BAYS':'in the bays','PUTTING GREEN':'on the putting green','THE PATIO':'out on the patio','W LEIGH ST':'out front on W Leigh St','FRONT ENTRANCE':'by the front entrance','PARLAY BAR & LOUNGE':'in Parlay'}[a]||'somewhere close'};
+const zoneOf=t=>{const a=areaAt(t.x+8,t.y+12);return{"GRAYBO'S SPORTS CARDS":"in Graybo's",'LIVE BREAK STUDIO':'in the break studio','THE BAYS':'in the bays','PUTTING GREEN':'on the putting green','THE PATIO':'out on the patio','W LEIGH ST':'out front on W Leigh St','FRONT ENTRANCE':'by the front entrance','THE ORDER ROOM':'in the order room','THE STOCK ROOM':'in the stock room','PARLAY BAR & LOUNGE':'in Parlay'}[a]||'somewhere close'};
 
 /* ---------- conversations ---------- */
 const LI={};const pickLine=(k,a)=>{const i=LI[k]||0;LI[k]=i+1;return a[i%a.length]};
@@ -263,6 +263,9 @@ const floorTip=()=>{const h=nearestHidden();return h?`Word is there's still a lo
 const glitchLine=who=>({gray:"That was Glitch. Harmless. It just misses having players.",duke:"Glitch was here before any of us. I figure it gets a vote.",fitz:"Glitch tried to trade me a quarter for a refractor once. A quarter from 1998.",evan:"The lights over the slab case just flickered. That's Glitch saying hi.",garrett:"I got Glitch on camera once. It's all scanlines and a little wave.",bart:"Glitch stays on the card side. Gray says it thinks the bar is too loud.",mac:"Glitch would be great content. It doesn't show up on camera."})[who];
 const replay=(who,k,label)=>({who,text:S.best&&S.best[k]>0?`${label} again? Your best is ${S.best[k]}.`:`${label} again?`,choices:[["Let's go",()=>startScene(k)],['Maybe later',null]]});
 function interact(t){if(t.lines){chat(t);return}if(t.back&&!S.flags.backOpen)return;const id=t.id,gl=(S.flags.glitchBeat||0)>=1;
+ /* Levels 2 and 3 get the first say once the house set is done (level2.js, level3.js) */
+ if(LEVELS&&count()>=TOTAL&&(lv3Interact(t)||lv2Interact(t)))return;
+ if(LEVELS&&id==='shopper'){lv2Interact(t);return}
  if(id==='gray'){
   if(!S.flags.metGray){S.flags.metGray=1;save();gotGiblet('house');const h=hiddenFound();
    const intro=[['Gray',"Welcome to Graybo's. Parlay's the other half of the building. Bad news: Glitch got into our house set again."],['Gray',`Glitch is a ghost from The Circuit, the arcade that used to be here. It misses having players, so it hides our cards. All ${TOTAL} of them.`]];
@@ -305,7 +308,7 @@ function interact(t){if(t.lines){chat(t);return}if(t.back&&!S.flags.backOpen)ret
  if(id==='host'){if(!has(8)){talk([['Host',"Welcome to Parlay! Six or more of you? Bays are free for up to 3 hours. Four games on every TV, so nobody has to pick."],['Host','Somebody left this at the host stand. Looks like it belongs in your binder.']],()=>give(8),'host');return}
   talk([['Host',pickLine('host',["Reservations go through Toast, or just ask me.","Bays go fast on Sundays. Six friends and a plan is all it takes.","Want some air with your game? The ParlayTron's out on the patio."])]],null,'host');return}
  if(id==='coal'||id==='fishguts'||id==='zig'){backRoom(id);return}
- if(t.spot){const g=GIB[t.gib];talk([['',g.x]],()=>gotGiblet(t.gib));return}
+ if(t.spot){const g=GIB[t.gib];if(!lvOpen(g.lv)){talk([['',t.pre||'Nothing to see here yet.']]);return}talk([['',g.x]],()=>gotGiblet(t.gib));return}
  if(id==='wc'){talk([['',pickLine('wc',['The restrooms. Nothing hidden in here.','Restrooms. The cards are all out on the floor.'])]]);return}
  if(id==='bdoor'){gotGiblet('mailer');if(S.flags.backOpen){talk([['','The shipping room. Online orders, packed and out the door.']]);return}
   talk([['',pickLine('bdoor',["STAFF ONLY. Behind this door, online orders get packed and shipped.","You can hear a tape gun and somebody saying 'bubble mailer, not the box'.","Still locked. Maybe once your binder is finished."])]]);return}
