@@ -22,7 +22,7 @@ if(document.readyState==='complete')setTimeout(loadArt,0);else{addEventListener(
 /* iPhone Safari cannot go full screen from a page, but a page saved to the home screen opens without the browser bars */
 const IOS_TAB=(()=>{try{return/iPhone|iPod/.test(navigator.userAgent)&&!(navigator.standalone||matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches)&&window.top===window.self}catch(e){return false}})();
 /* how-to lines follow the controls in hand: the console's D-pad held upright, the stick sideways, the keyboard on a computer */
-function setHints(){$('revhint').textContent=UPRIGHT?'TAP OR PRESS A':TOUCH?'TAP TO CONTINUE':'PRESS SPACE';
+function setHints(){document.querySelector('#boot .bt-skip').textContent=TOUCH?'TAP TO SKIP':'CLICK OR PRESS ANY KEY TO SKIP';$('revhint').textContent=UPRIGHT?'TAP OR PRESS A':TOUCH?'TAP TO CONTINUE':'PRESS SPACE';
  $('hint').textContent=UPRIGHT?'D-pad to move · A to talk · B for the binder · START for the menu':TOUCH?'Stick to move · A or tap the screen to talk'+(IOS_TAB?' · For full screen: tap Share, then Add to Home Screen':''):'Arrows or WASD to move · Space to talk · B for the binder · Esc for the menu'}
 
 /* ---------- sound ---------- */
@@ -627,7 +627,7 @@ let wipeAsk=0;$('start').onclick=()=>{if(!$('cont').hidden&&!wipeAsk){wipeAsk=1;
 let startArm=0;
 function openMenu(){if(mode!=='world')return;sfx.ok();const t=S.t!=null&&S.sec==null?` Play time ${clock(Math.floor(S.t))}.`:'';
  talk([{who:'PAUSED',text:`${count()} of ${TOTAL} cards in your binder.${t}`,choices:[['Keep playing',null],['Open the binder',openBinder],['Leaderboard',openBoard],['Home screen',()=>$('home').onclick()]]}])}
-function startPress(){if(boardOpen){closeBoard();return}
+function startPress(){if(booting){bootEnd(true);return}if(boardOpen){closeBoard();return}
  if(mode==='title'){($('cont').hidden?$('start'):$('cont')).click();return}
  if(mode==='world'){openMenu();return}
  if(mode==='binder'){bigCard?closeBig():closeBinder();return}
@@ -647,6 +647,23 @@ function layout(){const port=innerWidth<innerHeight*.9,fr=$('frame');document.bo
  setHints();fitQ()}
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,120));
 
+/* ---------- boot: the console powers on ----------
+   Screen line, the two logos drop in, a chime, then the title. About 3 seconds the first time, about 1.5 for a returning player, and any tap or key skips it.
+   Phones only allow sound after a tap, so the chime plays when the logos land only if sound is already allowed; a tap to skip plays it on the way out. */
+let booting=true,chimed=false,bootT=0,chimeT=0;
+function chime(g){if(chimed||muted)return;try{if(g===true)unlock();if(!AC||AC.state!=='running')return;chimed=true;const t=AC.currentTime+.03;
+ for(const[f,at,d,ty,v]of[[1175,0,.09,'square',.05],[2349,.1,.75,'square',.045],[1760,.1,.9,'triangle',.06]]){const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(v,t+at+.008);g.gain.exponentialRampToValueAtTime(.0005,t+at+d);o.connect(g).connect(AC.destination);o.start(t+at);o.stop(t+at+d+.05)}}catch(e){}}
+function bootGo(){const B=$('boot'),quick=!!(S.owned.length||S.flags.intro);B.classList.remove('wait');B.classList.add('go');if(quick)B.classList.add('quick');document.body.classList.add('pwr');
+ const total=CALM?700:quick?1500:3300;bootT=setTimeout(()=>bootEnd(false),total);chimeT=setTimeout(chime,CALM?0:quick?520:1250)}
+function bootEnd(tapped){if(!booting)return;booting=false;clearTimeout(bootT);clearTimeout(chimeT);document.body.classList.add('pwr');if(tapped)chime(true);
+ const B=$('boot');B.classList.add('out');$('title').classList.add('in');setTimeout(()=>{B.classList.remove('on','go','out','quick')},340)}
+{const skip=e=>{if(!booting)return;if(e.type==='keydown'&&(e.metaKey||e.ctrlKey||e.altKey))return;e.preventDefault();e.stopImmediatePropagation();bootEnd(true)};
+ addEventListener('pointerdown',skip,true);addEventListener('keydown',skip,true);
+ /* wait for the two logos (and the pixel font) so the drop never shows a broken image; past a short wait, show a small loading bar; never hold the title more than about 2 seconds */
+ const imgs=[...document.querySelectorAll('#boot img')],ready=im=>im.complete&&im.naturalWidth?Promise.resolve():new Promise(r=>{im.addEventListener('load',r,{once:true});im.addEventListener('error',r,{once:true})});
+ const fonts=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('10px "Press Start 2P"'),document.fonts.load('20px VT323')]).catch(()=>{}):Promise.resolve();
+ const wt=setTimeout(()=>booting&&$('boot').classList.add('wait'),260);
+ Promise.race([Promise.all(imgs.map(ready).concat(fonts)),new Promise(r=>setTimeout(r,2200))]).then(()=>{clearTimeout(wt);if(booting)bootGo()})}
 layout();
 requestAnimationFrame(loop);
-window.__gq={get GW(){return GW},get GH(){return GH},get UPRIGHT(){return UPRIGHT},openMenu,PINS,START:{x:P.x,y:P.y},REACH,get S(){return S},P,give,startScene,quitScene,get scene(){return scene},get mode(){return mode},keys,hit,interact,NPC,OBJ,PICK,map,solidAt,openBinder,SOL,mark};
+window.__gq={get GW(){return GW},get GH(){return GH},get UPRIGHT(){return UPRIGHT},bootEnd,openMenu,get booting(){return booting},PINS,START:{x:P.x,y:P.y},REACH,get S(){return S},P,give,startScene,quitScene,get scene(){return scene},get mode(){return mode},keys,hit,interact,NPC,OBJ,PICK,map,solidAt,openBinder,SOL,mark};
