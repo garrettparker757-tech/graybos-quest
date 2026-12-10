@@ -88,21 +88,21 @@ const weekPick=w=>w.k==='big'?ORDER.every(k=>has(NIGHTS[k].card)):!!NIGHTS[w.k];
 function weekMove(s,d){let i=s.sel;for(let n=0;n<WEEK.length;n++){i=(i+d+WEEK.length)%WEEK.length;if(weekPick(WEEK[i])){s.sel=i;s.armed=-1;sfx.blip();return}}}
 function weekGo(s){const w=WEEK[s.sel];if(!weekPick(w))return;scene=null;floats=[];if(S.flags.night===w.k&&w.k!=='big'){mode='world';toast("YOU'RE ALREADY HERE TONIGHT");return}sfx.ok();startNight(w.k)}
 function weekUpdate(dt){const s=scene;s.t+=dt;if(take('up'))weekMove(s,-1);if(take('down'))weekMove(s,1);if(take('b')){scene=null;mode='world';return}if(take('a'))weekGo(s)}
-const WK_Y=10,WK_H=15;
+const WK_Y=8,WK_H=14;
 function weekTap(s,x,y){const i=Math.floor((y-WK_Y)/WK_H);if(i<0||i>=WEEK.length||x<16||x>304)return;if(!weekPick(WEEK[i])){s.sel=i;s.armed=-1;return}if(s.sel===i&&s.armed===i){weekGo(s);return}s.sel=i;s.armed=i;sfx.blip()}
 function weekDraw(){const s=scene;lowOn();
  X.fillStyle='#2a1c1a';X.fillRect(0,0,VW,VH);for(let y=0;y<VH;y+=6)for(let x=(y/6%2)*6;x<VW;x+=12)R(X,x,y,11,5,'#33221f');
  rrect(X,12,2,296,176,3,'#4a2f1d');rrect(X,14,4,292,172,2.5,'#7a5232');rrect(X,17,7,286,166,2,'#1c2a25');
  for(let i=0;i<14;i++)ell(X,30+hash(i,1)*260,20+hash(i,2)*140,14+hash(i,3)*20,4,'#ffffff05');
- const next=nextNight();R(X,22,WK_Y+WK_H*8+3,276,.8,'#ffffff22');
+ const next=nextNight(),z=Math.max(7,TMIN),nx=26+z*4;R(X,22,WK_Y+WK_H*8+3,276,.8,'#ffffff22');
  WEEK.forEach((w,i)=>{const y=WK_Y+i*WK_H,on=i===s.sel,can=weekPick(w),N=NIGHTS[w.k],done=N&&N.card&&has(N.card);
-  if(on){rrect(X,21,y,278,14,2,P_SAGE+'26');X.strokeStyle=P_SAGE;X.lineWidth=.8;X.beginPath();X.roundRect(21,y,278,14,2);X.stroke()}
-  if(w.k==='big'&&!can){txt(w.d,26,y+10.5,'#7d948c','left',7);txt('? ? ? ?',58,y+10.5,'#7d948c','left',7);txt('LOCKED',294,y+10.5,'#7d948c','right',7);return}
-  txt(w.d,26,y+10.5,can?'#F2C334':'#9db3ab','left',7);txt(w.n,58,y+10.5,can?'#F4F1E8':'#b7c7c0','left',7);
+  if(on){rrect(X,21,y,278,WK_H-1,2,P_SAGE+'26');X.strokeStyle=P_SAGE;X.lineWidth=.8;X.beginPath();X.roundRect(21,y,278,WK_H-1,2);X.stroke()}
+  if(w.k==='big'&&!can){txt(w.d,26,y+10.5,'#7d948c','left',7);txt('? ? ?',nx,y+10.5,'#7d948c','left',7);txt('LOCKED',294,y+10.5,'#7d948c','right',7);return}
+  txt(w.d,26,y+10.5,can?'#F2C334':'#9db3ab','left',7);txt(w.n,nx,y+10.5,can?'#F4F1E8':'#b7c7c0','left',7);
   if(done)txt('DONE',294,y+10.5,P_SAGE,'right',7);else if(S.flags.night===w.k)txt('HERE',294,y+10.5,'#54BECE','right',7);else if(w.k===next)txt(Math.sin(s.t*6)>-.4?'NEXT':'',294,y+10.5,'#F2C334','right',7)});
  lowOff();
  /* the selected night's details, chalked under the list */
- const w=WEEK[s.sel],lines=wrapTo(w.k==='big'&&!weekPick(w)?'Play all five nights to unlock.':w.x,Math.floor(272/Math.max(7,TMIN)));lines.slice(0,3).forEach((l,i)=>txt(l.toUpperCase(),160,WK_Y+WK_H*8+14+i*(Math.max(7,TMIN)+3),'#d9e6e0','center',7));
+ const w=WEEK[s.sel],lines=wrapTo(w.k==='big'&&!weekPick(w)?'Play all five nights to unlock.':w.x,Math.floor(272/z));lines.slice(0,3).forEach((l,i)=>txt(l.toUpperCase(),160,WK_Y+WK_H*8+5+z+i*(z+2.5),'#d9e6e0','center',7));
  flushText()}
 SCN_L.week=[weekUpdate,weekDraw];SCN_INIT.week=weekInit;CROP_L.week=[12,296];
 SHUD_L.week=s=>({t:'THE WEEK AT PARLAY',side:'p',l:[['NIGHTS',nightsDone()+'/5']],h:TOUCH?(s.armed===s.sel?'Tap it again to go. B closes.':'Tap a night twice to go. B closes.'):'Up and down to pick. Space goes. B closes.'});

@@ -35,7 +35,7 @@ const TRIVL=q=>q.fin?12:10,TRY=72,TRH=18;
 function triviaInit(){const sh=a=>a.slice().sort(()=>Math.random()-.5),mkq=([q,o,a],fin)=>{const idx=sh(o.map((_,i)=>i));return{q,o:idx.map(i=>o[i]),a:idx.indexOf(a),fin}};
  const qs=sh(sh(TRIV_SPORTS).slice(0,3).concat(sh(TRIV_HOUSE).slice(0,2))).map(q=>mkq(q)).concat([mkq(TRIV_FINAL[0],1)]),acc=need('trivia3')/100;
  const s={k:'trivia3',who:'Jacob',qs,qi:0,ph:'q',t:0,sel:0,pick:-1,pt:0,rt:0,over:0,ws:1,wager:0,
-  teams:[{n:'YOU',full:'Your table',s:0,c:'#54BECE',me:1},{n:'WIZARDS',full:'The Wax Wall Wizards',s:0,c:'#F2C334',acc},{n:'BOOSTERS',full:'The Bay 4 Boosters',s:0,c:P_SAGE,acc:acc-.16}]};trivStart(s);return s}
+  teams:[{n:'YOU',full:'Your table',s:0,c:'#54BECE',me:1},{n:'WIZARDS',w:'WIZARDS',full:'The Wax Wall Wizards',s:0,c:'#F2C334',acc},{n:'BAY 4',w:'BOOSTERS',full:'The Bay 4 Boosters',s:0,c:P_SAGE,acc:acc-.16}]};trivStart(s);return s}
 function trivStart(s){const q=s.qs[s.qi];Object.assign(s,{t:0,pick:-1,sel:0,ph:'q'});for(const r of s.teams){r.got=null;r.pick=-1;if(r.me)continue;r.lockAt=rnd(2.4,7.6);r.locked=0;r.ans=Math.random()<r.acc?q.a:[0,1,2].filter(i=>i!==q.a)[(Math.random()*2)|0]}}
 function trivLock(s,i){if(s.ph!=='q'||s.pick>=0)return;s.sel=i;s.pick=i;s.pt=s.t;sfx.blip();for(const r of s.teams)if(!r.me&&!r.locked)r.lockAt=Math.min(r.lockAt,s.t+rnd(.3,1.1))}
 function trivReveal(s){const q=s.qs[s.qi],L=TRIVL(q);s.ph='reveal';s.rt=0;
@@ -71,9 +71,10 @@ function triviaDraw(){const s=scene,q=s.qs[Math.min(s.qi,5)];lowOn();
  const me=s.teams[0],lead=me.s>=Math.max(s.teams[1].s,s.teams[2].s),z=T7(),qt=s.ph==='wager'?(lead?"You're in the lead. The final is about the building. How much do you wager?":'Time to catch up. The final is about the building. How much do you wager?'):q.q,ln=wrapTo(qt,Math.floor(224/z)).slice(0,5),lh=z+3;
  ln.forEach((l,i)=>txt(l,190,36-(ln.length-1)*lh/2+i*lh+z/2,'#F4F1E8','center',7));
  rows.forEach((o,i)=>{const y=TRY+i*TRH;txt('ABC'[i],81,y+11.6,'#0B1418','center',7);txt(o,91,y+11.6,'#F4F1E8','left',7)});
- s.teams.forEach((r,i)=>{const x=74+i*79;txt(r.n,x+5,144,r.c,'left',7);txt(String(r.s),x+5,166,'#F4F1E8','left',8);if(s.ph==='reveal'&&r.got)txt((r.got>0?'+':'')+r.got,x+70,166,r.got>0?'#7fd08a':'#E5629E','right',7)});
+ s.teams.forEach((r,i)=>{const x=74+i*79;/* while an answer is revealed, each table's name gives way to what it just won or lost */
+  const gain=s.ph==='reveal'&&r.got;txt(gain?(r.got>0?'+':'')+r.got:r.n,x+5,144,gain?(r.got>0?'#7fd08a':'#E5629E'):r.c,'left',7);txt(String(r.s),x+5,166,'#F4F1E8','left',8)});
  floatsDraw();
- if(s.over){const top=Math.max(...s.teams.map(t=>t.s)),w=s.teams.find(t=>t.s===top);overBox(me.s>=top?'YOUR TABLE WINS':w.n+' WIN',`${me.s} POINTS`,'BEAT BOTH TABLES',me.s>=top)}
+ if(s.over){const top=Math.max(...s.teams.map(t=>t.s)),w=s.teams.find(t=>t.s===top);overBox(me.s>=top?'YOUR TABLE WINS':w.w+' WIN',`${me.s} POINTS`,'BEAT BOTH TABLES',me.s>=top)}
  flushText()}
 SCN_L.trivia3=[triviaUpdate,triviaDraw];SCN_INIT.trivia3=triviaInit;CROP_L.trivia3=[70,240];NEED_L.trivia3=[70,58,46];SCN_T_L.trivia3='jacob';
 SHUD_L.trivia3=s=>({t:'TRIVIA NIGHT',side:'p',l:[['ROUND',s.ph==='wager'||s.qi>=5?'FINAL':(s.qi+1)+'/5'],['TIME',s.ph==='q'?Math.max(0,Math.ceil(TRIVL(s.qs[Math.min(s.qi,5)])-s.t))+'s':'--'],['YOU',s.teams[0].s]],
