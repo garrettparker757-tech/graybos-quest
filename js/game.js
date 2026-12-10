@@ -890,9 +890,9 @@ function chime(g){if(chimed||muted)return;try{if(g===true)unlock();if(!AC||AC.st
  for(const[f,at,d,ty,v]of[[1175,0,.09,'square',.05],[2349,.1,.75,'square',.045],[1760,.1,.9,'triangle',.06]]){const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(v,t+at+.008);g.gain.exponentialRampToValueAtTime(.0005,t+at+d);o.connect(g).connect(AC.destination);o.start(t+at);o.stop(t+at+d+.05)}}catch(e){}}
 function bootGo(){const B=$('boot'),quick=!!(S.owned.length||S.flags.intro);B.classList.remove('wait');B.classList.add('go');if(quick)B.classList.add('quick');document.body.classList.add('pwr');
  const total=CALM?700:quick?1500:3300;bootT=setTimeout(()=>bootEnd(false),total);chimeT=setTimeout(chime,CALM?0:quick?520:1250)}
-function bootEnd(tapped){if(!booting)return;booting=false;if(tapped)bootSkipT=performance.now();clearTimeout(bootT);clearTimeout(chimeT);document.body.classList.add('pwr');if(tapped)chime(true);
+function bootEnd(tapped){if(!booting)return;booting=false;clearTimeout(bootT);clearTimeout(chimeT);document.body.classList.add('pwr');if(tapped)chime(true);
  const B=$('boot');B.classList.add('out');$('title').classList.add('in');setTimeout(()=>{B.classList.remove('on','go','out','quick')},340)}
-{const skip=e=>{if(!booting)return;if(e.type==='keydown'&&(e.metaKey||e.ctrlKey||e.altKey))return;e.preventDefault();e.stopImmediatePropagation();bootEnd(true)};
+{const skip=e=>{if(!booting)return;if(e.type==='keydown'&&(e.metaKey||e.ctrlKey||e.altKey))return;e.preventDefault();e.stopImmediatePropagation();if(e.type==='pointerdown')bootSkipT=performance.now();bootEnd(true)};
  addEventListener('pointerdown',skip,true);addEventListener('keydown',skip,true);
  /* the chime plays on the release of the skip tap, the moment iPhone allows sound */
  addEventListener('pointerup',()=>{if(!chimed&&!booting)chime(true)},{capture:true,once:true});
