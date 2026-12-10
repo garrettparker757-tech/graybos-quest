@@ -86,7 +86,7 @@ canvas#g{display:block;width:100%;height:100%}
 .slot:focus-visible{outline:2px solid var(--cy)}
 #big{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2%;background:#000d;z-index:5;perspective:900px;cursor:pointer}#big.on{display:flex}#big canvas{height:72%;aspect-ratio:5/7;filter:drop-shadow(0 14px 28px #000);transition:transform .08s}#big p{margin:0;max-width:80%;text-align:center;font-size:max(12px,2cqw);color:#d6eef2}#big p b{color:var(--gd);font-weight:normal}
 .slot.empty{border:0;background:none;position:relative}
-.chaseh{grid-column:1/-1;margin:6px 0 2px;font-family:'Press Start 2P',monospace;font-size:max(7px,.8cqw);line-height:1.5;color:#F067A6}
+.chaseh{grid-column:1/-1;margin:6px 0 2px;font-family:'Press Start 2P',monospace;font-size:max(10px,.8cqw);line-height:1.5;color:#F067A6}
 .slot.chase.have{box-shadow:0 0 0 2px #F067A6}.slot.empty span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffffff66}
 #detail{min-height:2.4em;font-size:max(12px,2.2cqw);color:#d6eef2}
 #detail b{color:var(--gd);font-weight:normal}
@@ -105,7 +105,7 @@ canvas#g{display:block;width:100%;height:100%}
 #reveal .fl{font-size:max(12px,2.4cqw);text-align:center;max-width:80%;color:#d6eef2}
 #toast{position:absolute;top:1.6%;left:50%;transform:translateX(-50%);font-family:'Press Start 2P';font-size:max(7px,1.15cqw);background:#000c;border:2px solid var(--cy);padding:.55cqw .9cqw;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none;z-index:4}
 #toast.on{opacity:1}
-#post{position:absolute;right:2%;top:12%;width:24%;background:#fff;padding:.7cqw .7cqw 0;border-radius:3px;transform:rotate(3deg) translateX(130%);transition:transform .5s cubic-bezier(.2,1.2,.4,1);box-shadow:0 8px 20px #000a;pointer-events:none;z-index:3}
+#post{position:absolute;right:2%;top:26%;width:22%;background:#fff;padding:.7cqw .7cqw 0;border-radius:3px;transform:rotate(3deg) translateX(130%);transition:transform .5s cubic-bezier(.2,1.2,.4,1);box-shadow:0 8px 20px #000a;pointer-events:none;z-index:3}
 #post.on{transform:rotate(3deg) translateX(0)}
 #post img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
 #post div{font-family:'Press Start 2P';font-size:max(6px,.85cqw);color:#231F20;padding:.8cqw 0;text-align:center;line-height:1.5}
@@ -131,6 +131,7 @@ canvas#g{display:block;width:100%;height:100%}
 #board .tiny{margin:0;font-size:.8em;color:#8fb3bb}
 #boardCode{margin:0;font-family:'Press Start 2P';font-size:clamp(11px,1.6vw,18px);color:var(--bk);background:var(--gd);padding:14px;border-radius:6px;text-align:center;line-height:1.7;-webkit-user-select:text;user-select:text}#boardCode[hidden]{display:none}
 body.brd #pad,body.brd #ctl{visibility:hidden}
+body.port.brd #ctl{visibility:visible}
 .btn.ghost{background:#17282D;color:var(--cr);box-shadow:0 4px 0 #0b1418;border:2px solid #3a5560}
 #done h2{margin:0;font-family:'Press Start 2P';font-size:2.6cqw;color:var(--gd)}
 #pad{display:none;width:min(100%,520px);justify-content:space-between;align-items:center;padding:0 6px}
@@ -215,7 +216,7 @@ body.port #shell{display:flex;flex-direction:column;position:relative;width:100%
  box-shadow:inset 0 2px 0 #ffffff1f,inset 2px 0 0 #ffffff0d,inset -2px 0 0 #0000003a,inset 0 -4px 0 #0000004d}
 @media (min-width:520px),(min-height:1080px){body.port #shell{border-radius:24px 24px 72px 24px;height:calc(100% - 24px);box-shadow:inset 0 2px 0 #ffffff1f,inset 0 -4px 0 #0000004d,0 24px 60px #000c,0 0 0 1px #00000080}}
 body.port #bezel{display:block;flex:none;padding:6px 10px 12px;border-radius:10px 10px 34px 10px;background:linear-gradient(#202227,#17181c);box-shadow:inset 0 1px 0 #ffffff14,0 1px 0 #ffffff1a,inset 0 -1px 0 #0008}
-body.port .bz-top{display:flex;align-items:center;gap:8px;height:18px;font:6px/1 'Press Start 2P',monospace;color:#8b9096;letter-spacing:.06em;white-space:nowrap}
+body.port .bz-top{display:flex;align-items:center;gap:8px;height:20px;font:600 12px/1 Oswald,'Arial Narrow',sans-serif;color:#8b9096;letter-spacing:.12em;white-space:nowrap}
 .bz-led{display:flex;align-items:center;gap:5px;flex:none}
 .bz-led i{width:7px;height:7px;border-radius:50%;background:#3b1717;box-shadow:inset 0 1px 1px #0009;transition:background .25s,box-shadow .25s}
 body.pwr .bz-led i{background:#ff4040;box-shadow:0 0 5px #ff4040,0 0 12px #ff404099,inset 0 -1px 1px #a00}
@@ -231,7 +232,7 @@ body.port #title #testb{font-size:7px;left:7px;top:7px}
 body.port #plate{display:flex;flex:none;align-items:center;gap:8px;height:42px;margin:10px 6px 0;padding:0 2px}
 #plate img{height:30px;width:auto;filter:drop-shadow(0 1px 0 #0008)}
 #plate img+.pl-x+img{height:24px}
-.pl-x{font:8px 'Press Start 2P',monospace;color:var(--cy)}
+.pl-x{font:10px 'Press Start 2P',monospace;color:var(--cy)}
 .pl-q{margin-left:auto;font:italic 700 24px/1 Oswald,'Arial Narrow',sans-serif;letter-spacing:.14em;color:#ece6da;text-shadow:2px 2px 0 #EB1E90,4px 4px 0 #1D8EBE}
 body.port #ctl{display:grid;flex:1;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;align-items:center;justify-items:center;min-height:236px;position:relative;padding:4px 2px 2px;--dp:clamp(124px,35vw,152px);--ab:clamp(56px,16.5vw,68px)}
 #ctl button{-webkit-tap-highlight-color:transparent}
@@ -253,39 +254,40 @@ body.port #ctl{display:grid;flex:1;grid-template-columns:1fr 1fr;grid-template-r
 #abx #cA{right:0;top:2px;background:radial-gradient(circle at 38% 30%,#ff9fcd,#F067A6 46%,#c63f83);color:#5a1236;box-shadow:0 5px 0 #7e2153,0 9px 12px #0009,inset 0 1px 0 #ffffff66}
 #abx #cB{left:0;top:calc(var(--ab)*.62);background:radial-gradient(circle at 38% 30%,#a6ecf6,#58C7D8 46%,#2a97ad);color:#0c3943;box-shadow:0 5px 0 #1a6878,0 9px 12px #0009,inset 0 1px 0 #ffffff66}
 #abx button.on{transform:translateY(4px)}#abx #cA.on{box-shadow:0 1px 0 #7e2153,0 3px 6px #0009,inset 0 1px 0 #ffffff44}#abx #cB.on{box-shadow:0 1px 0 #1a6878,0 3px 6px #0009,inset 0 1px 0 #ffffff44}
-#abx em{position:absolute;font:normal 7px 'Press Start 2P',monospace;color:#9aa0a7;letter-spacing:.08em;pointer-events:none;white-space:nowrap}
+#abx em{position:absolute;font:normal 10px 'Press Start 2P',monospace;color:#9aa0a7;letter-spacing:.08em;pointer-events:none;white-space:nowrap}
 #abx .la{right:0;width:var(--ab);text-align:center;top:calc(var(--ab) + 14px)}
 #abx .lb{left:0;width:var(--ab);text-align:center;top:calc(var(--ab)*1.62 + 14px)}
 #ss{grid-column:1/3;grid-row:2;display:flex;gap:14px;justify-content:center;margin-right:56px}
 #ss button{all:unset;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:64px;min-height:44px;padding:8px 4px 2px;touch-action:none;cursor:pointer;transform:rotate(-22deg)}
 #ss i{display:block;width:48px;height:13px;border-radius:8px;background:linear-gradient(#53565e,#33353b);box-shadow:inset 0 1px 0 #ffffff2a,0 3px 0 #000a;transition:transform .05s,box-shadow .05s}
 #ss button.on i{transform:translateY(2px);box-shadow:inset 0 1px 0 #ffffff2a,0 1px 0 #000a}
-#ss em{font:normal 7px 'Press Start 2P',monospace;color:#9aa0a7;letter-spacing:.08em}
+#ss em{font:normal 10px 'Press Start 2P',monospace;color:#9aa0a7;letter-spacing:.08em}
 #grille{position:absolute;right:16px;bottom:14px;display:flex;gap:7px;transform:rotate(-28deg);pointer-events:none}
 #grille i{display:block;width:6px;height:48px;border-radius:3px;background:linear-gradient(#111215,#1d1e22);box-shadow:inset 0 2px 2px #000c,0 1px 0 #ffffff14}
 /* the screen's own overlays, sized for the console */
 body.port #tools{display:none!important}
 body.port #title{gap:3.2%;padding:6% 6% 5%}
 body.port #title .logos{height:27%;width:92%}
-body.port #title .logos .x{font-size:9px}
+body.port #title .logos .x{font-size:12px}
 body.port #title h1{font-size:clamp(15px,5.2cqw,22px);text-shadow:2px 2px 0 #EB1E90,4px 4px 0 #1D8EBE}
 body.port #title p{font-size:clamp(15px,4.6cqw,19px);line-height:1.08}
 body.port #title .row{flex-direction:column;align-items:stretch;width:78%;gap:9px}
 body.port #title .btn{font-size:10px;padding:10px 12px}
 body.port #title .fine{font-size:clamp(14px,4.1cqw,17px);line-height:1.05}
 body.port .fine{font-size:clamp(13px,4cqw,17px)}
+body.port.fin #dlg{inset:6px 6px auto 6px}
 body.port #dlg{inset:auto 6px 6px 6px;gap:8px;padding:9px 9px 8px;border-width:2px}
 body.port #dlg .por{width:22cqw;height:22cqw;max-width:84px;max-height:84px}
-body.port #dlg .who{font-size:8px;padding:5px 7px}
+body.port #dlg .who{font-size:10px;padding:5px 7px}
 body.port #dlg .txt{font-size:clamp(18px,5.5cqw,22px);line-height:1.02;min-height:3.06em}
 body.port #dlg .ch{gap:4px}
 body.port #dlg .ch button{font-size:clamp(17px,5.2cqw,21px);padding:7px 8px;min-height:24px}
 body.port #dlg .more{font-size:9px}
 body.port #binder{padding:10px 10px 8px;gap:8px}
 body.port #binder h2{font-size:11px}
-body.port #binder .btn{font-size:9px;padding:9px 12px}
+body.port #binder .btn{font-size:10px;padding:9px 12px}
 body.port #grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:0;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-body.port .slot{font-size:8px}
+body.port .slot{font-size:10px}
 body.port #detail{font-size:clamp(15px,4.6cqw,19px);min-height:2.2em;line-height:1.05}
 body.port #big canvas{height:auto;width:62%}
 body.port #big p{font-size:clamp(15px,4.6cqw,19px);max-width:92%;line-height:1.05}
@@ -298,10 +300,27 @@ body.port #done{padding:6%;gap:4%}
 body.port #done h2{font-size:13px}
 body.port #done .fl{font-size:clamp(15px,4.6cqw,19px);line-height:1.08;margin:0}
 body.port #done .row{flex-direction:column;align-items:stretch;width:84%;gap:9px}
-body.port #done .btn{font-size:9px}
-body.port #toast{font-size:8px;padding:7px 9px;top:auto;bottom:15%;white-space:normal;max-width:92%;text-align:center;line-height:1.5}
-body.port #post{width:44%;top:20%;padding:5px 5px 0}
-body.port #post div{font-size:6px;padding:6px 0}
+body.port #done .btn{font-size:10px}
+body.port #toast{font-size:10px;padding:7px 9px;top:auto;bottom:15%;white-space:normal;max-width:92%;text-align:center;line-height:1.5}
+body.port #post{width:32%;top:auto;bottom:16%;left:3%;right:auto;padding:4px 4px 0;transform:rotate(-3deg) translateX(-150%)}
+body.port #post.on{transform:rotate(-3deg) translateX(0)}
+body.port #post div{font:14px/1 VT323,monospace;padding:4px 0}
+/* the LCD status strip: card count and the NEXT line, above the screen */
+#lcd{display:none}
+body.port #lcd{display:flex;align-items:center;gap:10px;margin:4px 0 8px;padding:5px 9px;min-height:44px;border-radius:5px;background:linear-gradient(#0b2124,#0f2a2e);box-shadow:inset 0 2px 4px #000c,0 1px 0 #ffffff14;color:#7ef0ff;font:19px/1 VT323,monospace;text-shadow:0 0 6px #58c7d877}
+#lcd .lc-c{flex:none;display:flex;align-items:baseline;gap:4px;padding-right:9px;border-right:1px solid #58c7d833;font-size:15px;color:#8fd8e2}
+#lcd .lc-c b{font:700 26px/1 VT323,monospace;color:#F0C75E;display:inline-block;text-shadow:0 0 8px #f0c75e88}
+#lcd .lc-c span{font-size:17px;color:#8fd8e2}
+#lcd .lc-c b.flip{animation:odo .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes odo{0%{transform:translateY(-70%) scaleY(.4);opacity:0}100%{transform:none;opacity:1}}
+#lcd .lc-n{flex:1;color:#F0C75E;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.02}
+body.port #boot .bt-sub,body.port #boot .bt-skip{font-size:10px}
+body.port #title #testb{font-size:10px!important}
+body.port #board .btn{font-size:10px}
+body.port #boardForm label{font-size:10px}
+body.port #boardList .rk{font-size:10px}
+body.port #reveal .px.fine{font-size:12px}
+body.port #reveal #revhint{font-size:15px}
 </style>
 </head>
 <body>
@@ -309,9 +328,10 @@ body.port #post div{font-size:6px;padding:6px 0}
  <div id="shell">
   <div id="bezel">
    <div class="bz-top" id="bztop" aria-hidden="true"><span class="bz-led"><i></i>POWER</span><span class="bz-name">GRAYBO'S <b>X</b> PARLAY</span><span class="bz-st"></span></div>
+   <div id="lcd" aria-live="polite"><div class="lc-c">CARDS<b id="lcdN">00</b><span>/33</span></div><div class="lc-n" id="lcdT">PRESS A TO START</div></div>
   <div id="frame"><div id="scr">
     <canvas id="g" width="960" height="540" aria-label="Graybo's Quest game screen"></canvas>
-    <div id="tools"><button id="quit" hidden>QUIT</button><button id="home" aria-label="Back to the home screen">HOME</button><button id="fs" aria-label="Full screen">FULL</button><button id="mute" aria-label="Toggle sound">SOUND ON</button></div>
+    <div id="tools"><button id="quit" hidden>QUIT</button><button id="home" aria-label="Menu">MENU</button><button id="fs" aria-label="Full screen">FULL</button><button id="mute" aria-label="Toggle sound">SOUND ON</button></div>
     <div id="toast"></div>
     <div id="post"><img alt=""><div></div></div>
     <div id="dlg" class="ov" role="dialog" aria-live="polite"><canvas class="por" width="384" height="384"></canvas><div class="body"><div class="who"></div><div class="txt"></div><div class="ch"></div><div class="more blink">&#9660;</div></div></div>
@@ -322,7 +342,7 @@ body.port #post div{font-size:6px;padding:6px 0}
       <div id="detail">Pick a card to read it. Empty slots are still out there somewhere in the building.</div>
     </div>
     <div id="reveal" class="ov"><div class="px fine" style="color:var(--gd)">NEW CARD</div><canvas width="450" height="630"></canvas><div class="nm"></div><div class="rar fine"></div><div class="fl"></div><div class="fine blink" id="revhint">PRESS SPACE</div><div class="beat"></div><div class="flash"></div></div>
-    <div id="done" class="ov"><h2>BINDER COMPLETE</h2><p class="fl" id="doneText"></p><p class="fl" id="doneTime"></p><div class="row"><button class="btn" id="doneBoard">PUT MY NAME ON THE BOARD</button><button class="btn alt" id="doneOk">KEEP EXPLORING</button></div></div>
+    <div id="done" class="ov"><h2>BINDER COMPLETE</h2><p class="fl" id="doneText"></p><p class="fl" id="doneTime"></p><div class="row"><button class="btn" id="doneBoard">PUT MY NAME ON THE BOARD</button><button class="btn ghost" id="doneShare">SHARE MY BINDER</button><button class="btn alt" id="doneOk">KEEP EXPLORING</button></div></div>
     <div id="title" class="ov on">
       <div class="logos"><img id="lg1" src="assets/graybos-logo-white.png" alt="Graybo's Sports Cards"><span class="x">X</span><img id="lg2" src="assets/parlay-logo-white.png" alt="Parlay Bar &amp; Lounge"></div>
       <h1>GRAYBO'S QUEST</h1>
