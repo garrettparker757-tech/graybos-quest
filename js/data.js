@@ -5,10 +5,11 @@ const F=(x,y,w,h,c)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(j>=0&&j<MH&
 for(let i=0;i<5;i++)F(1+i*5,0,5,3,'NBMNB'[i]);
 F(26,0,13,3,'S');F(39,0,20,3,'W');
 // floors
-F(1,3,30,18,'p');F(26,3,13,2,'k');F(31,6,4,6,'p');F(35,6,4,6,'c');F(39,3,20,18,'c');
-F(31,12,8,6,'#');F(31,16,8,2,'U');F(31,18,8,3,'h');
-// putting green with its orange wall
-F(1,13,8,2,'O');F(1,15,8,6,'g');
+F(1,3,30,18,'p');F(26,3,13,2,'k');F(39,3,20,18,'c');
+/* the putting green: in the back, between Parlay and Graybo's, right in front of the kitchen pass */
+F(31,6,8,6,'g');
+/* behind the mural wall: the back room where online orders get packed (locked until the binder is complete), restroom doors either side of its door */
+F(31,12,8,6,'#');F(32,12,6,1,'R');F(32,13,6,3,'r');F(31,16,8,2,'U');F(34,16,2,2,'D');F(31,18,8,3,'h');
 // studio back wall
 F(53,6,6,2,'M');
 // front wall, doors, outside
@@ -30,9 +31,11 @@ P_('banquette',1,8,1,5);P_('smallTable',2,9);P_('smallTable',2,11);
 P_('barH',10,9,10,1,1,{side:'n'});P_('barV',10,10,1,3);P_('barV',19,10,1,3);P_('backbar',12,10,6,1);P_('barH',10,13,10,1,1,{side:'s'});
 for(const sx of[11,13,15,17])P_('stool',sx,8);P_('stool',9,10);P_('stool',9,12);
 P_('table4',22,9,2,1);P_('table4',27,9,2,1);P_('table4',23,14,2,1);P_('table4',27,13,2,1);
-P_('table4',5,10,2,1);P_('table4',21,17,2,1);for(const[hx,hy]of[[11,17],[14,19],[17,16],[19,19],[5,7],[8,11]])P_('hitop',hx,hy);
+P_('table4',5,10,2,1);P_('table4',21,17,2,1);for(const[hx,hy]of[[11,17],[14,19],[17,16],[19,19],[5,7],[8,11],[2,14],[6,15],[3,18]])P_('hitop',hx,hy);P_('table4',5,18,2,1);
 P_('easel',26,11);P_('djbooth',26,19,3,1);P_('hoststand',29,17);
 P_('kcounter',26,5,13,1);P_('oven',36,3,2,2);
+// back room: packing table and stacks of outgoing orders
+P_('tradeTable',33,14,3,1);P_('boxes',37,13,1,2);P_('boxes',32,15,1,1);
 P_('mat',33,20,1,1,0);P_('mat',36,20,1,1,0);P_('tnsign',37,19);P_('hoopm',9,17);P_('lane',14,25,1,3);
 // outside
 P_('tronbase',1,23,7,2);P_('adirondack',2,26);P_('adirondack',4,26);P_('adirondack',6,26);P_('picnic',8,26,3,1);
@@ -44,7 +47,7 @@ P_('pier',32,24);P_('pier',37,24);P_('adirondackBlue',39,24);P_('adirondackBlue'
 P_('suv',41,24,2,3,1,{col:'blue'});P_('suv',53,24,2,3,1,{col:'black'});P_('suv',57,24,2,3,1,{col:'white'});
 P_('car',50,29,5,2);P_('board',44,27,3,1);
 
-const SOLID=new Set('#WMBNOSUXak'.split(''));
+const SOLID=new Set('#WMBNOSUXakRD'.split(''));
 const SOL=map.map(r=>r.map(ch=>SOLID.has(ch)));
 for(const p of PROPS)if(p.s)for(let j=0;j<p.h;j++)for(let i=0;i<p.w;i++)SOL[p.y+j][p.x+i]=true;
 const solidAt=(px,py)=>{const tx=Math.floor(px/TS),ty=Math.floor(py/TS);return tx<0||ty<0||tx>=MW||ty>=MH||SOL[ty][tx]};
@@ -63,7 +66,6 @@ const DECALS=[
  {img:'dcsports.png',x:707,y:426,w:42,h:12},
 ];
 const TVS=[];for(let i=0;i<5;i++)TVS.push({x:(1+i*5)*16+10,y:11,w:44,h:26,kind:'quad',seed:i});
-TVS.push({x:40,y:212,w:34,h:21,kind:'golf',seed:9});
 /* the ParlayTron: Parlay's big screen out on the patio */
 const TRON={x:20,y:322,w:96,h:44};
 const GLOWS=[];for(let i=0;i<4;i++)GLOWS.push({x:196+i*32,y:176,r:26,col:'255,190,110',a:.2});
@@ -84,46 +86,49 @@ const LOOK={
  bart:{skin:'#8a5638',hair:'#8f1f2e',dark:'#3a1a1a',long:1,shirt:'#1d1e21',pants:'#1d1e21',logo:'#D9432E',tee:1,grin:1},
  host:{skin:'#f2ccae',hair:'#e8cf7a',dark:'#a8873a',shirt:'#1d1e21',pants:'#1d1e21',long:1,logo:'#D9432E',grin:1},
  cook:{skin:'#dba680',hair:'#2a1c12',shirt:'#f6f6f3',pants:'#2b2f36',apron:'#e6e6e0',chef:1},
+ /* back room crew: placeholder looks until photos come in */
+ coal:{skin:'#c98f6a',hair:'#1d1d1d',style:'fade',shirt:'#2b2d31',hood:1,pants:'#3a3f4a',beard:'#1d1d1d'},
+ fishguts:{skin:'#f0c6a6',hair:'#b9652a',shirt:'#3f6b8f',pants:'#2b2f36',cap:'#F36F21',brim:'#c95a1a',tee:1,grin:1},
+ zig:{skin:'#e6b693',hair:'#3a2a1c',long:1,dark:'#2a1c12',shirt:'#F067A6',pants:'#2b2f36',tee:1,glasses:1},
 };
 const GUEST=[['#e8b990','#6b4426','#F067A6',{style:'part'}],['#c98f6a','#1d1d1d','#3f9a4a',{beard:'#1d1d1d',style:'fade'}],['#8a5638','#1d1d1d','#F0C75E',{cap:'#1D8EBE',brim:'#17709a'}],['#f2ccae','#e8cf7a','#58C7D8',{long:1,dark:'#a8873a'}],['#e6b693','#8a5a2c','#D9432E',{glasses:1,grin:1}],['#f0c6a6','#b9652a','#f4f4f0',{long:1,grin:1}],['#dba680','#2a1c12','#7b3fe4',{stache:'#2a1c12'}],['#f2ccae','#3a2a1c','#F36F21',{long:1}]].map(([skin,hair,shirt,o])=>({skin,hair,shirt,pants:'#2b2f36',tee:1,...o}));
 const PORT={bart:{img:'tee.jpg',fy:.15},mac:{img:'mac.jpg',fy:.3},gray:{img:'gray.jpg',fy:.12},fitz:{img:'fitz.jpg',fy:.1},duke:{img:'duke.jpg',fy:.12},nate:{img:'nate.jpg',fy:.05},evan:{img:'evan.jpg',fy:.05},duffy:{img:'duffy.jpg',fy:.3},garrett:{img:'garrett.jpg',fy:.25},trivia:{img:'highfive.png',fit:'logo',bg:'#FFF4E8'},fanatics:{img:'fanatics-live.png',fit:'logo',bg:'#000'}};
 
-const PETE_SOON=new Date()<new Date(2026,11,4);
-const PETE_T=PETE_SOON?"PBA Hall of Famer Pete Weber is at Graybo's Trade Night on Thursday, December 3. Autograph signing, meet and greet, and he joins the Fanatics Live break.":"PBA Hall of Famer Pete Weber came to Graybo's Trade Night on December 3, 2026.";
+const PETE_T="PBA Hall of Famer Pete Weber came to Graybo's Trade Night on December 3, 2026.";
 const CARDS=[
- {id:1,n:'Gray',r:'gold',img:'gray.jpg',fy:.1,t:"Gray \"Graybo\" Burnette. Co-owner, and the Graybo on the sign.",how:'Find 3 hidden cards, then talk to Gray at the counter.'},
- {id:2,n:'Duke',r:'gold',img:'duke.jpg',fy:.12,t:'Duke Dodson. Co-owner. He turned the old Circuit Arcade Bar into a card shop with a bar attached.',how:'Ask Duke about the building, then find the cabinet hidden in the shop.'},
- {id:3,n:'Fitz',r:'gold',img:'fitz.jpg',fy:.1,t:'Ryan Fitz. Co-owner. Ask him what is dropping next week.',how:'Show Fitz a binder with 8 cards.'},
- {id:4,n:'Nate',r:'ref',img:'nate.jpg',fy:.05,t:"Hosts Graybo's breaks on Fanatics Live, Monday to Friday, 9AM to 5PM.",how:'Score 40 in Break Night.'},
- {id:5,n:'Evan',r:'ref',img:'evan.jpg',fy:.05,t:"Hosts Graybo's eBay Live streams.",how:'Find Evan behind the slab case.'},
- {id:6,n:'Jacob',r:'ref',look:'jacob',c1:'#FAAB77',c2:'#F36F21',t:"Trivia night at Parlay. Jacob's hints go up on Parlay's Instagram Story every Wednesday.",how:'Go 3 for 3 at trivia.'},
- {id:7,n:'DJ Duffy',r:'ref',img:'duffy.jpg',fy:.3,t:'Thursday Night Football party at Parlay, 7PM to midnight.',how:'Say hi at the DJ booth.'},
+ {id:1,n:'Gray',r:'gold',img:'gray.jpg',fy:.1,t:"Co-owner, and the Graybo on the sign. Ask him what he's chasing.",how:'Find 3 hidden cards, then talk to Gray at the counter.'},
+ {id:2,n:'Duke',r:'gold',img:'duke.jpg',fy:.12,t:'Duke Dodson. Co-owner. He turned The Circuit, the old arcade bar, into a card shop with a bar attached.',how:'Ask Duke about the building, then find the cabinet hidden in the shop.'},
+ {id:3,n:'Fitz',r:'gold',img:'fitz.jpg',fy:.1,t:"Co-owner. Ask him what's dropping next week. He already knows.",how:'Show Fitz a binder with 8 cards.'},
+ {id:4,n:'Nate',r:'ref',img:'nate.jpg',fy:.05,t:"Hosts Graybo's breaks on Fanatics Live, Monday to Friday, 9AM to 5PM.",how:()=>`Score ${need('break')} in Break Night with Nate in the studio.`},
+ {id:5,n:'Evan',r:'ref',img:'evan.jpg',fy:.05,t:"Hosts Graybo's eBay Live streams.",how:'Find Evan by the slab case.'},
+ {id:6,n:'Jacob',r:'ref',look:'jacob',c1:'#FAAB77',c2:'#F36F21',t:"Trivia night at Parlay. Jacob's hints go up on Parlay's Instagram Story every Wednesday.",how:"Go 3 for 3 at Jacob's trivia."},
+ {id:7,n:'DJ Duffy',r:'ref',img:'duffy.jpg',fy:.3,t:'Thursday nights at Parlay with DJ Duffy on the decks.',how:'Say hi at the DJ booth.'},
  {id:8,n:'The Bays',r:'base',img:'bay.jpg',fy:.1,t:'Reserve a bay free for up to 3 hours with 6 or more people.',how:'Check in with the host by the front entrance.'},
- {id:9,n:'Putting Green',r:'ref',img:'putting.jpg',t:'Yes, there is a putting green inside the bar.',how:'Finish 3 holes at 11 strokes or fewer.'},
+ {id:9,n:'Putting Green',r:'ref',img:'putting.jpg',t:"Yes, there's a putting green inside. In the back, between the bar and the card shop.",how:()=>`Finish the putting green at ${need('putt')} strokes or fewer.`},
  {id:10,n:'Live Break Studio',r:'ref',img:'studio.jpg',fx:.8,t:'Where the boxes get opened live on Fanatics Live.',how:'Spin the prize wheel in the studio.'},
  {id:11,n:'The Wax Wall',r:'base',img:'shop.jpg',fx:.45,t:'Sealed boxes, stacked and ready to rip.',how:"Hidden in Graybo's."},
  {id:12,n:'The Slab Case',r:'base',img:'case.jpg',t:'Graded singles under glass.',how:"Hidden in Graybo's."},
  {id:13,n:'Trade Night',r:'base',icon:'trade',bg:'#1D8EBE',t:"Once a month at Graybo's. Bring your binder.",how:"Hidden in Graybo's."},
  {id:14,n:'Ripping Richmond',r:'base',icon:'rip',bg:'#231F20',t:"People come in and rip cards at Graybo's.",how:'Hidden in the studio.'},
- {id:15,n:'Same-Day Handoff',r:'base',img:'dcsports.png',fit:'logo',bg:'#17282D',t:'Break hits can go to DC Sports, right here in Richmond, usually the same day. No mail, no wait.',how:'Hidden on W Leigh St.'},
+ {id:15,n:'Same-Day Handoff',r:'base',img:'dcsports.png',fit:'logo',bg:'#17282D',t:'DC Sports is right here in Richmond for grading and consignment, with same-day drop-off.',how:'Hidden on W Leigh St.'},
  {id:16,n:'Wing Sauce of the Month',r:'base',img:'wings.jpg',t:'A new wing sauce every month at Parlay.',how:'Hidden in Parlay.'},
  {id:17,n:'Parlay Pregame',r:'ref',img:'pizza.jpg',t:'Fridays, 7 to 9PM. $5 rails, $10 pizza and $15 beer buckets.',how:'Hidden by the bar in Parlay.'},
  {id:18,n:'From the Kitchen',r:'base',img:'dog.jpg',t:'Game-day food from the Parlay kitchen.',how:'Talk to the cook.'},
  {id:19,n:'Happy Hour',r:'base',icon:'cal',bg:'#F36F21',t:'Mon 4 to 9PM. Tue and Wed 4 to 7PM. Thu and Fri 2 to 7PM. Half off appetizers.',how:'Hidden in Parlay.'},
  {id:20,n:'Four Games, One Screen',r:'base',icon:'quad',bg:'#17282D',t:'Every bay TV can show four games at once.',how:'Hidden in one of the bays.'},
  {id:21,n:'Monday Night',r:'base',icon:'mon',bg:'#17282D',t:'Monday Night Football and an extended happy hour.',how:'Hidden in one of the bays.'},
- {id:22,n:'The Arcade Returns',r:'one',icon:'arcade',bg:'#0d1b2a',t:"Before Graybo's and Parlay moved in, this building was home to the Circuit Arcade Bar.",how:'Find the hidden arcade cabinet.'},
+ {id:22,n:'The Arcade Returns',r:'one',icon:'arcade',bg:'#0d1b2a',t:"Before Graybo's and Parlay moved in, this building was The Circuit, the arcade bar.",how:'Find the hidden arcade cabinet.'},
  {id:23,n:'Richmond Original',r:'vin',icon:'vintage',bg:'#6b5326',t:'Richmond was making trading cards back in the tobacco-card days.',how:'Hidden somewhere outside.'},
  {id:24,n:'The Patio',r:'base',img:'exterior.jpg',fx:.3,t:'Turf, string lights and the sign out front.',how:'Hidden on the patio.'},
- {id:25,n:'Mac',r:'ref',look:'mac',c1:'#58C7D8',c2:'#1D8EBE',t:'Mac Card Collection. He makes videos about the hobby and mostly collects 90s basketball cards.',how:"Win all three mini-games, then find Mac in the shop."},
+ {id:25,n:'Mac',r:'ref',look:'mac',c1:'#58C7D8',c2:'#1D8EBE',t:'Mac Card Collection. He makes videos about the hobby.',how:"Win Nate's break, Tee's Gameday Rush and the putting green, then find Mac."},
  {id:26,n:'Behind the Lens',r:'ref',img:'garrett.jpg',fy:.25,t:"Garrett shoots the content for Graybo's and Parlay.",how:'Find 12 cards, then find Garrett.'},
- {id:27,n:'Tee',r:'ref',look:'bart',c1:'#F36F21',c2:'#D9432E',t:'Behind the bar at Parlay.',how:'Serve 18 bays in Gameday Rush with Tee at the bar.'},
- {id:28,n:'Buzzer Beater',r:'base',icon:'hoop',bg:'#17282D',t:'Parlay has NBA League Pass, so every NBA game is on.',how:'Sink 10 shots at the hoop game in Parlay.'},
+ {id:27,n:'Tee',r:'ref',look:'bart',c1:'#F36F21',c2:'#D9432E',t:'Behind the bar at Parlay.',how:()=>`Serve ${need('rush')} orders in Gameday Rush with Tee at the bar.`},
+ {id:28,n:'Buzzer Beater',r:'base',icon:'hoop',bg:'#17282D',t:'Parlay has NBA League Pass, so every NBA game is on.',how:()=>`Sink ${need('hoop')} at the hoop game in Parlay.`},
  {id:29,n:'Pete Weber Night',r:'gold',icon:'pin',bg:'#231F20',t:PETE_T,how:'Read the Trade Night sign by the front door and finish the mission.'},
- {id:30,n:'3117 W Leigh',r:'one',duo:1,bg:'#17282D',t:"Graybo's Sports Cards and Parlay Bar & Lounge. One building.",how:'Find every other card.'},
+ {id:30,n:'3117 W Leigh',r:'one',duo:1,bg:'#17282D',t:"Graybo's Sports Cards and Parlay Bar & Lounge. One building.",how:'Find every other card, then meet the crew on the patio.'},
  {id:31,n:'The ParlayTron',r:'ref',icon:'tron',bg:'#17282D',t:'The big screen out on the patio, with the game sound on.',how:'Catch a game on the ParlayTron.'},
  {id:32,n:'Floor Crew',r:'base',icon:'crew',bg:'#231F20',t:'The servers in Parlay shirts keeping every table and bay going on game day.',how:'Say hi to all three servers walking the floor in Parlay.'},
- {id:33,n:'New Drops',r:'base',img:'newdrops.jpg',fx:.5,fy:.55,t:"New releases land every week. Follow @graybos_cards on Instagram for the weekly release video.",how:"Read the New Drops board in Graybo's."}];
+ {id:33,n:'New Drops',r:'base',img:'newdrops.jpg',fx:.5,fy:.55,t:"New releases land every week. The release video goes up on @graybos_cards.",how:"Read the New Drops board in Graybo's."}];
 const COMPLETE=30;
 /* side (team badge), role line, and art for each card */
 const META={1:['g',"Co-owner · Graybo's",{serial:12}],2:['b','Co-owner',{serial:21}],3:['g',"Co-owner · Graybo's",{serial:33}],4:['g','Fanatics Live breaks'],5:['g','eBay Live streams'],
@@ -139,110 +144,160 @@ const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));const TOTAL=CARDS.length;
 const T=(tx,ty)=>({x:tx*TS,y:ty*TS});
 const NPC=[
  {id:'gray',n:'Gray',...T(43.25,4),dir:'down'},{id:'nate',n:'Nate',...T(55.5,9.9),dir:'down'},{id:'evan',n:'Evan',...T(47.5,6.75),dir:'down'},
- {id:'duke',n:'Duke',...T(50,18),dir:'left'},{id:'fitz',n:'Fitz',...T(41.5,15),dir:'down'},{id:'garrett',n:'Garrett',...T(36,9),dir:'left'},
+ {id:'duke',n:'Duke',...T(50,18),dir:'left'},{id:'fitz',n:'Fitz',...T(41.5,15),dir:'down'},{id:'garrett',n:'Garrett',...T(37.6,10),dir:'left'},
  {id:'bart',n:'Tee',...T(14.5,12),dir:'down'},{id:'cook',n:'Cook',...T(30,4),dir:'down'},{id:'jacob',n:'Jacob',...T(25,11),dir:'down'},
- {id:'mac',n:'Mac',...T(55,4),dir:'down'},{id:'duffy',n:'DJ Duffy',...T(27,20),dir:'up'},{id:'host',n:'Host',...T(28,17),dir:'down'}];
-const OBJ=[{id:'arcade',n:'Old cabinet',...T(57,19)},{id:'flag',n:'Putting green',...T(6,17)},{id:'wheel',n:'Prize wheel',...T(57,7)},{id:'sign',n:'Trade Night sign',...T(37,19)},{id:'hoop',n:'Hoop game',...T(9,17)},{id:'lane',n:'Mini lane',...T(14,27)},{id:'tron',n:'ParlayTron',...T(4,24)},{id:'drops',n:'New Drops board',...T(44.5,20)}];
+ {id:'mac',n:'Mac',...T(55,4),dir:'down'},{id:'duffy',n:'DJ Duffy',...T(27,20),dir:'up'},{id:'host',n:'Host',...T(28,17),dir:'down'},
+ /* the back room crew: placeholders until their photos come in */
+ {id:'coal',n:'Coal',...T(32.3,12.95),dir:'down',back:1},{id:'fishguts',n:'Fishguts',...T(34.8,12.95),dir:'down',back:1},{id:'zig',n:'Zig',...T(36.2,14.2),dir:'left',back:1}];
+const OBJ=[{id:'arcade',n:'Old cabinet',...T(57,19)},{id:'flag',n:'Putting green',...T(35,8)},{id:'wheel',n:'Prize wheel',...T(57,7)},{id:'sign',n:'Trade Night sign',...T(37,19)},{id:'hoop',n:'Hoop game',...T(9,17)},{id:'lane',n:'Mini lane',...T(14,27)},{id:'tron',n:'ParlayTron',...T(4,24)},{id:'drops',n:'New Drops board',...T(44.5,20)},{id:'bdoor',n:'Back room door',...T(34.5,17)},{id:'nest',n:'Cardboard box',...T(11.3,26.2),secret:1}];
 const PINS=[[58,9],[20,6],[33,10]].map(([x,y],i)=>({i,...T(x,y)}));
 const pinsFound=()=>PINS.filter(p=>S.flags['pin'+p.i]).length;
+/* secret chase cards: optional, after the binder is complete. They don't count toward the 33 or the clock. */
+const CHASE=[
+ {id:'C1',n:'The Back Room',r:'gold',serial:3,crew:['coal','fishguts','zig'],c1:'#3a2a1c',c2:'#17131a',side:'g',role:'Online orders',t:'Where online orders get packed and shipped. Coal, Fishguts and Zig run it.',how:'Once the binder is complete, the back room door by the front entrance opens.'},
+ {id:'C2',n:'Hole in One',r:'ref',img:'putting.jpg',sticker:['HOLE','IN ONE'],side:'p',role:'Putting green',t:'One putt. Write it down, nobody will believe you.',how:'Sink a putt in one stroke on the putting green.'},
+ {id:'C3',n:'The Pack Rat',r:'one',art:'rat',side:'b',role:'Set breaker',t:'Collects everything. Finishes nothing. Somehow still in the building.',how:'The Pack Rat naps somewhere on the patio. Listen for the snoring.'}];
+for(const c of CHASE){c.chase=1;CARD[c.id]=c}
 const PICK=[[11,52,4],[12,44,9],[13,43,18],[14,57,13],[15,42,28],[16,12,15],[19,25,16],[20,12,4],[21,23,4],[23,1,25],[24,17,27],[17,21,11]].map(([id,x,y])=>({id,...T(x,y)}));
-/* guests and servers you can talk to. They carry no cards, just what regulars would tell you. Roles only, no made-up names. */
-const AMB=[[0,2,5,'up','Regular',["We book this bay for Sunday football. Six of us, three hours, and the bay itself is free.","Four games on one TV. Nobody fights over the remote."]],
- [3,3,5,'up','Guest',["First time here. I came for the game and found out there's a card shop on the other side of the building."]],
- [5,12,5,'up','Fan',["Parlay has NFL Sunday Ticket, so my out-of-town team is always on.","Each bay has its own TV. We split ours four ways on Sundays."]],
- [2,13,5,'up','Regular',["NBA League Pass too. Every NBA game, all season."]],
- [6,17,5,'up','Guest',["Monday Night Football and the long happy hour, 4 to 9. That's my Monday."]],
- [4,22,5,'up','Guest',["Trivia is Wednesdays, 7 to 9. Jacob posts hints on the Parlay Instagram Story that day.","Wednesday is also buy one get one pizza. Trivia goes better with pizza."]],
- [4,13,8,'down','Regular',["Thursday Night Football with DJ Duffy runs 7 to midnight."]],
- [7,17,8,'down','Regular',["I make my picks on the Barlay app. It's free to play, and you can win food and drinks."]],
- [1,2,26,'up','Guest',["The ParlayTron is why we sit outside. Big screen, game sound on."]],
- [5,6,26,'up','Guest',["Turf, string lights and a game on the big screen. Good spot when the weather holds."]],
- [0,22,8.5625,'down','Guest',["Friday is Parlay Pregame, 7 to 9. $5 rails, $10 pizza, $15 beer buckets.","The bucket can be any beer they carry."]],
- [6,28,12.5625,'down','Parent',["My kid is over at Graybo's looking at cards. I get the game. Everybody wins.","Tuesday is $2 Glizzies. We end up here most Tuesdays."]],
- [3,49.5,13.0625,'down','Collector',["Sat down to look through what I picked up. The slab case is worth a slow lap.","If you can't make it in, they break on Fanatics Live with Nate, Monday to Friday, 9 to 5."]]
+/* guests and servers you can talk to. They carry no cards (except the Floor Crew), just what regulars would say. Roles only, no made-up names.
+   Each fact has one owner: bays = Host, Sunday Ticket = the Fan, League Pass = a Regular, happy hour = Tee, weekday food = the Cook,
+   Pregame = a Server, Tuesdays = a Server, Barlay = a Regular, Trade Night = Fitz and the sign, releases and socials = the New Drops board. */
+const AMB=[[0,2,5,'up','Regular',["We've had this bay since kickoff. Don't tell the group by the door.","My fantasy team is a disaster and I've made peace with it.","Third quarter. This is when I start making promises to the TV."]],
+ [3,3,5,'up','Guest',["First time here. I came for the game and found out there's a card shop on the other side of the building.","My buddy went next door for 'one pack' an hour ago.","He just texted me a photo of a card. No context. Just the card."]],
+ [5,12,5,'up','Fan',["Parlay has NFL Sunday Ticket, so my out-of-town team is always on.","Out-of-town team, local wings. Best of both.","Every Sunday I explain my team to someone new. Today it's you."]],
+ [2,13,5,'up','Regular',["NBA League Pass too. Every game, all season.","I watch the late West Coast games here. My couch doesn't have wings.","Buzzer beaters hit different with a room full of strangers."]],
+ [6,17,5,'up','Guest',["Monday Night Football is basically my whole personality.","I keep saying one more quarter. It's the fourth quarter.","If we win, I'm getting a pack next door to celebrate. If we lose, also a pack."]],
+ [4,22,5,'up','Guest',["We lost trivia by one point last week. One point.","Our team name is a pun I'm not allowed to repeat in here.","Jacob reads the answers like a game show host. I respect it."]],
+ [4,13,8,'down','Regular',["Half my group is over at Graybo's. The other half is pretending not to care.","Somebody at the bar just pulled a numbered card and the whole row cheered.","I came for one drink. I've been here for two games."]],
+ [7,17,8,'down','Regular',["I make my picks on Barlay, Parlay's app. Make your picks, win free food and drinks.","You check in here, build your barlay from real odds and unlock rewards. Free to play, no wagers, 18 and up.","My barlay was perfect until the second half. It's always the second half."]],
+ [1,2,26,'up','Guest',["The ParlayTron is why we sit outside. You can hear every snap from here.","Somebody's dog keeps cheering louder than we do.","Best seat in the house is the one with the breeze."]],
+ [5,6,26,'up','Guest',["Turf, string lights and a game on the big screen. Good spot when the weather holds.","I've been told this turf is not for putting. I asked twice.","The putting green's inside, in the back. Out here we just sit."]],
+ [0,22,8.5625,'down','Guest',["I'm waiting on my friends. They said ten minutes forty minutes ago.","Order the pizza before kickoff. Learn from me.","I picked this table because it can see three TVs. Strategy."]],
+ [6,28,12.5625,'down','Parent',["My kid is over at Graybo's looking at cards. I get the game. Everybody wins.","He just explained what a parallel is. I nodded like I knew.","He says he's 'building a rainbow'. I said great, honey."]],
+ [3,49.5,13.0625,'down','Collector',["Sat down to sort what I picked up. Penny sleeve first, then a top loader. Every time.","If you hit something worth grading, DC Sports is right here in Richmond. Same-day drop-off.","I keep the base cards too. Somebody has to finish the set."]]
 ].map(([g,x,y,dir,role,lines])=>({L:GUEST[g],x:x*16,y:y*16-(dir==='up'?6:9),dir,role,lines,li:0,amb:1,legs:dir==='down'&&y%1<.5}));
 /* seat backs drawn over seated guests, in depth order with everyone else */
 const SEATOV=PROPS.filter(p=>SEATBACK[p.t]).map(p=>({ov:p.t,px:p.x*16,py:p.y*16,w:p.w,x:p.x*16,y:p.y*16-(p.t==='sofaTan'?5:4.5)}));
 /* people standing around Graybo's */
 const KIDLOOK={skin:'#e6b693',hair:'#6b4426',shirt:'#58C7D8',pants:'#2b2f36',tee:1,cap:'#D9432E',brim:'#a82f1e',grin:1,kid:1};
 const DADLOOK={skin:'#e6b693',hair:'#4a2f1d',shirt:'#3f6b8f',pants:'#2b2f36',tee:1,beard:'#4a2f1d',style:'part'};
-const STAND=[{L:DADLOOK,...T(47.6,4.35),dir:'up',role:'Dad',lines:["We come in most weekends. He picks one pack and takes ten minutes to choose it.","The staff talks to him like a collector, not like a kid. That's why we keep coming back."]},
- {L:KIDLOOK,...T(48.75,4.5),dir:'up',role:'Kid',lines:["I'm saving up for a whole box.","Trade Night is the best. I bring my binder and trade with the grown-ups."]},
- {L:GUEST[1],...T(48.6,9.25),dir:'up',role:'Collector',lines:["I check the slab case every time I'm in. It's never the same twice.","They post the week's new releases on @graybos_cards. I watch that before I drive over."]},
- {L:GUEST[4],...T(39.9,17.35),dir:'up',role:'Collector',lines:["Trade Night is once a month. You bring a binder and you leave with a different one.","If you hit something in a break, DC Sports is right here in Richmond, so the card can get to them the same day."]}
+const STAND=[{L:DADLOOK,...T(47.6,4.35),dir:'up',role:'Dad',lines:["He's been 'about to pick a pack' for ten minutes.","Every time he trades, he explains the whole trade to me. I nod a lot.","I'm going next door for pretzel bites. Don't tell him."]},
+ {L:KIDLOOK,...T(48.75,4.5),dir:'up',role:'Kid',lines:["I'm saving up for a whole box.","Know what /25 means? Only 25 of that card exist. Mine's number 7.","I traded a whole page with a grown-up once. He said I drove a hard bargain."]},
+ {L:GUEST[1],...T(48.6,9.25),dir:'up',role:'Collector',lines:["I check the slab case every time I'm in. It's never the same twice.","Raw cards are fun. Slabs are forever. I want both.","Look at the centering before you look at the grade."]},
+ {L:GUEST[4],...T(39.9,17.35),dir:'up',role:'Collector',lines:["I came in for one pack. I already have a plan for the pack after that.","Rule one: rip it inside where people can see. Pulls are better with an audience.","Check what a card actually sold for before you trade it. Comps, not vibes."]}
 ].map(t=>({...t,li:0}));
 /* servers in Parlay shirts walking the floor */
 const SRV_LOOK=[{skin:'#c98f6a',hair:'#1d1d1d',style:'fade',shirt:'#1d1e21',pants:'#1d1e21',logo:'#D9432E',tee:1,prop:'tray'},{skin:'#f2ccae',hair:'#6b4426',long:1,dark:'#4a2f1d',shirt:'#1d1e21',pants:'#1d1e21',logo:'#D9432E',tee:1,prop:'tray',grin:1},{skin:'#8a5638',hair:'#2a1c12',shirt:'#1d1e21',pants:'#1d1e21',logo:'#D9432E',tee:1,prop:'tray',beard:'#2a1c12'}];
 const SRV_TALK=[
- ["Happy hour runs Monday 4 to 9, Tuesday and Wednesday 4 to 7, and Thursday and Friday 2 to 7.","On happy hour it's half off appetizers, $3 Miller and Pacifico drafts, $4 rails and $5 wine.","Pretzel bites are on the appetizer list, so they're half off at happy hour."],
- ["Quick rundown of the week: $2 Glizzies Tuesday, buy one get one pizza Wednesday, half-off wings Thursday, Parlay Pregame Friday.","Wednesday is trivia, 7 to 9. Jacob posts hints on our Instagram Story that day.","Every other Tuesday is Bingo Unplugged. It's free to play."],
- ["Got 6 or more people? A bay is free for up to 3 hours, and each bay TV splits into four games.","We have NFL Sunday Ticket and NBA League Pass, so your game is on somewhere in here.","When the weather's good, the ParlayTron out on the patio has the game with the sound on."]];
+ ["Coming through! Hot plate.","Pretzel bites. That's the tip. That's the whole tip.","Somebody swore they saw a rat in a hoodie run past the bays. I said that's just Sunday."],
+ ["Friday is Parlay Pregame, 7 to 9. $5 rails, $10 pizza, $15 buckets.","I've got four tables and a bay. Talk fast.","Best seat for a big game? Wherever your friends already are."],
+ ["Every other Tuesday is Mahjong. The Tuesdays in between are Bingo Unplugged, music bingo, free to play.","Table six wants ranch. Table six always wants ranch.","I've walked about ten miles today and it's not even kickoff."]];
 const SERVERS=[{L:SRV_LOOK[0],path:[[30,7],[24,7],[8,7],[24,7]],sp:34},{L:SRV_LOOK[1],path:[[30,7],[30,15],[22,15],[12,15],[22,15],[30,15]],sp:30},{L:SRV_LOOK[2],path:[[30,16],[30,20],[12.5,20],[12.5,24],[9,24],[12.5,24],[12.5,20],[30,20]],sp:28}].map((s,i)=>({...s,i,srv:i,x:s.path[0][0]*16,y:s.path[0][1]*16,k:1,dir:'left',role:'Server',lines:SRV_TALK[i],li:0}));
-const WALK=[{L:GUEST[2],a:[7,7],b:[24,7],t:0,sp:.05,role:'Guest',lines:["Somebody told me there's a putting green in here. It's in the back, between the bar and the card shop.","I walked the whole building twice before I found it."]},
- {L:GUEST[3],a:[53,19],b:[40,19],t:.4,sp:.06,role:'Collector',lines:["I'm here for this week's releases. They post what's coming every week on @graybos_cards.","The newsletter has the releases, promos and events. That's how I heard about Trade Night."]},
- {L:GUEST[6],a:[3,28],b:[56,28],t:.2,sp:.025,role:'Neighbor',lines:["I live around the corner in Scott's Addition. Cards on one side, the game on the other, one building.","Both pages post what's going on: @graybos_cards and @parlayrva."]}].map(w=>({...w,li:0,x:w.a[0]*16,y:w.a[1]*16,dir:'right'}));
+const WALK=[{L:GUEST[2],a:[7,7],b:[24,7],t:0,sp:.05,role:'Guest',lines:["Somebody told me there's a putting green in here. In the back, between the bar and the card shop.","I walked the whole building twice before I found it.","I'm a much better putter after one drink. Two, not so much."]},
+ {L:GUEST[3],a:[53,19],b:[40,19],t:.4,sp:.06,role:'Collector',lines:["Here for this week's releases. Hobby box or a blaster, haven't decided.","Nothing beats opening a pack at the bar next door. Ask me how I know.","I'm a set builder. Everyone wants the hits. I want the checklist done."]},
+ {L:GUEST[6],a:[3,28],b:[56,28],t:.2,sp:.025,role:'Neighbor',lines:["I live around the corner in Scott's Addition. Cards on one side, the game on the other. Dangerous for my wallet.","I walk my dog past here and somehow end up inside every time.","Back when this was The Circuit I played pinball here. Now I buy cards here. Growth."]}].map(w=>({...w,li:0,x:w.a[0]*16,y:w.a[1]*16,dir:'right'}));
 const TALKERS=[...SERVERS,...WALK,...STAND,...AMB];
 function chat(t){const b=t.lines[t.li%t.lines.length];t.li++;LOOK._t=t.L;
- if(t.srv!=null&&!S.flags['srv'+t.srv]){S.flags['srv'+t.srv]=1;save();if(!has(32)&&[0,1,2].every(i=>S.flags['srv'+i]))S.flags.srvPending=1}
+ if(t.srv!=null&&!S.flags['srv'+t.srv]){S.flags['srv'+t.srv]=1;save();if(!has(32)&&[0,1,2].every(i=>S.flags['srv'+i])){talk([[t.role,b],[t.role,"Wait, you're the one collecting the house set? The floor crew signed one for you. Don't spill on it."]],()=>give(32),'_t');return}}
  talk([[t.role,b]],null,'_t')}
 
 const AREA_PHOTO={"GRAYBO'S SPORTS CARDS":'shop.jpg','LIVE BREAK STUDIO':'studio.jpg','THE BAYS':'bay.jpg','PUTTING GREEN':'putting.jpg','THE PATIO':'exterior.jpg'};
 function areaAt(px,py){const tx=px/TS|0,ty=py/TS|0;if(ty>=23)return tx<31?'THE PATIO':'W LEIGH ST';if(ty>=18&&tx>=31&&tx<=38)return 'FRONT ENTRANCE';
+ if(map[ty]&&map[ty][tx]==='g')return 'PUTTING GREEN';if(map[ty]&&map[ty][tx]==='r')return 'THE BACK ROOM';
  if(tx>=35){if(tx>=52&&ty>=8&&ty<=15)return 'LIVE BREAK STUDIO';return "GRAYBO'S SPORTS CARDS"}
- if(map[ty]&&map[ty][tx]==='g')return 'PUTTING GREEN';if(ty<=5&&tx<=25)return 'THE BAYS';return 'PARLAY BAR & LOUNGE'}
+ if(ty<=5&&tx<=25)return 'THE BAYS';return 'PARLAY BAR & LOUNGE'}
+/* where a spot is, in words a player can use ("in the bays", "on the patio") */
+const zoneOf=t=>{const a=areaAt(t.x+8,t.y+12);return{"GRAYBO'S SPORTS CARDS":"in Graybo's",'LIVE BREAK STUDIO':'in the break studio','THE BAYS':'in the bays','PUTTING GREEN':'on the putting green','THE PATIO':'out on the patio','W LEIGH ST':'out front on W Leigh St','FRONT ENTRANCE':'by the front entrance','PARLAY BAR & LOUNGE':'in Parlay'}[a]||'somewhere close'};
 
 /* ---------- conversations ---------- */
 const LI={};const pickLine=(k,a)=>{const i=LI[k]||0;LI[k]=i+1;return a[i%a.length]};
-function interact(t){if(t.lines){chat(t);return}const id=t.id;
+const hiddenLeft=()=>PICK.filter(p=>!has(p.id));
+const nearestHidden=()=>hiddenLeft().sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];
+/* a crew tip that points at the closest card still on the floor */
+const floorTip=()=>{const h=nearestHidden();return h?`Word is there's still a loose one ${zoneOf(h)}. Look for the sparkle.`:null};
+const ratLine=who=>({gray:"That was the Pack Rat. It's harmless. It just has no sense of set completion.",duke:"I've seen the Pack Rat. At this point I've decided it's a regular.",fitz:"The Pack Rat offered me a trade once. A base card for my lunch. I declined.",evan:"Pretty sure something with a tail just ran past the slab case.",garrett:"I got the Pack Rat on camera once. It's all blur and tail.",bart:"If the Pack Rat orders, I'm carding it.",mac:"The Pack Rat would be great content. It will not sign a release."})[who];
+const replay=(who,k,label)=>({who,text:S.best&&S.best[k]>0?`${label} again? Your best is ${S.best[k]}.`:`${label} again?`,choices:[["Let's go",()=>startScene(k)],['Maybe later',null]]});
+function interact(t){if(t.lines){chat(t);return}const id=t.id,rat=S.flags.ratBeat>=1;
  if(id==='gray'){
-  if(!S.flags.metGray){S.flags.metGray=1;save();talk([['Gray',"Welcome in. This is Graybo's. Parlay is the other half of the building."],['Gray',`Somebody scattered a whole set of our cards across the place. ${TOTAL} of them. Find them and fill your binder.`],['Gray','Some are hidden on the floor. The rest you earn from the crew. Find 3 hidden ones and come back to me.'],['','Press B anytime to open your binder.']],null,'gray');return}
+  if(!S.flags.metGray){S.flags.metGray=1;save();const h=hiddenFound();
+   const intro=[['Gray',"Welcome in. This is Graybo's. Parlay is the other half of the building."],['Gray',`Bad news: the Pack Rat got into our house set again. ${TOTAL} cards, scattered from the slab case to the patio.`]];
+   if(h>=3){talk([...intro,['Gray',"And you already picked up three on the way in. You've got the eye. Here, this one's mine."],['','Press B anytime to open your binder.']],()=>give(1),'gray');return}
+   talk([...intro,['Gray',"Some are loose on the floor, look for the sparkle. The rest, the crew will hand over if you earn them."],['Gray',h?`You've already got ${h}. Find ${3-h} more loose ones and come back. I'll know you've got the eye.`:"Find 3 loose ones and come back. I'll know you've got the eye."],['','Press B anytime to open your binder.']],null,'gray');return}
   if(!has(1)&&hiddenFound()>=3){talk([['Gray',"Three already. You've got the eye. Here, this one's mine."]],()=>give(1),'gray');return}
-  if(!has(1)){talk([['Gray',`You've found ${hiddenFound()} hidden so far. Look for the sparkle on the floor.`]],null,'gray');return}
-  talk([['Gray',pickLine('gray',["Nate's running breaks in the studio, and the bar next door could use a hand. Keep going.","New releases land every week. We post a video of what's coming on @graybos_cards, and the weekly newsletter covers releases, promos and events.","Can't make it in? Nate breaks on Fanatics Live Monday to Friday, and Evan streams on eBay Live."])]],null,'gray');return}
- if(id==='nate'){talk([['Nate',`I'm live on Fanatics Live Monday to Friday, 9 to 5. Want to run Break Night? Catch the hits, skip the creased ones. ${need('break')} points gets my card.`],{who:'Nate',text:'Ready?',choices:[['Rip it',()=>startScene('break')],['Not yet',null]]}],null,'nate');return}
- if(id==='evan'){talk([['Evan',"I host the eBay Live streams for Graybo's. If you can't make it to the shop, catch us there."]],()=>give(5),'evan');return}
- if(id==='duke'){if(!S.flags.duke){S.flags.duke=1;save();talk([['Duke','Before this was a card shop and a bar, this building was the Circuit Arcade Bar.'],['Duke',"In this game, one cabinet is still hiding in the shop. Check the bottom right corner."]],null,'duke');return}
-  if(S.flags.arcade&&!has(2)){talk([['Duke','You found it. Take this.']],()=>give(2),'duke');return}
-  talk([['Duke',S.flags.arcade?'Cards on one side, the game on the other. That was the whole idea.':"The cabinet is in the bottom right corner of the shop."]],null,'duke');return}
- if(id==='fitz'){if(has(3)){talk([['Fitz',pickLine('fitz',['Trade Night is once a month. Bring that binder.',"Follow @graybos_cards and you'll see the next Trade Night date as soon as it's set."])]],null,'fitz');return}
-  if(count()>=8){talk([['Fitz',`${count()} cards. That's a real binder now. Here's mine.`]],()=>give(3),'fitz');return}
-  talk([['Fitz',`You've got ${count()}. Come back with 8 and I'll trade you something good.`]],null,'fitz');return}
- if(id==='garrett'){if(has(26)){talk([['Garrett',pickLine('garrett',["That shot's going up tonight. Tag us.","Every weekday the day's special goes up on the Parlay Story. Wednesdays it's Jacob's trivia hints.","On the card side there's a release video every week, plus a newsletter for each place. Follow @graybos_cards and @parlayrva."])]],null,'garrett');return}
-  if(count()>=12){talk([['Garrett','Hold that binder up. Perfect. That one is going on the Story.']],()=>give(26),'garrett');return}
-  talk([['Garrett',`I'm shooting content all over the building today. Get to 12 cards and I'll put you on camera. You're at ${count()}.`]],null,'garrett');return}
- if(id==='bart'){if(S.flags.wonRush&&!has(27)){talk([['Tee','You kept up on a game day. Not everybody does. Here, take my card.']],()=>give(27),'bart');return}
-  if(has(27)){talk([['Tee',pickLine('bart',["You already earned my card. Want to run it again for a better score?","Happy hour gets busy. Half off appetizers, $4 rails and $5 wine will do that.","Friday is Parlay Pregame, 7 to 9. $5 rails, $10 pizza, $15 beer buckets."])],{who:'Tee',text:'Run Gameday Rush again?',choices:[["Let's go",()=>startScene('rush')],['Maybe later',null]]}],null,'bart');return}
-  talk([['Tee',"It's game day and every bay wants a bucket. Help me out? Slide orders down the bays before the guests reach the bar."],['Tee',`Serve ${need('rush')} bays and my card is yours.`],{who:'Tee',text:'Run Gameday Rush?',choices:[["Let's go",()=>startScene('rush')],['Maybe later',null]]}],null,'bart');return}
- if(id==='cook'){talk([['Cook',pickLine('cook',['Order up. $2 Glizzies on Tuesdays and buy one get one pizza on Wednesdays.','There is a new wing sauce every month. Ask your server which one is on.'])]],()=>give(18),'cook');return}
- if(id==='jacob'){talk([['Jacob','Trivia time. Three questions about this building. Get all three for my card.'],{who:'Jacob',text:'Ready?',choices:[['Ask away',runTrivia],['Not now',null]]}],null,'jacob');return}
- if(id==='mac'){if(has(25)){talk([['Mac','Three for three. Go take a look through the slab case.']],null,'mac');return}
-  const legs=['wonBreak','wonRush','wonPutt'].filter(k=>S.flags[k]).length;
-  if(legs===3){talk([['Mac','Break Night, Gameday Rush and the green. All three. Here, this one is mine.']],()=>give(25),'mac');return}
-  S.flags.metMac=1;save();talk([['Mac',"I'm Mac. I make videos about the hobby, and I mostly collect 90s basketball cards."],['Mac',`Here's a challenge for you: win Break Night, Gameday Rush and the putting green. You've done ${legs} of 3.`]],null,'mac');return}
- if(id==='duffy'){talk([['DJ Duffy','Thursday Night Football party here at Parlay, 7PM to midnight. I keep it moving all night.']],()=>give(7),'duffy');return}
- if(id==='host'){talk([['Host','Got 6 or more? You can reserve a bay free for up to 3 hours. Every bay TV shows four games at once.']],()=>give(8),'host');return}
- if(id==='arcade'){if(!S.flags.arcade){S.flags.arcade=1;save();talk([['',"The screen flickers on. INSERT COIN. A nod to the building's arcade days."],['','Taped inside the coin door: a card.']],()=>give(22));return}talk([['','HIGH SCORE: GRAYBO. Some things never change.']]);return}
- if(id==='flag'){talk([{who:'',text:`Putting green. 3 holes. Finish at ${need('putt')} strokes or fewer for the card.`,choices:[['Play',()=>startScene('putt')],['Walk away',null]]}]);return}
- if(id==='sign'){const n=pinsFound();if(!S.flags.pete){S.flags.pete=1;save();talk([['',PETE_SOON?"TRADE NIGHT: PBA Hall of Famer Pete Weber. Thursday, December 3. Autograph signing, meet and greet, and he joins the Fanatics Live break. Tickets at parlayrva.com.":"TRADE NIGHT: once a month at Graybo's. PBA Hall of Famer Pete Weber came through on December 3, 2026."],['','Mission: 3 bowling pins are scattered around the building. Find them, then roll on the mini lane out on the patio.']]);return}
-  talk([['',n<3?`Mission: find the bowling pins. ${n} of 3 so far.`:has(29)?'Trade Night is once a month. Bring your binder.':'All 3 pins found. The mini lane is set up on the patio.']]);return}
- if(id==='lane'){const n=pinsFound();if(!S.flags.pete){talk([['','A mini bowling lane, roped off for now. The Trade Night sign by the front door explains it.']]);return}
-  if(n<3){talk([['',`The lane needs its pins. ${n} of 3 found so far.`]]);return}
-  talk([{who:'',text:`Mini lane. 5 rolls, 10 pins each. Knock down ${need('bowl')} for the card.`,choices:[['Bowl',()=>startScene('bowl')],['Walk away',null]]}]);return}
- if(id==='tron'){talk([['','The ParlayTron. The big screen out on the patio, game sound on.'],...(has(31)?[]:[['','You grab a seat and catch a few plays.']])],has(31)?null:()=>give(31));return}
- if(id==='hoop'){talk([{who:'',text:`Hoop game. The rim keeps moving. Sink ${need('hoop')} shots in 30 seconds for the card.`,choices:[['Shoot',()=>startScene('hoop')],['Walk away',null]]}]);return}
- if(id==='drops'){talk([['',"NEW DROPS. New releases land at Graybo's every week."],['','Follow @graybos_cards on Instagram for the weekly release video, Trade Night dates and shop hits. The weekly newsletter and the shop are at graybos.co.'],...(has(33)?[]:[['','Pinned to the corner of the board: a card.']])],has(33)?null:()=>give(33));return}
- if(id==='wheel'){if(has(10)){talk([['','The prize wheel clicks around and lands on FREE SPIN. Nice try.']]);return}talk([['','You give the prize wheel a spin. It clicks around and lands on a card.']],()=>give(10),'fanatics');return}
+  if(!has(1)){talk([['Gray',`${hiddenFound()} of 3 so far. ${floorTip()||'Look for the sparkle on the floor.'}`]],null,'gray');return}
+  const tip=floorTip();talk([['Gray',pickLine('gray',["Nate's live in the studio. If you hear yelling, somebody pulled something good.",tip||"Every loose card in the building is back in a binder. Yours. Now go earn the rest.","Penny sleeve, then top loader. Every time. Your future self says thanks.",rat?ratLine('gray'):"Somebody always leaves Trade Night with a better binder than they brought."])]],null,'gray');return}
+ if(id==='nate'){if(has(4)){talk([['Nate',pickLine('nate',["Random team breaks: you get the team you're dealt. Sometimes that's the team with the rookie everybody wants.","Breaker lingo: base is the plain stuff. Hits are autos, relics and numbered parallels.","Best part of the job? The two seconds after somebody sees what they pulled."])],replay('Nate','break','Run another break')],null,'nate');return}
+  talk([['Nate',"I'm live on Fanatics Live for Graybo's, Monday to Friday, 9 to 5. Random teams, so everybody's got a shot."],['Nate',`Want to run Break Night? Catch the hits, skip the creased ones. ${need('break')} points gets my card.`],{who:'Nate',text:'Ready?',choices:[['Rip it',()=>startScene('break')],['Not yet',null]]}],null,'nate');return}
+ if(id==='evan'){if(!has(5)){talk([['Evan',"I'm on eBay Live for Graybo's. Same shop, different app."],['Evan',"Hold on, you're putting the house set back together? The Pack Rat dropped this one behind the case. It's yours."]],()=>give(5),'evan');return}
+  talk([['Evan',pickLine('evan',["Can't make it in? Catch us on eBay Live.","Take a slow lap past the slab case before you leave. Check the centering on the top row.","Raw or graded? Raw if you want to hold it. Graded if you want it safe forever.",rat?ratLine('evan'):"Top loaders are cheap. Regret is expensive."])]],null,'evan');return}
+ if(id==='duke'){const lore=['Duke',"Before this was Graybo's and Parlay, it was The Circuit, the arcade bar."];
+  if(!S.flags.duke){S.flags.duke=1;save();if(S.flags.arcade&&!has(2)){talk([lore,['Duke',"And you found the last cabinet before I could even tell you about it. That one's earned."]],()=>give(2),'duke');return}
+   talk([lore,['Duke','One of the old cabinets never left. Back right corner of the shop. Go say hi to it.']],null,'duke');return}
+  if(S.flags.arcade&&!has(2)){talk([['Duke',"You found it. That cabinet's older than half the cards in the case. Take this."]],()=>give(2),'duke');return}
+  if(!S.flags.arcade){talk([['Duke','The cabinet is in the back right corner of the shop. It still lights up.']],null,'duke');return}
+  talk([['Duke',pickLine('duke',["If you came for cards, stay for a game. If you came for the game, go see the slab case.","Best part of my day is watching somebody open a pack at the bar and the whole row leaning in.",rat?ratLine('duke'):"Cards on one side, the game on the other. Somebody had to try it."])]],null,'duke');return}
+ if(id==='fitz'){if(has(3)){talk([['Fitz',pickLine('fitz',["Trade Night is once a month here. Bring a binder, leave with a different one.","Trade etiquette: never pull a card out of somebody's binder. Ask, and let them hand it to you.","Ask what someone chases before you offer a trade. Everybody's got a PC.",rat?ratLine('fitz'):"Comps first, then talk. Nobody likes a trade that starts with 'trust me'."])]],null,'fitz');return}
+  if(count()>=8){talk([['Fitz',`${count()} cards. That's a real binder now. Here's mine, for nothing. Worst trade I've ever made, don't tell anyone.`]],()=>give(3),'fitz');return}
+  talk([['Fitz',pickLine('fitzw',[`You're at ${count()}. Come back with 8 and I'll trade you something good.`,`${count()} cards. A binder starts getting interesting around 8. Come back then.`,`Still ${count()}? The Pack Rat's ahead of you. Get to 8 and I'll make it worth the walk.`])]],null,'fitz');return}
+ if(id==='garrett'){if(has(26)){talk([['Garrett',pickLine('garrett',["That shot's going up tonight.","If you see me crouched on the floor, I'm getting the slab case at eye level. Step around me.","Golden hour on the patio does half my job for me.",rat?ratLine('garrett'):"The putting green photographs better than it plays. Don't tell anyone I said that."])]],null,'garrett');return}
+  if(count()>=12){talk([['Garrett','Hold that binder up. Little higher. Perfect. That one is going on the Story.']],()=>give(26),'garrett');return}
+  talk([['Garrett',pickLine('garrettw',[`I'm shooting content all over the building today. Get to 12 cards and I'll put you on camera. You're at ${count()}.`,`${count()} cards. At 12 you're camera-ready. Before that you're b-roll.`,`Can't shoot a half-empty binder. Come find me at 12. You're at ${count()}.`])]],null,'garrett');return}
+ if(id==='bart'){if(S.flags.wonRush&&!has(27)){talk([['Tee','You kept up on a game day. Not everybody does. Here, my card.']],()=>give(27),'bart');return}
+  if(has(27)){talk([['Tee',pickLine('bart',["Happy hour is Monday 4 to 9, Tuesday and Wednesday 4 to 7, and Thursday and Friday 2 to 7.","Happy hour: half off appetizers, $3 Miller and Pacifico drafts, $4 rails, $5 wine, $6 Falcon Smash, $8 house cocktails.","You already earned my card. I'll still take the help.",rat?ratLine('bart'):"Tip your bartender. Tip your card shop. Tip everybody."])],replay('Tee','rush','Run Gameday Rush')],null,'bart');return}
+  talk([['Tee',"Game day. Every bay's slammed and they all want something right now."],['Tee',`Slide orders down the rails before anyone makes it to the bar to complain. Serve ${need('rush')} and my card's yours.`],{who:'Tee',text:'Run Gameday Rush?',choices:[["Let's go",()=>startScene('rush')],['Maybe later',null]]}],null,'bart');return}
+ if(id==='cook'){if(!has(18)){talk([['Cook',"Order up! You're the one collecting? The Pack Rat tried to trade me this for a pretzel bite. Take it before it comes back."]],()=>give(18),'cook');return}
+  talk([['Cook',pickLine('cook',["Tuesday is $2 Glizzies. I've stopped counting how many.","Wednesday is buy one get one pizza. Trivia people eat like they studied.","Thursday is half off wings, and there's a new Wing Sauce of the Month. Ask your server which one's on.","Don't touch the oven. I mean it. Ask the putting green how I know."])]],null,'cook');return}
+ if(id==='jacob'){if(has(6)){talk([['Jacob',pickLine('jacob',["Real trivia is Wednesdays, 7 to 9. I post hints on the Parlay Instagram Story that day.","Another round, just for bragging rights?","Fun fact: nobody has ever agreed with my rulings. Nobody."])],{who:'Jacob',text:'Play another round?',choices:[['Ask away',runTrivia],['Not now',null]]}],null,'jacob');return}
+  talk([['Jacob','Trivia time. Three questions about this building and the hobby. Get all three and my card is yours.'],{who:'Jacob',text:'Ready?',choices:[['Ask away',runTrivia],['Not now',null]]}],null,'jacob');return}
+ if(id==='mac'){const L3=[['wonBreak',"Nate's break"],['wonRush',"Tee's Gameday Rush"],['wonPutt','the putting green']],done=L3.filter(l=>S.flags[l[0]]),left=L3.filter(l=>!S.flags[l[0]]).map(l=>l[1]);
+  if(has(25)){talk([['Mac',pickLine('mac',["Go take a look through the slab case. Bring me your opinion on the centering.","My rule for videos: show the whole card, both sides, good light.","Set builders are the most patient people in the hobby. You're basically one now.",rat?ratLine('mac'):"Three wins. You'd be good on camera."])]],null,'mac');return}
+  const list=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0];
+  if(done.length===3){talk([['Mac','The break, the rush and the green. All three. Here, this one is mine.']],()=>give(25),'mac');return}
+  if(!S.flags.metMac){S.flags.metMac=1;save();talk([['Mac',"I'm Mac. Mac Card Collection. I make videos about the hobby."],['Mac',`Here's a challenge: Nate's break, Tee's Gameday Rush and the putting green. Win all three and come find me.`+(done.length?` You've already got ${done.length}. Still to go: ${list(left)}.`:'')]],null,'mac');return}
+  talk([['Mac',`${done.length} of 3. Still to go: ${list(left)}.`]],null,'mac');return}
+ if(id==='duffy'){if(!has(7)){talk([['DJ Duffy',"You found the booth. Thursday nights I'm right here, keeping it loud between plays."],['DJ Duffy','The Pack Rat left this on my turntable. Wrong genre. Take it.']],()=>give(7),'duffy');return}
+  talk([['DJ Duffy',pickLine('duffy',["Thursday nights I keep it loud between plays.","Got a request? I take them. Whether I play it is another story.","Touchdown? Air horn. Interception? Also air horn. I'm fair."])]],null,'duffy');return}
+ if(id==='host'){if(!has(8)){talk([['Host',"Welcome to Parlay! Got 6 or more? You can reserve a bay free for up to 3 hours, and every bay TV runs four games at once."],['Host','Somebody left this at the host stand. Looks like it belongs in your binder.']],()=>give(8),'host');return}
+  talk([['Host',pickLine('host',["Reservations go through Toast, or just ask me.","Bays go fast on Sundays. Six friends and a plan is all it takes.","Want the game with some air? The ParlayTron's out on the patio."])]],null,'host');return}
+ if(id==='coal'||id==='fishguts'||id==='zig'){backRoom(id);return}
+ if(id==='bdoor'){if(S.flags.backOpen){talk([['','The back room. Online orders, packed and out the door.']]);return}
+  talk([['',pickLine('bdoor',["STAFF ONLY. Behind this door, online orders get packed and shipped.","You can hear tape guns and somebody saying 'bubble mailer, not the box'.","Still locked. Maybe once your binder is finished."])]]);return}
+ if(id==='nest'){if(!S.flags.doneShown)return;if(hasChase('C3')){talk([['','The box is empty. A tiny sign says BACK IN 5 MIN.']]);return}
+  talk([['',"A cardboard box under the picnic table. A tail. A tiny snore."],['','The Pack Rat wakes up, looks at your full binder, and slides one more card across. Respect.']],()=>giveChase('C3'));return}
+ if(id==='arcade'){if(!S.flags.arcade){S.flags.arcade=1;save();talk([['',"The screen flickers on. INSERT COIN. A leftover from The Circuit."],['','Taped inside the coin door: a card.']],()=>give(22));return}talk([['',pickLine('arcade',['HIGH SCORE: GRAYBO. Some things never change.','2ND PLACE: DUKE. He would like a rematch.','INSERT COIN. You check your pockets. Just cards.'])]]);return}
+ if(id==='flag'){const won=has(9);talk([{who:'',text:won?`The putting green. 3 holes, par 9. ${S.best&&S.best.putt!=null?'Your best is '+S.best.putt+'. ':''}Go again?`:`The putting green. 3 holes, par 9. Finish at ${need('putt')} strokes or fewer for the card.`,choices:[['Play',()=>startScene('putt')],['Walk away',null]]}]);return}
+ if(id==='sign'){const n=pinsFound();if(!S.flags.pete){S.flags.pete=1;save();talk([['',"TRADE NIGHT: once a month at Graybo's. Bring your binder."],['','PBA Hall of Famer Pete Weber came through on December 3, 2026. In his honor there is a tribute lane on the patio, but three of its pins wandered off.'],['','Find the 3 pins around the building, then roll on the lane.']]);return}
+  talk([['',n<3?`Tribute lane: ${n} of 3 pins found so far.`:has(29)?"TRADE NIGHT: once a month at Graybo's. Bring your binder.":'All 3 pins found. The tribute lane is ready on the patio.']]);return}
+ if(id==='lane'){const n=pinsFound();if(!S.flags.pete){talk([['','A tribute lane, roped off for now. The Trade Night sign by the front door explains it.']]);return}
+  if(n<3){talk([['',`The tribute lane needs its pins. ${n} of 3 found so far.`]]);return}
+  talk([{who:'',text:has(29)?`Tribute lane. 5 frames, 2 balls each.${S.best&&S.best.bowl?' Your best is '+S.best.bowl+'.':''} Bowl again?`:`Tribute lane. 5 frames, 2 balls each. Knock down ${need('bowl')} pins for the card.`,choices:[['Bowl',()=>startScene('bowl')],['Walk away',null]]}]);return}
+ if(id==='tron'){if(has(31)){talk([['',pickLine('tron',['Third down. The whole patio leans forward.','The ParlayTron cuts to a replay. Somebody on the turf yells at the ref anyway.','A commercial break. Everyone checks their phones at once.'])]]);return}
+  talk([['','The ParlayTron. The big screen out on the patio, game sound on.'],['','You grab a seat and catch a few plays. Somebody in the last row hands you a card.']],()=>give(31));return}
+ if(id==='hoop'){talk([{who:'',text:has(28)?`Hoop game. 30 seconds, and the last 6 are money balls worth 2.${S.best&&S.best.hoop?' Your best is '+S.best.hoop+'.':''} Shoot again?`:`Hoop game. The rim keeps moving. Score ${need('hoop')} in 30 seconds for the card. The last 6 seconds are money balls worth 2.`,choices:[['Shoot',()=>startScene('hoop')],['Walk away',null]]}]);return}
+ if(id==='drops'){if(has(33)){talk([['',pickLine('drops',["NEW DROPS. This week's releases are on the board. The video's on @graybos_cards.",'Somebody drew a tiny rat in the corner of the board. It has a speech bubble: MINE.','NEW DROPS. Hobby, blasters, hangers. The board changes every week.'])]]);return}talk([['',"NEW DROPS. New releases land at Graybo's every week."],['',"The release video goes up on @graybos_cards on Instagram. The weekly newsletter and the shop are at graybos.co."],...(has(33)?[]:[['','Pinned to the corner of the board: a card.']])],has(33)?null:()=>give(33));return}
+ if(id==='wheel'){if(has(10)){talk([['','You give the prize wheel another spin. It clicks around and lands on SPIN AGAIN. Classic.']]);return}wheelSpin=1.6;sfx.swoosh();talk([['','You give the prize wheel a spin. Click, click, click... it lands on the card slot.']],()=>give(10),'fanatics');return}
 }
+/* the back room crew, after the binder is complete */
+function backRoom(id){const nm={coal:'Coal',fishguts:'Fishguts',zig:'Zig'}[id];
+ const L={coal:["Bubble mailer, top loader, team bag. In that order. Always.","I can tape a box with my eyes closed. I don't, but I could.","Every order that leaves this room gets packed like it's a 1 of 1."],
+  fishguts:["Yes, that's my name. No, I won't explain it.","We pack the online orders back here. You'd be amazed how much tape a card shop uses.","Shipping label, check. Tracking, check. Card still face up, check."],
+  zig:["You finished the house set? The Pack Rat's going to be furious.","Online orders come in, we pack them, they go out. Repeat until the tape runs out.","Don't lean on the outgoing pile. It has feelings."]}[id];
+ if(!hasChase('C1')){LI['back'+id]=1;talk([[nm,L[0]],['Zig',"Here. Everybody who makes it back here gets one. It's the only card we didn't ship."]],()=>giveChase('C1'),id);return}
+ talk([[nm,pickLine('back'+id,L)]],null,id)}
 const QUIZ=[
  ['How many games can each Parlay bay TV show at once?',['Two','Four','Six'],1],
  ['Which night is buy one get one pizza at Parlay?',['Monday','Wednesday','Saturday'],1],
  ['Which night is trivia at Parlay?',['Wednesday','Friday','Sunday'],0],
- ["Where does Graybo's post each week's new releases?",['@graybos_cards on Instagram','On the ParlayTron','Nowhere'],0],
+ ["Where does Graybo's post the weekly release video?",['@graybos_cards on Instagram','On the ParlayTron','Nowhere'],0],
  ["Who hosts Graybo's Fanatics Live breaks?",['Nate','Evan','Jacob'],0],
- ['How long can 6 or more people reserve a bay for free?',['1 hour','Up to 3 hours','All night'],1],
- ['What is in the Parlay Pregame deal?',['$5 rails, $10 pizza, $15 beer buckets','Free refills','$1 wings'],0],
- ["What was in this building before Graybo's and Parlay?",['A bowling alley','The Circuit Arcade Bar','A post office'],1],
- ["Who hosts Graybo's eBay Live streams?",['Duke','Evan','DJ Duffy'],1]];
+ ["What was in this building before Graybo's and Parlay?",['A bowling alley','The Circuit, an arcade bar','A post office'],1],
+ ["Who hosts Graybo's eBay Live streams?",['Duke','Evan','DJ Duffy'],1],
+ ['What does /50 on a card mean?',['Only 50 were made','It is 50 years old','It cost $50'],0],
+ ["What's a slab?",['A graded card in a sealed case','A box of packs','A trade table'],0],
+ ['A crease on a card usually...',['Hurts its grade','Makes it rarer','Does not matter'],0],
+ ['What goes on a card first, before a top loader?',['A penny sleeve','A rubber band','Tape'],0],
+ ["In a random team break, which team do you get?",['The one you are dealt','Your favorite','The one with the most hits'],0],
+ ['What does 1 of 1 mean?',['Only one copy exists','The first card in a set','A card with one player'],0]];
 function runTrivia(){const qs=QUIZ.slice().sort(()=>Math.random()-.5).slice(0,3);let right=0,i=0;
- const ask=()=>{if(i>=qs.length){if(right===3)talk([['Jacob','Three for three. You know this place.']],()=>give(6),'jacob');else talk([['Jacob',`${right} for 3. Run it back anytime.`]],null,'jacob');return}
+ const ask=()=>{if(i>=qs.length){if(right===3)talk([['Jacob',has(6)?'Three for three again. Show-off.':'Three for three. You know this place.']],()=>give(6),'jacob');else talk([['Jacob',has(6)?`${right} for 3. You've still got my card, relax.`:`${right} for 3. Run it back anytime.`]],null,'jacob');return}
   const[q,opts,ans]=qs[i];talk([{who:'Jacob',text:`Q${i+1}. ${q}`,choices:opts.map((o,k)=>[o,()=>{if(k===ans){right++;sfx.ok()}else sfx.bad();i++;ask()}])}],null,'trivia')};ask()}
