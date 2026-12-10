@@ -122,7 +122,7 @@ canvas#g{display:block;width:100%;height:100%}
 #boardForm input:focus{outline:none;border-color:var(--cy)}
 #board .tiny{margin:0;font-size:.8em;color:#8fb3bb}
 #boardCode{margin:0;font-family:'Press Start 2P';font-size:clamp(11px,1.6vw,18px);color:var(--bk);background:var(--gd);padding:14px;border-radius:6px;text-align:center;line-height:1.7;-webkit-user-select:text;user-select:text}#boardCode[hidden]{display:none}
-body.brd #pad,body.brd #rot{visibility:hidden}
+body.brd #pad,body.brd #ctl{visibility:hidden}
 .btn.ghost{background:#17282D;color:var(--cr);box-shadow:0 4px 0 #0b1418;border:2px solid #3a5560}
 #done h2{margin:0;font-family:'Press Start 2P';font-size:2.6cqw;color:var(--gd)}
 #pad{display:none;width:min(100%,520px);justify-content:space-between;align-items:center;padding:0 6px}
@@ -142,8 +142,6 @@ body.touch #pad{display:flex}
 body.touch #tools button{min-height:26px;padding:3px 8px;display:flex;align-items:center;font-size:7px}
 body.scene #bbtn{visibility:hidden}
 html{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#rot{display:none;font-size:15px;color:#8fb3bb;text-align:center}
-@media (orientation:portrait){body.touch #rot{display:block}body.touch #cab{justify-content:flex-start;gap:18px;padding-top:max(14px,env(safe-area-inset-top))}body.touch #frame{width:100%;padding:5px;border-radius:10px}body.touch #stick{width:150px;height:150px}body.touch #pad{margin-top:10px}}
 @media (orientation:landscape) and (max-height:560px){
  body.touch #cab{padding:0;gap:0}
  body.touch #frame{width:min(100vw,177.78dvh);padding:0;border-radius:0;box-shadow:none;background:#000}
@@ -154,13 +152,113 @@ html{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
  body.touch #ab{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:10px;pointer-events:none;opacity:.8}
  body.touch #ab button{pointer-events:auto}
 }
-@media (orientation:portrait){body.touch #reveal{gap:1.2%}body.touch #reveal canvas{height:50%}body.touch #reveal .fl,body.touch #done .fl{font-size:10px;line-height:1.35;max-width:96%;margin:0}body.touch #done{padding:2% 3%;gap:2.5%}body.touch #done h2{font-size:11px}body.touch #done .btn{font-size:9px;padding:7px 10px}}
 body.ovl #post,body.ovl #toast{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.blink{animation:none}#post{transition:none}}
+
+/* ---------- held upright: the handheld console ---------- */
+#shell,#bezel{display:contents}
+.bz-top,#plate,#ctl{display:none}
+body.port #pad{display:none!important}
+body.port #cab{padding:0;gap:0;justify-content:center;align-items:center}
+body.port #shell{display:flex;flex-direction:column;position:relative;width:100%;max-width:500px;height:100%;max-height:1060px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(168deg,#41444c 0%,#30323a 38%,#26272d 100%);
+ box-shadow:inset 0 2px 0 #ffffff1f,inset 2px 0 0 #ffffff0d,inset -2px 0 0 #0000003a,inset 0 -4px 0 #0000004d}
+@media (min-width:520px),(min-height:1080px){body.port #shell{border-radius:24px 24px 72px 24px;height:calc(100% - 24px);box-shadow:inset 0 2px 0 #ffffff1f,inset 0 -4px 0 #0000004d,0 24px 60px #000c,0 0 0 1px #00000080}}
+body.port #bezel{display:block;flex:none;padding:6px 10px 12px;border-radius:10px 10px 34px 10px;background:linear-gradient(#202227,#17181c);box-shadow:inset 0 1px 0 #ffffff14,0 1px 0 #ffffff1a,inset 0 -1px 0 #0008}
+body.port .bz-top{display:flex;align-items:center;gap:8px;height:18px;font:6px/1 'Press Start 2P',monospace;color:#8b9096;letter-spacing:.06em;white-space:nowrap}
+.bz-led{display:flex;align-items:center;gap:5px;flex:none}
+.bz-led i{width:7px;height:7px;border-radius:50%;background:#3b1717;box-shadow:inset 0 1px 1px #0009;transition:background .25s,box-shadow .25s}
+body.pwr .bz-led i{background:#ff4040;box-shadow:0 0 5px #ff4040,0 0 12px #ff404099,inset 0 -1px 1px #a00}
+.bz-name{flex:1;display:flex;align-items:center;gap:7px;color:#b9bec4}
+.bz-name b{color:var(--cy);font-weight:normal}
+.bz-name::before,.bz-name::after{content:'';flex:1;height:5px;background:linear-gradient(#58C7D8 0 1px,#0000 1px 2px,#F067A6 2px 3px,#0000 3px 4px,#F36F21 4px 5px)}
+.bz-name::after{background:linear-gradient(#F36F21 0 1px,#0000 1px 2px,#D9432E 2px 3px,#0000 3px 4px,#58C7D8 4px 5px)}
+.bz-st{display:none}
+body.port #frame{aspect-ratio:auto;padding:0;margin:0 auto;border-radius:4px;background:#000;box-shadow:0 0 0 2px #060708,0 0 0 3px #ffffff10}
+body.port #scr{border-radius:3px}
+body.port #frame::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:40;background:linear-gradient(128deg,#ffffff12,#fff0 34%),linear-gradient(0deg,#0000 0 50%,#0000000b 50%) 0 0/100% 3px}
+body.port #title #testb{font-size:7px;left:7px;top:7px}
+body.port #plate{display:flex;flex:none;align-items:center;gap:8px;height:42px;margin:10px 6px 0;padding:0 2px}
+#plate img{height:30px;width:auto;filter:drop-shadow(0 1px 0 #0008)}
+#plate img+.pl-x+img{height:24px}
+.pl-x{font:8px 'Press Start 2P',monospace;color:var(--cy)}
+.pl-q{margin-left:auto;font:italic 700 24px/1 Oswald,'Arial Narrow',sans-serif;letter-spacing:.14em;color:#ece6da;text-shadow:2px 2px 0 #EB1E90,4px 4px 0 #1D8EBE}
+body.port #ctl{display:grid;flex:1;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;align-items:center;justify-items:center;min-height:236px;position:relative;padding:4px 2px 2px;--dp:clamp(124px,35vw,152px);--ab:clamp(56px,16.5vw,68px)}
+#ctl button{-webkit-tap-highlight-color:transparent}
+#dpad{grid-area:1/1;position:relative;width:var(--dp);height:var(--dp);touch-action:none;cursor:pointer;filter:drop-shadow(0 4px 0 #000a) drop-shadow(0 8px 10px #0006);transition:transform .06s}
+#dpad::before,#dpad::after{content:'';position:absolute;background:linear-gradient(#303136,#1a1b1f);border-radius:7px;box-shadow:inset 0 1px 0 #ffffff20,inset 0 -2px 0 #000a}
+#dpad::before{left:0;right:0;top:33.5%;height:33%}
+#dpad::after{top:0;bottom:0;left:33.5%;width:33%}
+#dpad b{position:absolute;z-index:2;left:50%;top:50%;width:24%;height:24%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 50% 38%,#121316,#2a2b30 70%)}
+#dpad i{position:absolute;z-index:2;width:0;height:0;border:7px solid transparent;transition:border-color .06s}
+#dpad .au{left:50%;top:10%;margin-left:-7px;border-top:0;border-bottom:9px solid #5d6168}
+#dpad .ad{left:50%;bottom:10%;margin-left:-7px;border-bottom:0;border-top:9px solid #5d6168}
+#dpad .al{top:50%;left:10%;margin-top:-7px;border-left:0;border-right:9px solid #5d6168}
+#dpad .ar{top:50%;right:10%;margin-top:-7px;border-right:0;border-left:9px solid #5d6168}
+#dpad.up .au{border-bottom-color:var(--cy)}#dpad.down .ad{border-top-color:var(--cy)}#dpad.left .al{border-right-color:var(--cy)}#dpad.right .ar{border-left-color:var(--cy)}
+#dpad.up{transform:perspective(420px) rotateX(9deg)}#dpad.down{transform:perspective(420px) rotateX(-9deg)}#dpad.left{transform:perspective(420px) rotateY(-9deg)}#dpad.right{transform:perspective(420px) rotateY(9deg)}
+#abx{grid-area:1/2;position:relative;width:calc(var(--ab)*2.45);height:calc(var(--ab)*1.95);transform:rotate(-22deg)}
+#abx button{all:unset;position:absolute;width:var(--ab);height:var(--ab);border-radius:50%;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:pointer;font:13px 'Press Start 2P',monospace;transition:transform .05s,box-shadow .05s}
+#abx button span{transform:rotate(22deg)}
+#abx #cA{right:0;top:2px;background:radial-gradient(circle at 38% 30%,#ff9fcd,#F067A6 46%,#c63f83);color:#5a1236;box-shadow:0 5px 0 #7e2153,0 9px 12px #0009,inset 0 1px 0 #ffffff66}
+#abx #cB{left:0;top:calc(var(--ab)*.62);background:radial-gradient(circle at 38% 30%,#a6ecf6,#58C7D8 46%,#2a97ad);color:#0c3943;box-shadow:0 5px 0 #1a6878,0 9px 12px #0009,inset 0 1px 0 #ffffff66}
+#abx button.on{transform:translateY(4px)}#abx #cA.on{box-shadow:0 1px 0 #7e2153,0 3px 6px #0009,inset 0 1px 0 #ffffff44}#abx #cB.on{box-shadow:0 1px 0 #1a6878,0 3px 6px #0009,inset 0 1px 0 #ffffff44}
+#abx em{position:absolute;font:normal 7px 'Press Start 2P',monospace;color:#9aa0a7;letter-spacing:.08em;pointer-events:none;white-space:nowrap}
+#abx .la{right:0;width:var(--ab);text-align:center;top:calc(var(--ab) + 14px)}
+#abx .lb{left:0;width:var(--ab);text-align:center;top:calc(var(--ab)*1.62 + 14px)}
+#ss{grid-column:1/3;grid-row:2;display:flex;gap:14px;justify-content:center;margin-right:56px}
+#ss button{all:unset;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:64px;min-height:44px;padding:8px 4px 2px;touch-action:none;cursor:pointer;transform:rotate(-22deg)}
+#ss i{display:block;width:48px;height:13px;border-radius:8px;background:linear-gradient(#53565e,#33353b);box-shadow:inset 0 1px 0 #ffffff2a,0 3px 0 #000a;transition:transform .05s,box-shadow .05s}
+#ss button.on i{transform:translateY(2px);box-shadow:inset 0 1px 0 #ffffff2a,0 1px 0 #000a}
+#ss em{font:normal 7px 'Press Start 2P',monospace;color:#9aa0a7;letter-spacing:.08em}
+#grille{position:absolute;right:16px;bottom:14px;display:flex;gap:7px;transform:rotate(-28deg);pointer-events:none}
+#grille i{display:block;width:6px;height:48px;border-radius:3px;background:linear-gradient(#111215,#1d1e22);box-shadow:inset 0 2px 2px #000c,0 1px 0 #ffffff14}
+/* the screen's own overlays, sized for the console */
+body.port #tools{display:none!important}
+body.port #title{gap:3.2%;padding:6% 6% 5%}
+body.port #title .logos{height:27%;width:92%}
+body.port #title .logos .x{font-size:9px}
+body.port #title h1{font-size:clamp(15px,5.2cqw,22px);text-shadow:2px 2px 0 #EB1E90,4px 4px 0 #1D8EBE}
+body.port #title p{font-size:clamp(15px,4.6cqw,19px);line-height:1.08}
+body.port #title .row{flex-direction:column;align-items:stretch;width:78%;gap:9px}
+body.port #title .btn{font-size:10px;padding:10px 12px}
+body.port #title .fine{font-size:clamp(14px,4.1cqw,17px);line-height:1.05}
+body.port .fine{font-size:clamp(13px,4cqw,17px)}
+body.port #dlg{inset:auto 6px 6px 6px;gap:8px;padding:9px 9px 8px;border-width:2px}
+body.port #dlg .por{width:22cqw;height:22cqw;max-width:84px;max-height:84px}
+body.port #dlg .who{font-size:8px;padding:5px 7px}
+body.port #dlg .txt{font-size:clamp(18px,5.5cqw,22px);line-height:1.02;min-height:3.06em}
+body.port #dlg .ch{gap:4px}
+body.port #dlg .ch button{font-size:clamp(17px,5.2cqw,21px);padding:7px 8px;min-height:24px}
+body.port #dlg .more{font-size:9px}
+body.port #binder{padding:10px 10px 8px;gap:8px}
+body.port #binder h2{font-size:11px}
+body.port #binder .btn{font-size:9px;padding:9px 12px}
+body.port #grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:0;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+body.port .slot{font-size:8px}
+body.port #detail{font-size:clamp(15px,4.6cqw,19px);min-height:2.2em;line-height:1.05}
+body.port #big canvas{height:auto;width:62%}
+body.port #big p{font-size:clamp(15px,4.6cqw,19px);max-width:92%;line-height:1.05}
+body.port #reveal{gap:2%}
+body.port #reveal canvas{height:auto;width:46%}
+body.port #reveal .nm,body.port #reveal .rar{text-shadow:0 2px 0 #000,0 0 8px #000}
+body.port #reveal .nm{font-size:11px;padding:0 6px;line-height:1.4}
+body.port #reveal .fl{font-size:clamp(15px,4.6cqw,19px);max-width:92%;line-height:1.05}
+body.port #done{padding:6%;gap:4%}
+body.port #done h2{font-size:13px}
+body.port #done .fl{font-size:clamp(15px,4.6cqw,19px);line-height:1.08;margin:0}
+body.port #done .row{flex-direction:column;align-items:stretch;width:84%;gap:9px}
+body.port #done .btn{font-size:9px}
+body.port #toast{font-size:8px;padding:7px 9px;top:auto;bottom:15%;white-space:normal;max-width:92%;text-align:center;line-height:1.5}
+body.port #post{width:44%;top:20%;padding:5px 5px 0}
+body.port #post div{font-size:6px;padding:6px 0}
 </style>
 </head>
 <body>
 <div id="cab">
+ <div id="shell">
+  <div id="bezel">
+   <div class="bz-top" id="bztop" aria-hidden="true"><span class="bz-led"><i></i>POWER</span><span class="bz-name">GRAYBO'S <b>X</b> PARLAY</span><span class="bz-st"></span></div>
   <div id="frame"><div id="scr">
     <canvas id="g" width="960" height="540" aria-label="Graybo's Quest game screen"></canvas>
     <div id="tools"><button id="quit" hidden>QUIT</button><button id="home" aria-label="Back to the home screen">HOME</button><button id="fs" aria-label="Full screen">FULL</button><button id="mute" aria-label="Toggle sound">SOUND ON</button></div>
@@ -180,14 +278,22 @@ body.ovl #post,body.ovl #toast{visibility:hidden}
       <h1>GRAYBO'S QUEST</h1>
       <p>3117 W Leigh St, Scott's Addition, Richmond. 33 cards to find across the shop and the bar. Meet the crew, play the mini-games, fill your binder.</p>
       <div class="row"><button class="btn" id="start">NEW GAME</button><button class="btn alt" id="cont" hidden>CONTINUE</button><button class="btn ghost" id="lbBtn">LEADERBOARD</button></div>
-      <p class="fine" id="hint">Arrows or WASD to move &middot; Space to talk &middot; B for binder &middot; Esc leaves a mini-game</p>
+      <p class="fine" id="hint">Arrows or WASD to move &middot; Space to talk &middot; B for the binder &middot; Esc for the menu</p>
     </div>
   </div></div>
+  </div>
+  <div id="plate" aria-hidden="true"><img src="assets/graybos-logo-white.png" alt=""><span class="pl-x">X</span><img src="assets/parlay-logo-white.png" alt=""><span class="pl-q">QUEST</span></div>
+  <div id="ctl">
+    <div id="dpad" role="group" aria-label="Direction pad"><i class="au"></i><i class="ar"></i><i class="ad"></i><i class="al"></i><b></b></div>
+    <div id="abx"><button id="cB" data-k="b" aria-label="B: binder"><span>B</span></button><button id="cA" data-k="a" aria-label="A: talk and confirm"><span>A</span></button><em class="lb">BINDER</em><em class="la">TALK</em></div>
+    <div id="ss"><button id="cSel" data-k="select" aria-label="Select: sound"><i></i><em>SOUND</em></button><button id="cSta" data-k="start" aria-label="Start: menu"><i></i><em>MENU</em></button></div>
+    <div id="grille" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
   <div id="pad" aria-hidden="true">
     <div id="stick"><div id="knob"></div></div>
     <div id="ab"><button id="bbtn" data-k="b">BINDER</button><button id="abtn" data-k="a">A</button></div>
   </div>
-  <div id="rot">Turn your phone sideways for a bigger screen</div>
+ </div>
 </div>
     <div id="board" class="ov">
   <header><h2>LEADERBOARD</h2><button class="btn" id="boardClose" type="button">CLOSE</button></header>
