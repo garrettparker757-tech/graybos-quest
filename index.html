@@ -100,6 +100,11 @@ body.mdim #dim{opacity:.6}body.pdim #dim{opacity:.4}
 /* ---------- title ---------- */
 #title{flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;z-index:12;
  background:repeating-conic-gradient(#0f1d22 0 25%,var(--ink) 0 50%) 0 0/16px 16px}
+/* two groups: the name (logos, title, address) and the menu (buttons, shell, hints). Stacked upright, side by side on a sideways phone. */
+.tl-a,.tl-b{display:contents}
+body.land #title{flex-direction:row;gap:14px;padding:8px 14px}
+body.land .tl-a,body.land .tl-b{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-width:0}
+body.land #title .logos{width:100%;height:min(calc(88px*var(--k)),50%)}body.land #title .row{width:86%}body.land .tl-sub{margin-bottom:0}
 #title .logos{display:flex;align-items:center;justify-content:center;gap:5%;width:90%;height:calc(88px*var(--k));margin-bottom:14px}
 #title .logos img{max-height:100%;max-width:44%;object-fit:contain}
 #title .logos .x{font:10px 'Press Start 2P';color:var(--cy)}
@@ -107,12 +112,23 @@ body.mdim #dim{opacity:.6}body.pdim #dim{opacity:.4}
 .tl-sub{margin:0 0 16px;font:calc(10px*var(--k))/1.4 'Press Start 2P',monospace;color:var(--gold)}
 #title .row{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:10px;width:min(70%,calc(300px*var(--k)))}
 #title .row .btn:first-child::before{content:'';position:absolute;left:-18px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:8px solid var(--gold);border-right:0;animation:bl 1s steps(2) infinite}
-#hint{margin:14px 0 0;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+/* the shell colour picker: arrows either side of the name */
+#shellrow{display:flex;align-items:center;justify-content:center;margin-top:10px}
+#shellrow button{all:unset;cursor:pointer;height:34px;display:flex;align-items:center;justify-content:center;font:10px/1 'Press Start 2P',monospace;color:var(--crm);white-space:nowrap}
+#shellrow b{font-weight:normal;color:var(--gold);margin-left:6px}
+#shPrev,#shNext{width:44px}#shLab{padding:0 4px}
+#shPrev::before,#shNext::before{content:'';border:6px solid transparent}
+#shPrev::before{border-right:8px solid var(--gold);border-left:0}#shNext::before{border-left:8px solid var(--gold);border-right:0}
+#shellrow button:active{transform:translateY(1px)}#shellrow button:focus-visible{outline:2px solid var(--gold)}
+#hint{margin:10px 0 0;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
 #iostip{margin:8px 0 0;font:16px/1 VT323,monospace;color:#a9c9d0}#iostip[hidden]{display:none}
 #testb{position:absolute;left:8px;top:8px;font:10px/1 'Press Start 2P',monospace;color:var(--ink);background:var(--gold);padding:5px 6px;box-shadow:var(--fr)}
 body.port #testb,body.land #testb{display:none}
-body.short #title .logos{height:44px;margin-bottom:8px}body.short #title h1{margin-bottom:6px}body.short .tl-sub{margin-bottom:10px}
-body.short #title .row{gap:8px}body.short #title .btn{min-height:38px;padding-top:6px;padding-bottom:8px}body.short #hint{margin-top:9px}
+body.short #title h1{margin-bottom:6px}
+body.short #title{padding:6px}body.short #title .logos{height:38px;margin-bottom:6px}body.short .tl-sub{margin-bottom:8px}
+body.short #title .row{gap:7px}body.short #title .btn{min-height:36px;padding-top:5px;padding-bottom:7px}body.short #shellrow{margin-top:5px}body.short #shellrow button{height:28px}
+/* on a short screen the buttons are named on the console itself, so the control hints step aside for the shell picker */
+body.short #hint{display:none}
 
 /* ---------- dialogue, choices and the pause menu ---------- */
 #dlg{inset:auto 6px 6px 6px;display:none;gap:10px;align-items:flex-start;background:var(--pan);border:2px solid var(--crm);box-shadow:var(--fr);padding:10px;max-height:calc(100% - 12px);overflow-y:auto;touch-action:pan-y;z-index:9;--tc:var(--gold);--tt:var(--ink)}
@@ -527,7 +543,7 @@ body.land #home,body.land #mute{display:none!important}
 
 </style>
 </head>
-<body>
+<body data-shell="graybos">
 <div id="cab">
  <div id="shell">
   <div id="bezel">
@@ -552,11 +568,12 @@ body.land #home,body.land #mute{display:none!important}
     <div id="reveal" class="ov"><div class="beat"></div><div class="rv-card"><canvas width="450" height="630"></canvas></div><div class="rv-t"><div class="nm"></div><div class="rar"></div><div class="fl"></div></div><div id="revhint"></div><div class="flash"></div></div>
     <div id="done" class="ov"><div class="dn-a"><h2>BINDER COMPLETE</h2><div class="dn-t"><span>YOUR TIME</span><b id="doneTime"></b></div><div class="dn-fan"><canvas width="150" height="210"></canvas><canvas width="150" height="210"></canvas><canvas width="150" height="210"></canvas></div></div><div class="dn-b"><p id="doneText"></p><button class="btn" id="doneBoard">POST MY TIME</button><div class="dn-row"><button class="btn ghost" id="doneShare">SHARE</button><button class="btn ghost" id="doneOk">KEEP PLAYING</button></div></div></div>
     <div id="title" class="ov on">
-      <div class="logos"><img id="lg1" src="assets/graybos-logo-white.png" alt="Graybo's Sports Cards"><span class="x">X</span><img id="lg2" src="assets/parlay-logo-white.png" alt="Parlay Bar &amp; Lounge"></div>
+      <div class="tl-a"><div class="logos"><img id="lg1" src="assets/graybos-logo-white.png" alt="Graybo's Sports Cards"><span class="x">X</span><img id="lg2" src="assets/parlay-logo-white.png" alt="Parlay Bar &amp; Lounge"></div>
       <h1>GRAYBO'S QUEST</h1>
-      <p class="tl-sub">33 CARDS &middot; 3117 W LEIGH ST</p>
-      <div class="row"><button class="btn" id="start">NEW GAME</button><button class="btn" id="cont" hidden>CONTINUE</button><button class="btn ghost" id="lbBtn">LEADERBOARD</button></div>
-      <p id="hint"></p><p id="iostip" hidden>For full screen: tap Share, then Add to Home Screen.</p>
+      <p class="tl-sub">33 CARDS &middot; 3117 W LEIGH ST</p></div>
+      <div class="tl-b"><div class="row"><button class="btn" id="start">NEW GAME</button><button class="btn" id="cont" hidden>CONTINUE</button><button class="btn ghost" id="lbBtn">LEADERBOARD</button></div>
+      <div id="shellrow"><button id="shPrev" aria-label="Previous shell colour"></button><button id="shLab" aria-label="Change the shell colour">SHELL: <b id="shName">GRAYBO'S</b></button><button id="shNext" aria-label="Next shell colour"></button></div>
+      <p id="hint"></p><p id="iostip" hidden>For full screen: tap Share, then Add to Home Screen.</p></div>
     </div>
     <div id="boot" class="ov on" aria-hidden="true"><div class="bt-logos"><img src="assets/graybos-logo-white.png" alt=""><span class="bt-x">X</span><img src="assets/parlay-logo-white.png" alt=""></div><div class="bt-sub"><span>3117 W LEIGH ST &middot; RICHMOND</span></div><div class="bt-load"><i></i></div><div class="bt-skip" id="bootskip"></div></div>
   </div></div>

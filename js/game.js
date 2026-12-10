@@ -722,7 +722,7 @@ function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(document.h
  else if(mode==='reveal')revealUpdate(dt);
  else if(mode==='binder'){if(bigCard){if(take('b')||take('esc')||take('a'))closeBig()}else{if(take('left')||take('right'))binderTab(!binderTabG);if(take('b')||take('esc')||take('a'))closeBinder()}}
  else if(mode==='done'){if(take('a')){$('done').classList.remove('on');mode='world'}}
- else if(mode==='title'){if(take('a'))($('cont').hidden?$('start'):$('cont')).click()}
+ else if(mode==='title'){if(take('a'))($('cont').hidden?$('start'):$('cont')).click();if(take('left'))setShell(shell-1,1);if(take('right'))setShell(shell+1,1)}
  if(mode==='scene'&&scene){if(stopT>0)stopT-=dt;else SCN[scene.k][0](dt)}
  if(mode==='scene'&&scene)drawScene();else if(mode!=='title'&&mode!=='binder'&&mode!=='done'){TMIN=TMINW;worldDraw();TMIN=0}
  hit.esc=false;if(mode!=='world'&&mode!=='binder')hit.b=false;statusUpdate(dt);setChip(chipWant);{const B=document.body;B.classList.toggle('mdim',mode==='dlg'&&!!D.menu);B.classList.toggle('hudon',mode==='world'||mode==='dlg')}
@@ -848,14 +848,17 @@ const askHome=()=>talk([{who:'',text:'Go back to the home screen? Your cards are
 $('home').onclick=()=>{if(mode==='world')openMenu()};
 let wipeAsk=0;$('start').onclick=()=>{if(!$('cont').hidden&&!wipeAsk){wipeAsk=1;$('start').textContent='ERASE SAVE?';return}begin(true)};$('cont').onclick=()=>begin(false);
 /* ---------- the console's shell colour, chosen in the pause menu and remembered ---------- */
-const SHELLS=['Classic',"Graybo's",'Parlay','Clear'],SHELL_ID=['classic','graybos','parlay','clear'];let shell=0;
-function setShell(i){shell=i;document.body.dataset.shell=SHELL_ID[i];try{localStorage.setItem('gq-shell',SHELL_ID[i])}catch(e){}}
-try{setShell(Math.max(0,SHELL_ID.indexOf(localStorage.getItem('gq-shell'))))}catch(e){setShell(0)}
+/* Graybo's teal is the default. A choice is only saved when the player makes one (title screen or pause menu). */
+const SHELLS=["Graybo's",'Parlay','Classic','Clear'],SHELL_ID=['graybos','parlay','classic','clear'];let shell=0;
+function setShell(i,pick){shell=(i+SHELLS.length)%SHELLS.length;document.body.dataset.shell=SHELL_ID[shell];$('shName').textContent=SHELLS[shell].toUpperCase();if(pick){try{localStorage.setItem('gq-shell2',SHELL_ID[shell])}catch(e){}sfx.blip()}}
+/* an earlier test build saved 'classic' for everybody on load, so the old key only counts when it holds a real pick */
+{let k=null;try{k=localStorage.getItem('gq-shell2');if(!k){const o=localStorage.getItem('gq-shell');if(o&&o!=='classic')k=o}}catch(e){}setShell(Math.max(0,SHELL_ID.indexOf(k)))}
+$('shPrev').onclick=()=>setShell(shell-1,1);$('shNext').onclick=$('shLab').onclick=()=>setShell(shell+1,1);
 /* ---------- START and the pause menu ---------- */
 let startArm=0;
 function openMenu(){if(mode!=='world')return;sfx.ok();const t=S.t!=null&&S.sec==null?' · '+clock(Math.floor(S.t)):'';
  const how=TOUCH?'D-pad to move. A to talk and confirm. B opens the binder. SOUND changes the sound. MENU pauses.':'Arrows or WASD to move. Space to talk. B opens the binder. M changes the sound. Esc or P pauses.';
- talk([{who:'PAUSED',menu:1,st:`${String(count()).padStart(2,'0')}/${TOTAL}${t}`,text:'',choices:[['Keep playing',null],['Open the binder',openBinder],['Sound: '+['off','effects only','all'][sound],()=>{cycleSound();openMenu()}],['Shell: '+SHELLS[shell],()=>{setShell((shell+1)%SHELLS.length);openMenu()}],['How to play',()=>talk([['',how]],openMenu)],['Leaderboard',openBoard],['Home screen',askHome]]}])}
+ talk([{who:'PAUSED',menu:1,st:`${String(count()).padStart(2,'0')}/${TOTAL}${t}`,text:'',choices:[['Keep playing',null],['Open the binder',openBinder],['Sound: '+['off','effects only','all'][sound],()=>{cycleSound();openMenu()}],['Shell: '+SHELLS[shell],()=>{setShell(shell+1,1);openMenu()}],['How to play',()=>talk([['',how]],openMenu)],['Leaderboard',openBoard],['Home screen',askHome]]}])}
 const closeMenu=()=>{D.q=[];D.menu=0;$('dlg').classList.remove('on');mode='world';sfx.blip()};
 function startPress(){if(booting){bootEnd(true);return}if(boardOpen){closeBoard();return}if(mode==='dlg'&&D.menu){closeMenu();return}
  if(mode==='title'){($('cont').hidden?$('start'):$('cont')).click();return}
