@@ -521,7 +521,7 @@ function breakDraw(){const s=scene;lowOn();
  if(s.streak>=5)txt('HOT HAND +1',160,40,'#EB1E90','center',6);if(!UPRIGHT){txt(bestOf('break'),8,26,'#F0C75E','left',5);
  txt(TOUCH?'DRAG TO MOVE. CATCH THE HITS, SKIP THE CREASES.':'LEFT/RIGHT TO MOVE. CATCH THE HITS, SKIP THE CREASES.',160,176,'#36535A','center',5)}
  for(const f of floats)txt(f.s,f.x,f.y,f.col,'center',6);
- if(s.over)overBox(s.score>=need('break')?'BREAK COMPLETE':'BREAK OVER',`SCORE ${s.score}`);flushText()}
+ if(s.over)overBox(s.score>=need('break')?'BREAK COMPLETE':'BREAK OVER',`SCORE ${s.score}`+(s.lives<=0?' · 3 CREASES':' · TIME'));flushText()}
 const HX=TOUCH?226:250;
 const bestOf=k=>S.best&&S.best[k]>0?'BEST '+S.best[k]:'';
 const LANE=i=>40+i*26;
@@ -555,7 +555,7 @@ function rushDraw(){const s=scene;lowOn();
  for(let i=0;i<5;i++)txt('BAY '+(i+1),62,LANE(i)+11.5,'#ffffffaa','left',5);
  if(!UPRIGHT)txt(TOUCH?'TAP A BAY TO SLIDE AN ORDER DOWN IT':'UP/DOWN: PICK A BAY   SPACE: SLIDE THE ORDER',150,176,'#231F20','center',5);
  for(const f of floats)txt(f.s,f.x,f.y,f.col,'center',6);
- if(s.over)overBox(s.served>=need('rush')?'GAME DAY HANDLED':'LAST CALL',`SERVED ${s.served}`);flushText()}
+ if(s.over)overBox(s.served>=need('rush')?'GAME DAY HANDLED':'LAST CALL',`SERVED ${s.served}`+(s.lives<=0?' · OUT OF LIVES':' · TIME'));flushText()}
 /* every hole has at least one clean one-stroke line (checked with a physics sweep), and the wood blocks punish the lazy line */
 const HOLES=[{s:[60,90],h:[262,90],w:[]},{s:[60,150],h:[262,42],w:[[150,20,10,66]]},{s:[60,40],h:[252,140],w:[[112,20,10,36],[202,126,10,34]]}];const PUTT_CAP=6;
 function puttHole(){const s=scene,H=HOLES[s.hole];Object.assign(s,{picked:0,bx:H.s[0],by:H.s[1],vx:0,vy:0,ang:Math.atan2(H.h[1]-H.s[1],H.h[0]-H.s[0]),pw:0,pd:1,charging:0,strokes:0,sunk:0,drag:null,rel:0})}
@@ -652,7 +652,8 @@ let overP=null;
 const CROP={bowl:[65,190],hoop:[40,240],break:[70,250],rush:[30,270]};
 /* scaled to fit the width, but never so tall that the scoreboard (top) and hint (bottom) have no room */
 const stageFit=()=>{const c=(UPRIGHT&&scene&&CROP[scene.k])||[0,VW],k=Math.min(GW/c[1],(GH-68)/VH),h=VH*k;return{k,ox:(GW-c[1]*k)/2-c[0]*k,oy:Math.round(Math.max(0,GH-h)*.46),cx:c[0],cw:c[1]}};
-const hearts=n=>'♥'.repeat(Math.max(0,n));
+/* lives: when they run out the header says so, so it always agrees with the result box */
+const hearts=n=>n>0?'♥'.repeat(n):'OUT';
 const SHUD={
  break:s=>({t:'BREAK NIGHT',c:'#F067A6',logo:'fanatics-live.png',l:[['TIME',Math.ceil(s.t)+'s'],['SCORE',s.score+'/'+need('break')],['',hearts(s.lives),'#D9432E']],h:'DRAG TO MOVE. CATCH HITS, DODGE CREASES.'}),
  rush:s=>({t:'GAMEDAY RUSH',c:'#F36F21',l:[['TIME',Math.ceil(s.t)+'s'],['SERVED',s.served+'/'+need('rush')],['',hearts(s.lives),'#F067A6']],h:'TAP A BAY TO SLIDE AN ORDER.'}),
