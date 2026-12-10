@@ -78,7 +78,7 @@ canvas#g{display:block;width:100%;height:100%}
 #binder{flex-direction:column;background:#0f1a1e;padding:2.2% 3%;gap:1.6%}
 #binder header{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #binder h2{margin:0;font-family:'Press Start 2P';font-size:1.8cqw}
-#grid{flex:1;display:grid;touch-action:pan-y;grid-template-columns:repeat(11,minmax(0,1fr));gap:1%;overflow:auto;align-content:start;padding:0 4%}
+#grid{flex:1;display:grid;grid-auto-rows:max-content;touch-action:pan-y;grid-template-columns:repeat(11,minmax(0,1fr));gap:1%;overflow:auto;align-content:start;padding:0 4%}
 @media (orientation:landscape) and (max-height:560px){#grid{padding:0 6%}}
 .slot{all:unset;cursor:pointer;aspect-ratio:5/7;border-radius:4px;background:#ffffff10;border:2px dashed #ffffff2a;display:flex;align-items:center;justify-content:center;font-family:'Press Start 2P';font-size:9px;color:#ffffff55;overflow:hidden}
 .slot canvas{width:100%;height:100%}
