@@ -8,13 +8,15 @@ F(26,0,13,3,'S');F(39,0,20,3,'W');
 F(1,3,30,18,'p');F(26,3,13,2,'k');F(39,3,20,18,'c');
 /* the putting green: in the back, between Parlay and Graybo's, right in front of the kitchen pass */
 F(31,6,8,6,'g');
-/* behind the mural wall: the back room where online orders get packed (locked until the binder is complete), restroom doors either side of its door */
-F(31,12,8,6,'#');F(32,12,6,1,'R');F(32,13,6,3,'r');F(31,16,8,2,'U');F(34,16,2,2,'D');F(31,18,8,3,'h');
+/* behind the mural wall: the restrooms, as in the real building (two doors, not a way in) */
+F(31,12,8,6,'#');F(32,12,6,1,'M');F(31,16,8,2,'U');F(31,18,8,3,'h');
+/* the east wing, past the studio: shipping and fulfilment. The order room on top, the stock room below, a staff door at (59,14) that opens once the binder is complete. */
+F(60,0,14,3,'M');F(60,3,14,18,'r');F(60,12,14,1,'#');F(66,12,2,1,'r');F(59,14,1,2,'r');
 // studio back wall
 F(53,6,6,2,'M');
 // front wall, doors, outside
 F(0,21,MW,2,'X');for(const dx of[12,48])F(dx,21,2,2,'d');F(33,21,1,2,'d');F(36,21,1,2,'d');
-F(0,23,31,5,'G');F(31,23,29,1,'s');F(31,24,29,4,'L');F(0,28,MW,1,'s');F(0,29,MW,2,'a');
+F(0,23,31,5,'G');F(31,23,MW-31,1,'s');F(31,24,MW-31,4,'L');F(0,28,MW,1,'s');F(0,29,MW,2,'a');
 
 const PROPS=[];const P_=(t,x,y,w=1,h=1,s=1,o)=>PROPS.push({t,x,y,w,h,s,o:o||{}});
 // Graybo's
@@ -34,8 +36,9 @@ P_('table4',22,9,2,1);P_('table4',27,9,2,1);P_('table4',23,14,2,1);P_('table4',2
 P_('table4',5,10,2,1);P_('table4',21,17,2,1);for(const[hx,hy]of[[11,17],[14,19],[17,16],[19,19],[5,7],[8,11],[2,14],[6,15],[3,18]])P_('hitop',hx,hy);P_('table4',5,18,2,1);
 P_('easel',26,11);P_('djbooth',26,19,3,1);P_('hoststand',29,17);
 P_('kcounter',26,5,13,1);P_('oven',36,3,2,2);
-// back room: packing table and stacks of outgoing orders
-P_('tradeTable',33,14,3,1);P_('boxes',37,13,1,2);P_('boxes',32,15,1,1);
+// the east wing: racks of sealed wax, packing tables, carts of outgoing orders
+P_('rack',61,3,5,1);P_('rack',68,3,5,1);P_('packtable',62,7,3,1);P_('packtable',68,7,3,1,1,{k:1});P_('cartbin',60,9);P_('cartbin',72,10);
+P_('rack',62,14,4,1);P_('rack',69,14,4,1);P_('rack',62,17,4,1);P_('rack',69,17,4,1);P_('boxes',73,19,1,2);P_('boxes',60,19,1,2);P_('cartbin',67,20);
 P_('mat',33,20,1,1,0);P_('mat',36,20,1,1,0);P_('tnsign',37,19);P_('hoopm',9,17);P_('lane',14,25,1,3);
 // outside
 P_('tronbase',1,23,7,2);P_('adirondack',2,26);P_('adirondack',4,26);P_('adirondack',6,26);P_('picnic',8,26,3,1);
@@ -47,7 +50,7 @@ P_('pier',32,24);P_('pier',37,24);P_('adirondackBlue',39,24);P_('adirondackBlue'
 P_('suv',41,24,2,3,1,{col:'blue'});P_('suv',53,24,2,3,1,{col:'black'});P_('suv',57,24,2,3,1,{col:'white'});
 P_('car',50,29,5,2);P_('board',44,27,3,1);
 
-const SOLID=new Set('#WMBNOSUXakRD'.split(''));
+const SOLID=new Set('#WMBNOSUXak'.split(''));
 const SOL=map.map(r=>r.map(ch=>SOLID.has(ch)));
 for(const p of PROPS)if(p.s)for(let j=0;j<p.h;j++)for(let i=0;i<p.w;i++)SOL[p.y+j][p.x+i]=true;
 const solidAt=(px,py)=>{const tx=Math.floor(px/TS),ty=Math.floor(py/TS);return tx<0||ty<0||tx>=MW||ty>=MH||SOL[ty][tx]};
@@ -92,7 +95,7 @@ const LOOK={
  zig:{skin:'#e6b693',hair:'#3a2a1c',long:1,dark:'#2a1c12',shirt:'#F067A6',pants:'#2b2f36',tee:1,glasses:1},
 };
 const GUEST=[['#e8b990','#6b4426','#F067A6',{style:'part'}],['#c98f6a','#1d1d1d','#3f9a4a',{beard:'#1d1d1d',style:'fade'}],['#8a5638','#1d1d1d','#F0C75E',{cap:'#1D8EBE',brim:'#17709a'}],['#f2ccae','#e8cf7a','#58C7D8',{long:1,dark:'#a8873a'}],['#e6b693','#8a5a2c','#D9432E',{glasses:1,grin:1}],['#f0c6a6','#b9652a','#f4f4f0',{long:1,grin:1}],['#dba680','#2a1c12','#7b3fe4',{stache:'#2a1c12'}],['#f2ccae','#3a2a1c','#F36F21',{long:1}]].map(([skin,hair,shirt,o])=>({skin,hair,shirt,pants:'#2b2f36',tee:1,...o}));
-const PORT={bart:{img:'tee.jpg',fy:.15},mac:{img:'mac.jpg',fy:.3},gray:{img:'gray.jpg',fy:.12},fitz:{img:'fitz.jpg',fy:.1},duke:{img:'duke.jpg',fy:.12},nate:{img:'nate.jpg',fy:.05},evan:{img:'evan.jpg',fy:.05},duffy:{img:'duffy.jpg',fy:.3},garrett:{img:'garrett.jpg',fy:.25},trivia:{img:'highfive.png',fit:'logo',bg:'#FFF4E8'},flag:{icon:'flag',bg:'#2f6e33'},hoop:{icon:'hoop',bg:'#17282D'},lane:{icon:'pin',bg:'#231F20'},fanatics:{img:'fanatics-live.png',fit:'logo',bg:'#000'}};
+const PORT={bart:{img:'tee.jpg',z:2.6,fx:.61,fy:.17},mac:{img:'mac.jpg',fy:.3},gray:{img:'gray.jpg',fy:.12},fitz:{img:'fitz.jpg',fy:.1},duke:{img:'duke.jpg',fy:.12},nate:{img:'nate.jpg',fy:.05},evan:{img:'evan.jpg',fy:.05},duffy:{img:'duffy.jpg',fy:.3},garrett:{img:'garrett.jpg',fy:.25},trivia:{img:'highfive.png',fit:'logo',bg:'#FFF4E8'},flag:{icon:'flag',bg:'#2f6e33'},hoop:{icon:'hoop',bg:'#17282D'},lane:{icon:'pin',bg:'#231F20'},fanatics:{img:'fanatics-live.png',fit:'logo',bg:'#000'}};
 
 const PETE_T="PBA Hall of Famer Pete Weber came to Graybo's Trade Night on December 3, 2026.";
 const CARDS=[
@@ -148,13 +151,13 @@ const NPC=[
  {id:'bart',n:'Tee',...T(14.5,12),dir:'down'},{id:'cook',n:'Cook',...T(30,4),dir:'down'},{id:'jacob',n:'Jacob',...T(25,11),dir:'down'},
  {id:'mac',n:'Mac',...T(55,4),dir:'down'},{id:'duffy',n:'DJ Duffy',...T(27,20.25),dir:'up'},{id:'host',n:'Host',...T(28,17),dir:'down'},
  /* the back room crew: placeholders until their photos come in */
- {id:'coal',n:'Coal',...T(32.3,12.95),dir:'down',back:1},{id:'fishguts',n:'Fishguts',...T(34.8,12.95),dir:'down',back:1},{id:'zig',n:'Zig',...T(36.2,14.2),dir:'left',back:1}];
-const OBJ=[{id:'arcade',n:'Old cabinet',...T(57,19)},{id:'flag',n:'Putting green',...T(35,8)},{id:'wheel',n:'Prize wheel',...T(57,7)},{id:'sign',n:'Trade Night sign',...T(37,19)},{id:'hoop',n:'Hoop game',...T(9,17)},{id:'lane',n:'Mini lane',...T(14,27)},{id:'tron',n:'ParlayTron',...T(4,24)},{id:'drops',n:'New Drops board',...T(44.5,20)},{id:'bdoor',n:'Back room door',...T(34.5,17)}];
+ {id:'coal',n:'Coal',...T(63.25,8.2),dir:'up',back:1},{id:'fishguts',n:'Fishguts',...T(66.5,15.6),dir:'down',back:1},{id:'zig',n:'Zig',...T(70.5,9),dir:'left',back:1}];
+const OBJ=[{id:'arcade',n:'Old cabinet',...T(57,19)},{id:'flag',n:'Putting green',...T(35,8)},{id:'wheel',n:'Prize wheel',...T(57,7)},{id:'sign',n:'Trade Night sign',...T(37,19)},{id:'hoop',n:'Hoop game',...T(9,17)},{id:'lane',n:'Mini lane',...T(14,27)},{id:'tron',n:'ParlayTron',...T(4,24)},{id:'drops',n:'New Drops board',...T(44.5,20)},{id:'bdoor',n:'Staff door',...T(58.2,14.4)},{id:'wc',n:'Restrooms',...T(34.5,17.6)}];
 const PINS=[[58,9],[20,6],[33,10]].map(([x,y],i)=>({i,...T(x,y)}));
 const pinsFound=()=>PINS.filter(p=>S.flags['pin'+p.i]).length;
 /* secret chase cards: optional, after the binder is complete. They don't count toward the 33 or the clock. */
 const CHASE=[
- {id:'C1',n:'The Back Room',r:'gold',serial:7,crew:['coal','fishguts','zig'],c1:'#3a2a1c',c2:'#17131a',side:'g',role:'Online orders',t:'Where online orders get packed and shipped. Coal, Fishguts and Zig run it.',how:'Once the binder is complete, the back room door by the front entrance opens.'},
+ {id:'C1',n:'The Back Room',r:'gold',serial:7,crew:['coal','fishguts','zig'],c1:'#3a2a1c',c2:'#17131a',side:'g',role:'Online orders',t:'Where online orders get packed and shipped. Coal, Fishguts and Zig run it.',how:'Once the binder is complete, the staff door past the studio opens.'},
  {id:'C2',n:'Hole in One',r:'ref',img:'putting.jpg',sticker:['HOLE','IN ONE'],side:'p',role:'Putting green',t:'One putt. Write it down, nobody will believe you.',how:'Ace hole 2 or 3 on the putting green.'},
  {id:'C4',n:'Certified Giblet',r:'gold',serial:29,art:'giblet',side:'g',role:'Every giblet found',t:'You found every little bit on the side. That is the most Graybo\'s thing a person can do.',how:'Find every giblet. The binder has a GIBLETS tab.'},
  {id:'C3',n:'Glitch',r:'one',art:'glitch',side:'b',role:'House ghost',t:'Left over from The Circuit. Borrows cards, keeps high scores, very polite about it.',how:'Glitch lives in the old arcade cabinet. Once your binder is done, listen for the humming.'}];
@@ -209,8 +212,8 @@ const GIBLETS=[
  {id:'score',t:"Glitch's Score",x:'Glitch keeps score of everything: cards found, pins knocked down, putts sunk. It has never told anyone its initials.',w:'Glitch, a little later'},
  {id:'cabinet',t:'The Last Cabinet',x:"One cabinet stayed when The Circuit packed up. Its high score table still says GRAYBO at the top. Nobody remembers setting it.",w:"A corner of Graybo's"},
  {id:'hideout',t:"Glitch's Hideout",x:"Glitch sleeps in the cabinet's coin return. When it's happy, it hums the attract-mode song.",w:'After the binder is done'},
- {id:'mailer',t:'Mailer or Box',x:"The oldest debate in the back room: bubble mailer or box. You can hear it through the STAFF ONLY door.",w:'Near the front hall'},
- {id:'packing',t:'Packing Order',x:'Back room rule: penny sleeve, top loader, team bag, mailer. In that order, every order, every time.',w:'Behind a door that opens later'},
+ {id:'mailer',t:'Mailer or Box',x:"The oldest debate in the shipping room: bubble mailer or box. You can hear it through the STAFF ONLY door.",w:'By a door past the studio'},
+ {id:'packing',t:'Packing Order',x:'Shipping room rule: penny sleeve, top loader, team bag, mailer. In that order, every order, every time.',w:'Past the studio, behind a door that opens later'},
  {id:'askfirst',t:'Ask Before You Touch',x:"The first thing everybody learns at Trade Night: never pull a card out of somebody's binder. Ask, and let them hand it to you.",w:'A sign by the front door'},
  {id:'pins',t:'Wandering Pins',x:"The tribute lane's pins keep wandering off. Nobody has ever caught them doing it.",w:'Out on the patio'},
  {id:'spin',t:'Spin Again',x:'The studio prize wheel has a SPIN AGAIN slot. It lands there more often than seems fair.',w:'The break studio'},
@@ -244,8 +247,8 @@ function chat(t){const b=t.lines[t.li%t.lines.length];t.li++;LOOK._t=t.L;
  talk([[t.role,b]],null,'_t');if(t.gib)gotGiblet(t.gib)}
 
 const AREA_PHOTO={"GRAYBO'S SPORTS CARDS":'shop.jpg','LIVE BREAK STUDIO':'studio.jpg','THE BAYS':'bay.jpg','PUTTING GREEN':'putting.jpg','THE PATIO':'exterior.jpg'};
-function areaAt(px,py){const tx=px/TS|0,ty=py/TS|0;if(ty>=23)return tx<31?'THE PATIO':'W LEIGH ST';if(ty>=18&&tx>=31&&tx<=38)return 'FRONT ENTRANCE';
- if(map[ty]&&map[ty][tx]==='g')return 'PUTTING GREEN';if(map[ty]&&map[ty][tx]==='r')return 'THE BACK ROOM';
+function areaAt(px,py){const tx=px/TS|0,ty=py/TS|0;if(tx>=60&&ty<21)return ty<12?'THE ORDER ROOM':'THE STOCK ROOM';if(ty>=23)return tx<31?'THE PATIO':'W LEIGH ST';if(ty>=18&&tx>=31&&tx<=38)return 'FRONT ENTRANCE';
+ if(map[ty]&&map[ty][tx]==='g')return 'PUTTING GREEN';
  if(tx>=35){if(tx>=52&&ty>=8&&ty<=15)return 'LIVE BREAK STUDIO';return "GRAYBO'S SPORTS CARDS"}
  if(ty<=5&&tx<=25)return 'THE BAYS';return 'PARLAY BAR & LOUNGE'}
 /* where a spot is, in words a player can use ("in the bays", "on the patio") */
@@ -281,7 +284,7 @@ function interact(t){if(t.lines){chat(t);return}if(t.back&&!S.flags.backOpen)ret
  if(id==='fitz'){if(has(3)){talk([['Fitz',pickLine('fitz',["Trade Night is once a month here. Bring a binder, leave with a different one.","Trade etiquette: never pull a card out of somebody's binder. Ask, and let them hand it to you.","Ask what someone chases before you offer a trade. Everybody's got a PC.",gl?glitchLine('fitz'):"Comps first, then talk. Nobody likes a trade that starts with 'trust me'."])]],null,'fitz');return}
   if(count()>=8){talk([['Fitz',`${count()} cards. That's a real binder now. Here's mine, for nothing. Worst trade I've ever made, don't tell anyone.`]],()=>give(3),'fitz');return}
   talk([['Fitz',pickLine('fitzw',[`You're at ${count()}. Come back with 8 and I'll trade you something good.`,`${count()} cards. A binder starts getting interesting around 8. Come back then.`,`Still ${count()}? Glitch is ahead of you. Get to 8 and I'll make it worth the walk.`])]],null,'fitz');return}
- if(id==='garrett'){if(has(26)){talk([['Garrett',pickLine('garrett',["That shot's going up tonight.","Behind-the-scenes stuff is my favourite kind of giblet. Ask the back room crew sometime.","Golden hour on the patio does half my job for me.",gl?glitchLine('garrett'):"Every card in your binder, I've shot at least twice. The slab case, more like ten times."])]],null,'garrett');return}
+ if(id==='garrett'){if(has(26)){talk([['Garrett',pickLine('garrett',["That shot's going up tonight.","Behind-the-scenes stuff is my favourite kind of giblet. Ask the shipping crew sometime.","Golden hour on the patio does half my job for me.",gl?glitchLine('garrett'):"Every card in your binder, I've shot at least twice. The slab case, more like ten times."])]],null,'garrett');return}
   if(count()>=12){talk([['Garrett','Hold that binder up. Little higher. Perfect. That one is going on the Story.']],()=>give(26),'garrett');return}
   talk([['Garrett',pickLine('garrettw',[`I'm shooting content all over the building today. Get to 12 cards and I'll put you on camera. You're at ${count()}.`,`${count()} cards. At 12 you're camera-ready. Before that you're b-roll.`,`Can't shoot a half-empty binder. Come find me at 12. You're at ${count()}.`])]],null,'garrett');return}
  if(id==='bart'){if(S.flags.wonRush&&!has(27)){talk([['Tee','You kept up on a game day. Not everybody does. Here, my card.']],()=>give(27),'bart');return}
@@ -303,7 +306,8 @@ function interact(t){if(t.lines){chat(t);return}if(t.back&&!S.flags.backOpen)ret
   talk([['Host',pickLine('host',["Reservations go through Toast, or just ask me.","Bays go fast on Sundays. Six friends and a plan is all it takes.","Want some air with your game? The ParlayTron's out on the patio."])]],null,'host');return}
  if(id==='coal'||id==='fishguts'||id==='zig'){backRoom(id);return}
  if(t.spot){const g=GIB[t.gib];talk([['',g.x]],()=>gotGiblet(t.gib));return}
- if(id==='bdoor'){gotGiblet('mailer');if(S.flags.backOpen){talk([['','The back room. Online orders, packed and out the door.']]);return}
+ if(id==='wc'){talk([['',pickLine('wc',['The restrooms. Nothing hidden in here.','Restrooms. The cards are all out on the floor.'])]]);return}
+ if(id==='bdoor'){gotGiblet('mailer');if(S.flags.backOpen){talk([['','The shipping room. Online orders, packed and out the door.']]);return}
   talk([['',pickLine('bdoor',["STAFF ONLY. Behind this door, online orders get packed and shipped.","You can hear a tape gun and somebody saying 'bubble mailer, not the box'.","Still locked. Maybe once your binder is finished."])]]);return}
  if(id==='arcade'){if(!S.flags.arcade){S.flags.arcade=1;save();gotGiblet('cabinet');talk([['',"The screen flickers on. INSERT COIN. A leftover from The Circuit."],['','Taped inside the coin door: a card.']],()=>give(22));return}
   /* after the binder is done, Glitch is home: inside the old cabinet */
@@ -323,7 +327,7 @@ function interact(t){if(t.lines){chat(t);return}if(t.back&&!S.flags.backOpen)ret
 }
 /* the back room crew, after the binder is complete. Real people: their lines stay about the work. */
 function backRoom(id){if(!S.flags.backOpen)return;gotGiblet('packing');const nm={coal:'Coal',fishguts:'Fishguts',zig:'Zig'}[id];
- const L={coal:["Every order gets a penny sleeve, a top loader and a team bag before it goes in the mailer.","Online orders come in, we pack them, they ship. That's the back room.","Packed face up, labeled, tracked. Every time."],
+ const L={coal:["Every order gets a penny sleeve, a top loader and a team bag before it goes in the mailer.","Online orders come in, we pack them, they ship. That's the shipping room.","Packed face up, labeled, tracked. Every time."],
   fishguts:["Bubble mailers on the left, boxes on the right. Don't mix them up.","Shipping labels print over there. The tape gun is mine.","Every order leaves here packed like it's a 1 of 1."],
   zig:["You finished the house set? Nice work.","Orders in, orders packed, orders out. Repeat.","Careful with the outgoing pile. Those are somebody's cards."]}[id];
  if(!hasChase('C1')){LI['back'+id]=1;say([[id,nm,L[0]],['zig','Zig',"Here. Everybody who makes it back here gets one. It's the only card we didn't ship."]],()=>giveChase('C1'));return}

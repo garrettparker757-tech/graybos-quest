@@ -1,5 +1,5 @@
 /* Graybo's Quest: pixel art. Tiles, props, people, cards. */
-const TS=16,MW=60,MH=31,VW=320,VH=180,SC=3;
+const TS=16,MW=75,MH=31,VW=320,VH=180,SC=3;
 const R=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
 const hash=(x,y)=>{let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
 const GB=['#58C7D8','#F36F21','#F067A6','#1D8EBE','#DA4726','#FAAB77','#EB1E90','#F0C75E'];
@@ -46,18 +46,19 @@ function drawFace(c,ch,tx,ty){const x=tx*16,y=ty*16;let fr=0;while(ty-fr-1>=0&&m
  case 'O':R(c,x,y,16,16,'#d5672f');if(hash(tx,ty)>.5)R(c,x+3,y+5,9,1,'#dc7038');if(last)R(c,x,y+13,16,3,'#1b1c1f');break;
  case 'S':R(c,x,y,16,16,'#2b2e33');for(let p=0;p<16;p+=8){R(c,x+p,y,1,16,'#373b41');R(c,x,y+p,16,1,'#373b41')}if(fr===0){R(c,x,y,16,7,'#8f969b');R(c,x,y+6,16,1,'#6c7378')}if(last)R(c,x,y+14,16,2,'#131416');break;
  case 'U':{const cols=['#ff3fa4','#35d6e8','#ff8a2b','#7b3fe4','#45d17a','#ffd23f'];R(c,x,y,16,16,'#1b1b22');for(let py=0;py<16;py+=2)for(let px=0;px<16;px+=2){const wx=x+px,v=v0+py,f=Math.sin(wx*.11+v*.09)+Math.sin(wx*.047-v*.16)+Math.sin((wx+v)*.021);const i=Math.floor((f+3)*1.7+hash(wx>>2,v>>2)*.6)%6;if(hash(wx,v)>.08)R(c,wx,y+py,2,2,cols[i])}if(last)R(c,x,y+14,16,2,'#131416');break}
- case 'R':{/* back room wall: steel shelving full of outgoing orders */R(c,x,y,16,16,'#d9d6cf');R(c,x,y,16,1,'#bdb9b0');for(const sy of[3,9]){R(c,x,y+sy+5,16,1.2,'#7a7d84');for(let i=0;i<3;i++){const h=hash(tx*3+i,sy);if(h>.25)R(c,x+1+i*5,y+sy+(h>.7?0:2),4,h>.7?5:3,h>.6?'#c79a66':'#b98a55')}}R(c,x,y+3,.8,12,'#6b6e75');if(last)R(c,x,y+14,16,2,'#2a2c30');break}
- case 'D':{/* the back room door: STAFF ONLY until the binder is complete, then propped open */const open=typeof S!=='undefined'&&S.flags&&S.flags.backOpen;
-  if(open){R(c,x,y,16,16,'#5a5852');if(fr===0)R(c,x,y,16,3,'#3a3833');R(c,x,y,1,16,'#2b2b2e');R(c,x+15,y,1,16,'#2b2b2e')}
-  else{R(c,x,y,16,16,'#3a3c42');R(c,x+(map[ty][tx-1]==='D'?0:1),y,15,16,'#4a4d55');if(map[ty][tx-1]!=='D'){R(c,x,y,1,16,'#17181b')}else R(c,x+15,y,1,16,'#17181b');
-   if(fr===0&&map[ty][tx-1]!=='D'){R(c,x+6,y+4,20,7,'#F0C75E');c.fillStyle='#17181b';c.font='bold 3.4px monospace';c.fillText('STAFF ONLY',x+7,y+8.6)}
-   if(fr===1&&map[ty][tx-1]==='D')R(c,x+1,y+1,2,4,'#c9ccd2')}if(last)R(c,x,y+14,16,2,'#131416');break}
  case 'X':R(c,x,y,16,16,'#8f4433');for(let by=0;by<4;by++){const gr=v0/4+by,off=(gr%2)*4;R(c,x,y+by*4+3,16,1,'#6c3024');for(const bx of[off,off+8])R(c,x+bx%16,y+by*4,1,3,'#6c3024');const hh=hash(tx*7+by,ty*3+gr);if(hh>.6)R(c,x+((hh*12)|0),y+by*4,4,3,hh>.85?'#a55541':'#7f3b2c')}break;
  }
  if(ch!=='#'&&fr===0&&ty>0&&!isWall(map[ty-1][tx]))R(c,x,y,16,3,'#17191d');}
 
 /* ---------- props (x,y in px at footprint top-left; w,h in tiles) ---------- */
 const PROP={
+ rack(c,x,y,w){const W=w*16;ell(c,x+W/2,y+14.4,W/2,2,'#00000030');R(c,x,y-11,W,25,'#2a2e33');R(c,x+.8,y-10.2,W-1.6,23.4,'#454b52');for(let s=0;s<3;s++){const sy=y-10.4+s*8;R(c,x,sy+7.2,W,1.1,'#1d2024');for(let i=1;i<W-6;){const k=hash(x+i,sy),bw=5+(k*4|0),bh=4+((k*7)%2|0);if(k>.14){const wax=k>.62;R(c,x+i,sy+7.2-bh,bw,bh,wax?GB[(k*31|0)%8]:['#b98a55','#c79a66','#a97c4b'][(k*9|0)%3]);R(c,x+i,sy+7.2-bh,bw,.7,'#ffffff66');if(!wax)R(c,x+i+bw/2-.5,sy+7.2-bh,1,bh,'#8a6238')}i+=bw+1}}R(c,x,y-11,1.4,25,'#1d2024');R(c,x+W-1.4,y-11,1.4,25,'#1d2024');R(c,x+W/2-.6,y-11,1.2,25,'#1d2024')},
+ packtable(c,x,y,w,h,o){const W=w*16;rrect(c,x+1.6,y+3,W,13,1.4,'#00000030');rrect(c,x,y-.6,W,14.6,1.4,'#3a3f45');rrect(c,x+.8,y,W-1.6,11.6,1,'#c9cdd1');R(c,x+1.6,y+.6,W-3.2,.7,'#eef0f2');
+  // open box, tape, mailers, label roll
+  R(c,x+4,y+1.6,13,8.6,'#8a6238');R(c,x+5,y+2.4,11,6.8,'#5a3a22');R(c,x+2.6,y+1,3,9.6,'#c79a66');R(c,x+16.4,y+1,3,9.6,'#c79a66');R(c,x+6.4,y+4,4.4,3.6,GB[o&&o.k?2:0]);
+  circ(c,x+25.5,y+6,3.2,'#b98a55');circ(c,x+25.5,y+6,1.5,'#c9cdd1');R(c,x+28.2,y+5.2,2.6,1.6,'#e3d7b8');
+  for(let i=0;i<3;i++){rrect(c,x+W-15+i*.9,y+1.8+i*1.3,10.5,6.6,.8,'#b08a3e');rrect(c,x+W-14.6+i*.9,y+2.2+i*1.3,9.7,5.8,.6,'#e3b866')}R(c,x+W-13,y+6.4,6,.6,'#b08a3e')},
+ cartbin(c,x,y){ell(c,x+8.6,y+14.6,7,2,'#00000033');circ(c,x+3.6,y+13.6,1.3,'#17181b');circ(c,x+12.4,y+13.6,1.3,'#17181b');rrect(c,x+1,y+1.6,14,11.4,1.4,'#7d868c');rrect(c,x+1.8,y+2.4,12.4,9.2,1,'#e9eef0');R(c,x+1.8,y+2.4,12.4,1.2,'#ffffff');rrect(c,x+3,y+.2,5.4,4.6,.6,'#c79a66');rrect(c,x+8.6,y+1,4.4,3.8,.6,'#e3b866');R(c,x+3,y+2.2,5.4,.5,'#8a6238')},
  rug(c,x,y,w,h){const W=w*16,H=h*16;R(c,x+2,y+2,W-4,H-4,'#8d9095');for(let j=4;j<H-4;j+=3)for(let i=4;i<W-4;i+=3)if(hash(x+i,y+j)>.55)R(c,x+i,y+j,2,1,hash(i,j)>.5?'#a4a7ac':'#787b80');c.strokeStyle='#6f7277';c.strokeRect(x+3.5,y+3.5,W-7,H-7)},
  mat(c,x,y,w){R(c,x+2,y+3,w*16-4,10,'#1d1e21');R(c,x+4,y+5,w*16-8,6,'#2b2d31')},
  counter(c,x,y,w){const W=w*16;R(c,x,y+1,W,14,'#1c1d20');R(c,x,y+1,W,4,'#34363b');R(c,x,y+13,W,2,'#0f1012');R(c,x+W-22,y-5,9,8,'#2e3035');R(c,x+W-21,y-4,7,4,'#58C7D8');for(let i=0;i<3;i++){R(c,x+6+i*11,y-2,8,5,GB[i]);R(c,x+6+i*11,y-2,8,1,'#ffffff88')}},
@@ -169,10 +170,25 @@ function drawDecor(c){
  {const gx=31*16,gy=6*16,gw=8*16,gh=6*16;c.strokeStyle='#3d7f3a';c.lineWidth=2;c.strokeRect(gx+1,gy+1,gw-2,gh-2);c.strokeStyle='#ffffff40';c.lineWidth=.6;c.strokeRect(gx+2.5,gy+2.5,gw-5,gh-5);
   const px=gx+gw-22,py=gy+3;R(c,px,py,20,2,'#c9a26b');['#D9432E','#58C7D8','#F0C75E','#3f9a4a'].forEach((col,i)=>{R(c,px+2+i*5,py+2,1,12,'#999');R(c,px+1+i*5,py+13,3,2,col)})}
  for(const[cx,cy]of[[32*16+8.5,7*16+8],[37*16+8.5,9*16+8]])ell(c,cx,cy,2.5,2,'#17131a');
- // back room shipping sign
- R(c,34*16+2,12*16+1,28,5,'#17181b');c.fillStyle='#F0C75E';c.font='3.6px monospace';c.fillText('SHIPPING',34*16+7,12*16+4.8);
- // restroom signs on the mural wall
- for(const rx of[32*16+4,36*16+4]){R(c,rx,17*16-10,8,9,'#17181b');R(c,rx+3,17*16-8,2,2,'#fff');R(c,rx+2,17*16-5,4,3,'#fff')}
+ // the restrooms behind the mural, as in the real building: two doors with signs, not a way in
+ for(const rx of[32*16+2,37*16+2]){R(c,rx-1,16*16+5,14,27,'#17181b');R(c,rx,16*16+6,12,26,'#5b5f66');R(c,rx+1,16*16+7,10,24,'#6a6f77');R(c,rx+9,16*16+19,1.5,3,'#d9d6cf');
+  R(c,rx+2,16*16+9,8,9,'#17181b');R(c,rx+5,16*16+10.4,2,2,'#fff');R(c,rx+4,16*16+13,4,3.6,'#fff')}
+ c.font='bold 5px monospace';c.fillStyle='#17181b';R(c,33*16+6,16*16+6,52,8,'#f4f1e8');c.textAlign='center';c.fillText('RESTROOMS',35*16,16*16+12);c.textAlign='left';
+ /* the east wing: shipping and fulfilment, through the staff door past the studio. The order room on top, the stock room below. */
+ {const wy=21*16;/* order board and clock on the back wall */const bx=66*16+3,by=7;R(c,bx,by,26,20,'#6d747a');R(c,bx+1,by+1,24,18,'#f6f6f3');R(c,bx+2.4,by+2.4,9,1.6,'#D9432E');for(let i=0;i<5;i++){R(c,bx+2.4,by+5.6+i*2.5,1.6,1.4,i<3?'#3f9a4a':'#c9cdd1');R(c,bx+5,by+5.8+i*2.5,8+hash(i,3)*9,.9,'#8a8f96')}R(c,bx+18,by+3,5,5,GB[0]);R(c,bx+18,by+10,5,5,GB[7]);
+  circ(c,73*16+4,14,4.6,'#17181b');circ(c,73*16+4,14,3.8,'#f6f6f3');R(c,73*16+3.7,11.2,.6,3,'#17181b');R(c,73*16+4,13.7,2.4,.6,'#D9432E');
+  /* SHIPPING sign over the order room, a label printer on its stand, a mailer wall */
+  R(c,61*16,8,30,7,'#17181b');c.font='bold 3.6px monospace';c.fillStyle='#F2C334';c.fillText('SHIPPING',61*16+5,13.2);
+  R(c,72*16+2,10*16+2,12,8,'#2a2e33');R(c,72*16+3,10*16+3,10,4,'#e9eef0');R(c,72*16+4,10*16+7,8,4,'#f6f6f3');R(c,72*16+6,10*16+9,4,.6,'#17181b');
+  for(let i=0;i<4;i++)for(let j=0;j<2;j++){rrect(c,61*16+1+i*7,16+j*5+20,6,4,.6,'#b08a3e');rrect(c,61*16+1.4+i*7,16+j*5+20.4,5.2,3.2,.5,'#e3b866')}
+  /* the delivery door in the front wall, and a lamp */
+  const dx=64*16;R(c,dx-1.5,wy+3,67,29,'#17181b');for(let j=0;j<9;j++){R(c,dx,wy+4.4+j*3.06,64,2.5,j%2?'#9aa1a6':'#a9b0b5');R(c,dx,wy+4.4+j*3.06,64,.5,'#c9cfd3')}R(c,dx+26,wy+27,12,1.4,'#5b6166');
+  c.font='700 2.6px Oswald,"Arial Narrow",Arial,sans-serif';c.textAlign='center';c.fillStyle='#17181b';c.fillText('DELIVERIES',dx+32,wy+10.4);c.textAlign='left';
+  R(c,70*16+6,wy+8,4,3,'#17181b');R(c,70*16+7,wy+11,2,2,'#fff6c2');
+  /* the staff door past the studio: a rope and a STAFF ONLY sign until the binder is complete, then SHIPPING, propped open */
+  const open=typeof S!=='undefined'&&S.flags&&S.flags.backOpen,sx=59*16,sy=14*16;
+  if(open){R(c,sx+1,sy-2,14,1.5,'#2b2b2e');R(c,sx+12,sy,3,30,'#5b5f66')}else{R(c,sx,sy+2,16,28,'#4a4d55');R(c,sx+1,sy+3,14,26,'#5b5f66');R(c,sx+11,sy+15,1.6,3,'#d9d6cf')}
+  R(c,sx-14,sy-9,30,7,open?'#17181b':'#F0C75E');c.font='bold 3.4px monospace';c.fillStyle=open?'#F2C334':'#17181b';c.fillText(open?'SHIPPING':'STAFF ONLY',sx-12,sy-4.2)}
  // exterior: windows, awnings, door frames
  const wy=21*16;const win=(x,w)=>{R(c,x,wy+5,w,22,'#17181b');for(let i=1;i<w-1;i+=8)R(c,x+i,wy+6,7,20,'#2d4652');for(let i=1;i<w-1;i+=8){R(c,x+i,wy+6,7,6,'#3f6170');R(c,x+i+1,wy+7,2,18,'#ffffff18')}R(c,x,wy+16,w,1,'#17181b')};
  win(2*16,5*16+1);win(22*16,4*16+1);
@@ -311,7 +327,7 @@ function cardIcon(c,k,w,h){const s=Math.floor(Math.min(w,h)/16),ox=(w-16*s)/2|0,
  }}
 /* trading-card renderer: full-bleed photo, chrome/foil frame, nameplate, team badge */
 const CF='"Oswald","Arial Narrow","Helvetica Neue",Arial,sans-serif';
-const SIDE={g:{c:'#1D8EBE',c2:'#58C7D8',logo:'graybos-logo.png'},p:{c:'#C8372A',c2:'#F36F21',logo:'parlay-logo-red.png'},b:{c:'#17282D',c2:'#36535A',logo:'graybos-logo.png',logo2:'parlay-logo-red.png'}};
+const SIDE={g:{c:'#1D8EBE',c2:'#58C7D8',logo:'graybos-logo.png'},p:{c:'#D43F27',c2:'#B3CEAD',logo:'parlay-logo-red.png'},b:{c:'#17282D',c2:'#36535A',logo:'graybos-logo.png',logo2:'parlay-logo-red.png'}};
 function cardImg(c,im,x,y,w,h,o){o=o||{};const z=o.z||1,sc=Math.max(w/im.width,h/im.height)*z,dw=im.width*sc,dh=im.height*sc;c.drawImage(im,x+(w-dw)*(o.fx??.5),y+(h-dh)*(o.fy??.5),dw,dh)}
 function cardArt(c,card,x,y,w,h,t){const im=card.img&&IMG[card.img];
  if(card.art==='leaf'){const bg=c.createRadialGradient(x+w/2,y+h*.4,4,x+w/2,y+h*.5,h*.8);bg.addColorStop(0,'#2c3a3f');bg.addColorStop(1,'#0c1113');c.fillStyle=bg;c.fillRect(x,y,w,h);
