@@ -320,7 +320,8 @@ const howOf=c=>typeof c.how==='function'?c.how():c.how;
 let binderTabG=false;
 function binderTab(g){binderTabG=!!g;$('binder').classList.toggle('gtab',binderTabG);$('tabC').classList.toggle('on',!binderTabG);$('tabG').classList.toggle('on',binderTabG);$('tabC').setAttribute('aria-selected',!binderTabG);$('tabG').setAttribute('aria-selected',binderTabG);
  if(binderTabG){closeBig();$('detail').textContent=gibN()<GIBLETS.length?'Giblets are the good stuff on the side. They don\'t count toward the 33 or your time.':'Every giblet found. Certified.'}else $('detail').textContent=count()<TOTAL?'Pick a card to read it. Tap an empty slot for a hint.':'Every card in the house set. Pick one to read it.'}
-function renderGiblets(){const L=$('glist');L.innerHTML='';GIBLETS.forEach((g,i)=>{const li=document.createElement('li'),got=hasGib(g.id);li.className=got?'got':'';const n=document.createElement('span');n.className='gn';n.innerHTML=`<i class="snip">${snipSVG(!got)}</i>`+String(i+1).padStart(2,'0');const b=document.createElement('b');b.textContent=got?g.t:'???';const p=document.createElement('p');p.textContent=got?g.x:'Where: '+g.w+'.';li.append(n,b,p);L.appendChild(li)})}
+/* found giblets first (keeping their numbers), then the locked ones */
+function renderGiblets(){const L=$('glist');L.innerHTML='';GIBLETS.map((g,i)=>[g,i]).sort((a,b)=>hasGib(b[0].id)-hasGib(a[0].id)||a[1]-b[1]).forEach(([g,i])=>{const li=document.createElement('li'),got=hasGib(g.id);li.className=got?'got':'';const n=document.createElement('span');n.className='gn';n.innerHTML=`<i class="snip">${snipSVG(!got)}</i>`+String(i+1).padStart(2,'0');const b=document.createElement('b');b.textContent=got?g.t:'???';const p=document.createElement('p');p.textContent=got?g.x:'Where: '+g.w+'.';li.append(n,b,p);L.appendChild(li)})}
 document.querySelectorAll('.snip').forEach(e=>e.innerHTML=snipSVG());
 $('tabC').onclick=()=>binderTab(false);$('tabG').onclick=()=>binderTab(true);
 function closeBinder(){closeBig();$('binder').classList.remove('on');mode='world'}
@@ -862,8 +863,8 @@ function shareCard(){const W=1080,H=1920,c=mk(W,H),x=c.getContext('2d');const g=
  /* finished every giblet: the Certified Giblet seal, stamped on the corner of the card */
  if(hasChase('C4')){x.save();x.translate(W-215,1300);x.rotate(-.12);x.shadowColor='#000a';x.shadowBlur=30;drawSeal(x,0,0,140);x.restore()}
  /* the bottom ~230 px stay empty: on a Story that's where the reply bar sits */
- const ids=CARDS.map(c=>c.id).filter(i=>i!==COMPLETE&&has(i));for(let i=0;i<Math.min(8,ids.length);i++){const th=cardThumb(ids[i*4%ids.length]),tx=60+i*124;x.globalAlpha=.85;x.drawImage(th,tx,1450,110,154);x.globalAlpha=1}
- x.fillStyle='#58C7D8';x.font='52px "Press Start 2P",monospace';if(S.sec!=null)x.fillText('TIME '+clock(S.sec),W/2,1660);x.fillStyle='#F0C75E';x.font='40px "Press Start 2P",monospace';x.fillText('graybos-quest.vercel.app',W/2,1735);x.fillStyle='#d6eef2';x.font='40px VT323,monospace';x.fillText("3117 W LEIGH ST · RICHMOND",W/2,1795);
+ const ids=CARDS.map(c=>c.id).filter(i=>i!==COMPLETE&&has(i));for(let i=0;i<Math.min(8,ids.length);i++){const th=cardThumb(ids[i*4%ids.length]),tx=60+i*124;x.globalAlpha=.85;x.drawImage(th,tx+5,1452,100,140);x.globalAlpha=1}
+ x.fillStyle='#58C7D8';x.font='52px "Press Start 2P",monospace';if(S.sec!=null)x.fillText('TIME '+clock(S.sec),W/2,1670);x.fillStyle='#F0C75E';x.font='40px "Press Start 2P",monospace';x.fillText('graybos-quest.vercel.app',W/2,1740);x.fillStyle='#d6eef2';x.font='40px VT323,monospace';x.fillText("3117 W LEIGH ST · RICHMOND",W/2,1795);
  c.toBlob(b=>{if(!b)return;const f=new File([b],'graybos-quest-binder.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Graybo's Quest",text:`I finished the Graybo's Quest binder${S.sec!=null?' in '+clock(S.sec):''}.`}).catch(()=>{})}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='graybos-quest-binder.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('IMAGE SAVED')}},'image/png')}

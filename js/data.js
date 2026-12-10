@@ -205,8 +205,8 @@ const TALKERS=[...SERVERS,...WALK,...STAND,...AMB];
    Every line is fiction about the game's world or general hobby know-how, never prices, dates or claims about real people. */
 const GIBLETS=[
  {id:'house',t:'The House Set',x:"Every card shop keeps a house set: one of everything, in a binder nobody's allowed to borrow. Glitch borrowed it.",w:'Gray, at the counter'},
- {id:'player2',t:'Player 2?',x:"Glitch stamps its coins PLAYER 2? It has been waiting for somebody to press start since The Circuit closed.",w:'Keep collecting cards'},
- {id:'score',t:"Glitch's Score",x:'Glitch keeps score of everything: cards found, pins knocked down, putts sunk. It has never told anyone its initials.',w:'Keep collecting cards'},
+ {id:'player2',t:'Player 2?',x:"Glitch stamps its coins PLAYER 2? It has been waiting for somebody to press start since The Circuit closed.",w:"Glitch's first appearance"},
+ {id:'score',t:"Glitch's Score",x:'Glitch keeps score of everything: cards found, pins knocked down, putts sunk. It has never told anyone its initials.',w:'Glitch, a little later'},
  {id:'cabinet',t:'The Last Cabinet',x:"One cabinet stayed when The Circuit packed up. Its high score table still says GRAYBO at the top. Nobody remembers setting it.",w:"A corner of Graybo's"},
  {id:'hideout',t:"Glitch's Hideout",x:"Glitch sleeps in the cabinet's coin return. When it's happy, it hums the attract-mode song.",w:'After the binder is done'},
  {id:'mailer',t:'Mailer or Box',x:"The oldest debate in the back room: bubble mailer or box. You can hear it through the STAFF ONLY door.",w:'Near the front hall'},
