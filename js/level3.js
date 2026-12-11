@@ -217,7 +217,7 @@ function lv3Overlay(cx,cy){const dt=fdt,W=SWd(),H=SHd(),u=SC/CPW;if(CUT.on)TQ=[]
  // confetti
  if(CONF.length){for(const p of CONF){p.vy+=260*dt;p.vx*=1-1.2*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;p.life-=dt}CONF=CONF.filter(p=>p.life>0&&p.y<H+60);for(const p of CONF){X.save();X.translate(p.x,p.y);X.rotate(p.r);X.fillStyle=p.col;X.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*1.7)));X.restore()}}
  // the group photo is taken here, before the bubbles and bars are drawn. Glitch slips into the corner.
- if(CUT.snap){CUT.snap=0;let url=null;try{const tall=CV.height/CV.width>.75,sw=CV.width,sh=tall?sw*.75:CV.height,sy=tall?clamp((TRON.y-22-cy)*Q,0,CV.height-sh):0,pw=1080,ph=Math.round(pw*sh/sw),t=mk(pw,ph),c=t.getContext('2d');c.drawImage(CV,0,sy,sw,sh,0,0,pw,ph);drawGlitch(c,pw-70,ph-24,'left',tm,0,5);url=t.toDataURL('image/jpeg',.85)}catch(e){url=null}CUT.flash=CALM?.3:1;[1568,2093].forEach((f,i)=>setTimeout(()=>beep(f,.07,'square',.04),i*60));setTimeout(()=>showPhoto(url),650)}
+ if(CUT.snap){CUT.snap=0;let url=null;try{const tall=CV.height/CV.width>.75,sw=CV.width,sh=tall?sw*.75:CV.height,sy=tall?clamp((TRON.y-22-cy)*Q,0,CV.height-sh):0,pw=1080,ph=Math.round(pw*sh/sw),t=mk(pw,ph),c=t.getContext('2d');c.drawImage(CV,0,sy,sw,sh,0,0,pw,ph);if(GLITCHY)drawGlitch(c,pw-70,ph-24,'left',tm,0,5);url=t.toDataURL('image/jpeg',.85)}catch(e){url=null}CUT.flash=CALM?.3:1;[1568,2093].forEach((f,i)=>setTimeout(()=>beep(f,.07,'square',.04),i*60));setTimeout(()=>showPhoto(url),650)}
  if(CUT.on){for(const ac of Object.values(CUT.acts))if(ac.emo){const o=ac.o;drawEmo((o.x+8-cx)*SC,(o.y-18-(o.hop||0)-cy)*SC,ac.emo.k,ac.emo.t)}}
  const bh=CUT.bt*H*(UPRIGHT?.07:.09);
  // the level sign: a framed panel in the game's own UI style
@@ -331,7 +331,7 @@ const CUT2=[['fade','out',.4],['bars',1],['tp',66.5,8.6,'down'],['cam',66.5,8.6,
 /* CUT3, the Big Game: the whole cast out on the patio under the ParlayTron. Rows stand on the open turf between the chairs. */
 const CAST3=[['jacob',.6,24.5],['duffy',2.4,24.5],['cook',4.2,24.5],['host',6,24.5],['bart',7.8,24.5],['nate',9.6,24.5],['evan',11.4,24.5],
  ['mac',1.4,25.45],['fitz',3.3,25.45],['gray',5.2,25.45],['duke',7.1,25.45],['garrett',10.9,25.45],['coal',2.6,27.15],['zig',4.6,27.15],['fishguts',6.6,27.15]];
-function cut3Setup(){P.x=9*16;P.y=25.45*16;P.dir='up';P.moving=false;Object.assign(CUT,{on:1,acts:{},cam:{x:6.8*16,y:24.4*16},bars:1,bt:1});
+function cut3Setup(){{const c=document.querySelector('#photo3 .ph-cap');if(c)c.innerHTML="THE BIG GAME AT PARLAY BAR &amp; LOUNGE<span>3117 W Leigh St, Scott's Addition, Richmond</span>";const d=$('ph3save');if(d)d.download='Graybos Quest - The Big Game.jpg'}P.x=9*16;P.y=25.45*16;P.dir='up';P.moving=false;Object.assign(CUT,{on:1,acts:{},cam:{x:6.8*16,y:24.4*16},bars:1,bt:1});
  for(const[id,x,y]of CAST3){const n=NPC.find(n=>n.id===id);if(!n)continue;const ac=actor(id);ac.o.x=x*16;ac.o.y=y*16;ac.o.dir='up'}actor('player');cam.snap=true}
 const CUT3=[['wait',.7],
  ['say','host','Every bay is booked and the patio is full. Here we go.'],

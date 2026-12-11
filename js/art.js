@@ -1,7 +1,10 @@
 /* Graybo's Quest: pixel art. Tiles, props, people, cards. */
-/* LEVELS turns on Levels 2 and 3 (level2.js, level3.js, level3games.js). It is on in test builds, off with ?levels=0, on with ?levels=1,
-   and off on the live game until window.GQ_LEVELS is set in index.html. With it off, the game is Level 1 only. */
-const LEVELS=(()=>{try{const q=new URLSearchParams(location.search).get('levels');if(q==='0')return false;if(q==='1')return true}catch(e){}return !!(window.GQ_LEVELS||window.GQ_TEST)})();
+/* LEVELS turns on Levels 2 and 3 (level2.js, level3.js, level3games.js). It is on in test builds (off there with ?levels=0),
+   and off on the live game until window.GQ_LEVELS is set to true in index.html. The address bar can never turn it on for the live game.
+   A page that sets window.GQ_LEVELS=false is Level 1 only on any host. With it off, the game is Level 1 only: the first release. */
+const LEVELS=(()=>{if(window.GQ_LEVELS===false)return false;if(window.GQ_LEVELS===true)return true;if(!window.GQ_TEST)return false;try{if(new URLSearchParams(location.search).get('levels')==='0')return false}catch(e){}return true})();
+/* Glitch, the arcade ghost, belongs to the later levels. Level 1 on its own never shows or mentions it: no beats, no giblets, no chase card. */
+const GLITCHY=LEVELS;
 const TS=16,MW=75,MH=31,VW=320,VH=180,SC=3;
 const R=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
 const hash=(x,y)=>{let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
@@ -75,6 +78,9 @@ const PROP={
  chairLeather(c,x,y){ell(c,x+8,y+9,7,6,'#5b3421');ell(c,x+8,y+7,6,5,'#74452c');R(c,x+3,y+2,10,4,'#5b3421');R(c,x+5,y+6,6,1,'#8a5637')},
  plant(c,x,y){R(c,x+4,y+8,8,7,'#b5653a');R(c,x+4,y+8,8,2,'#c97a4c');const L=[[8,3,6,'#2f7d3b'],[4,-1,5,'#3f9a4a'],[12,0,5,'#37893f'],[8,-6,5,'#46a451'],[5,-9,3,'#57b060'],[11,-8,3,'#3f9a4a']];for(const[a,b,r,col]of L)ell(c,x+a,y+b,r,r*.8,col);R(c,x+7,y-4,1,8,'#2a6a31')},
  desk(c,x,y,w){const W=w*16;R(c,x+1,y+30,W-2,3,'#00000026');R(c,x,y-4,W,6,'#e2e2dc');R(c,x,y+2,W,28,'#f6f6f3');R(c,x,y+2,W,1,'#cfcfc9');R(c,x,y+29,W,1,'#c9c9c3');R(c,x,y+2,1,28,'#dcdcd6');R(c,x+W-1,y+2,1,28,'#dcdcd6');R(c,x+6,y-12,12,8,'#17181b');R(c,x+7,y-11,10,6,'#2a6f8f');R(c,x+11,y-4,2,2,'#17181b');for(let i=0;i<4;i++){R(c,x+22+i*6,y-8,5,5,GB[i+1]);R(c,x+22+i*6,y-8,5,1,'#ffffffaa')}R(c,x+W-14,y-9,2,6,'#444');R(c,x+W-16,y-11,6,3,'#222');R(c,x+2,y-6,10,2,'#D9432E')},
+ /* a camera on a tripod, seen from behind: it points up the room at the couch */
+ tripod(c,x,y){ell(c,x+8.6,y+14.4,6.4,1.8,'#00000030');c.strokeStyle='#1b1b1e';c.lineWidth=1.3;c.lineCap='round';for(const[a,b]of[[2.6,14],[13.4,14],[8,15.2]]){c.beginPath();c.moveTo(x+8,y+1);c.lineTo(x+a,y+b);c.stroke()}
+  R(c,x+7.2,y-3,1.6,5,'#2a2a2e');rrect(c,x+2.6,y-11,10.8,8.4,1.6,'#17181b');rrect(c,x+3.2,y-10.6,9.6,1.4,.7,'#3a3a40');rrect(c,x+4,y-8.6,6.4,4.8,.8,'#0b1418');R(c,x+4.6,y-8,5.2,3.6,'#2a6f8f');R(c,x+5.6,y-7,2,1.6,'#58C7D8');circ(c,x+11.8,y-7.6,.8,'#e23b2e');rrect(c,x+5,y-13.4,6,2.6,1,'#2a2a2e')},
  light(c,x,y){R(c,x+7,y-22,1,36,'#1b1b1b');R(c,x+3,y+12,10,2,'#1b1b1b');R(c,x+3,y-26,10,6,'#2a2a2e');R(c,x+4,y-25,8,4,'#fffbe0')},
  roundWhite(c,x,y,w){const cx=x+w*8,cy=y+8;for(const[a,b]of[[-13,-5],[13,-5],[0,8]]){R(c,cx+a-3,cy+b-3,7,7,'#d9743a');R(c,cx+a-3,cy+b-3,7,2,'#e88a50')}ell(c,cx,cy-1,10,6,'#f4f4f0');ell(c,cx,cy-2,8,4,'#ffffff');R(c,cx-3,cy-3,3,2,'#58C7D8');R(c,cx+1,cy-2,3,2,'#F067A6')},
  tradeTable(c,x,y,w){const W=w*16;for(let i=6;i<W-6;i+=14){ell(c,x+i+3,y+17,4,3,'#1b1b1b')}R(c,x,y+1,W,13,'#a67a48');R(c,x,y+1,W,3,'#c0935e');R(c,x,y+13,W,2,'#7a5630');for(let i=0;i<w*2;i++){const bx=x+3+i*8;if(i%2)R(c,bx,y+4,6,7,GB[i%8]),R(c,bx+1,y+5,1,5,'#ffffff77');else for(let k=0;k<3;k++)R(c,bx,y+4+k*2,5,2,k%2?'#f6f6f2':'#d9d9d3')}},

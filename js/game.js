@@ -129,16 +129,15 @@ const hasChase=id=>!!(S.chase&&S.chase.includes(id));
 /* giblets: optional lore bits, saved in S.gib. Finding all of them gives the Certified Giblet chase card. */
 const gibN=()=>(S.gib||[]).filter(g=>GIB[g]).length,gibN1=()=>(S.gib||[]).filter(g=>GIB[g]&&!GIB[g].lv).length,hasGib=id=>!!(S.gib&&S.gib.includes(id));
 function gotGiblet(id){if(!GIB[id]||hasGib(id))return;S.gib=S.gib||[];S.gib.push(id);save();
- ovPush({k:'gib',d:2,show(){const el=$('gpop');el.querySelector('b').textContent=GIB[id].t;el.querySelector('i').textContent=`GIBLET ${gibN()}/${GIBLETS.length}`;beep(1568,.05,'triangle',.035);setTimeout(()=>beep(2093,.07,'triangle',.03),60);buzz(8);return el}});
- if(gibN1()>=GIBLETS.filter(g=>!g.lv).length&&!hasChase('C4'))setTimeout(()=>{if(mode==='dlg'||mode==='reveal'||mode==='world')giveChase('C4')},400)}
+ ovPush({k:'gib',d:2,show(){const el=$('gpop');el.querySelector('b').textContent=GIB[id].t;el.querySelector('i').textContent=`GIBLET ${gibN()}/${GIBLETS.length}`;beep(1568,.05,'triangle',.035);setTimeout(()=>beep(2093,.07,'triangle',.03),60);buzz(8);return el}});}
 /* saves from before giblets existed get the ones their progress already covers */
-const gibRetro=()=>{S.gib=S.gib||[];const f=S.flags;if(f.metGray&&!hasGib('house'))S.gib.push('house');if(f.arcade&&!hasGib('cabinet'))S.gib.push('cabinet');if((f.glitchBeat||0)>=1&&!hasGib('player2'))S.gib.push('player2');if((f.glitchBeat||0)>=2&&!hasGib('score'))S.gib.push('score');if(f.pete&&!hasGib('askfirst'))S.gib.push('askfirst')};
+const gibRetro=()=>{S.gib=S.gib||[];const f=S.flags;if(f.metGray&&!hasGib('house'))S.gib.push('house');if(f.arcade&&!hasGib('cabinet'))S.gib.push('cabinet');if(GLITCHY&&(f.glitchBeat||0)>=1&&!hasGib('player2'))S.gib.push('player2');if(GLITCHY&&(f.glitchBeat||0)>=2&&!hasGib('score'))S.gib.push('score');if(f.pete&&!hasGib('askfirst'))S.gib.push('askfirst')};
 let doorsDrawn=null;
 /* the staff door past the studio (to the shipping rooms) opens once the binder is complete */
 const applyDoors=()=>{const o=!!S.flags.backOpen;if(o!==doorsDrawn){doorsDrawn=o;BGC.clear()}for(const y of[14,15])SOL[y][59]=!o};
 const hiddenFound=()=>S.owned.filter(id=>PICK.some(p=>p.id===id)).length;
-load();if(S.owned.length||S.flags.intro){$('cont').hidden=false;$('cont').parentNode.insertBefore($('cont'),$('start'));$('cont').className='btn';$('start').className='btn ghost'}
-WALK.forEach(w=>{w.x=w.a[0]*16;w.y=w.a[1]*16;w.dir='right'});NPC.forEach(n=>{n.home=n.dir;n.hx=n.x;n.hy=n.y});
+load();if(S.owned.length||S.flags.intro){$('cont').hidden=false;$('title').classList.add('save');$('cont').parentNode.insertBefore($('cont'),$('start'));$('cont').className='btn';$('start').className='btn ghost'}
+WALK.forEach(w=>{w.x=w.a[0]*16;w.y=w.a[1]*16;w.dir='right'});NPC.forEach(n=>{n.home=n.dir;n.hd=n.dir;n.hx=n.x;n.hy=n.y});
 /* you start on the sidewalk lined up with the Graybo's door, since Gray is the first stop */
 const SPAWN=T(36,25);const P={...SPAWN,dir:'up',f:0,ft:0,moving:false};applyDoors();
 let wheelSpin=0,humStep=-1;
@@ -230,7 +229,7 @@ let TMIN=0;
 function flushText(){for(let[s,x,y,col,al,size,ol]of TQ){size=Math.max(size,TMIN);X.font=`${size*SC}px "Press Start 2P",monospace`;X.textAlign=al;X.textBaseline='alphabetic';
   if(ol){X.lineJoin='round';X.lineWidth=size*SC*.42;X.strokeStyle='#0B1418';X.strokeText(s,x*SC,y*SC)}else{X.fillStyle='#000a';X.fillText(s,x*SC+2,y*SC+2)}X.fillStyle=col;X.fillText(s,x*SC,y*SC)}TQ=[];X.textAlign='left'}
 const plate=(x,y,w,h,col='#000b')=>{X.fillStyle=col;X.fillRect(x*SC,y*SC,w*SC,h*SC)};
-const shakeOn=()=>{X.save();if(shake>0&&!CALM){X.fillStyle='#000';X.fillRect(0,0,960,540);X.translate(Math.round(rnd(-2,2))*SC,Math.round(rnd(-2,2))*SC)}},shakeOff=()=>X.restore();
+const shakeOn=()=>{X.save();if(shake>0&&!CALM){X.fillStyle='#000';X.fillRect(0,0,SWd(),SHd());X.translate(Math.round(rnd(-2,2))*SC,Math.round(rnd(-2,2))*SC)}},shakeOff=()=>X.restore();
 let parts=[],floats=[];
 const burst=(x,y,n,cols,sp=40)=>{for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(sp*.3,sp);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,life:rnd(.3,.7),col:cols[i%cols.length]})}};
 /* pop-up words: gold for good, pink for bad, outlined, a short drift up */
@@ -280,6 +279,17 @@ function dlgUpdate(dt){const full=D.cur.text,el=$('dlg').querySelector('.txt');i
 
 let revQ=[],revT=0;
 function give(id,after){if(has(id)){after&&after();return}S.owned.push(id);save();revQ.push({id,after});if(mode!=='reveal'&&mode!=='dlg')showReveal()}
+/* Rewards are decided from the save, never from a moment. Anything earned and not yet in the binder (the page was closed
+   while a hand-over line was on screen, say) is handed over the next time you are standing in the world. */
+const WON={wonBreak:4,wonRush:27,wonPutt:9,wonHoop:28,wonBowl:29};
+function settle(){const f=S.flags;
+ for(const k in WON)if(f[k]&&!has(WON[k])){give(WON[k]);return true}
+ /* the third server you meet hands over the Floor Crew card, so it never just appears */
+ if(!has(32)&&[0,1,2].every(i=>f['srv'+i])){const sv=SERVERS.slice().sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];LOOK._t=sv.L;talk([['Server',"Hold on. The floor crew signed one of these for you. Don't spill on it."]],()=>give(32),'_t');return true}
+ if(gibN1()>=GIBLETS.filter(g=>!g.lv).length&&!hasChase('C4')&&CARD.C4){giveChase('C4');return true}
+ if(LEVELS&&f.lv2){if(f.wonPack&&!has(34)){give(34);return true}if(countL(2)===TOTAL2-1&&!has(COMPLETE2)){give(COMPLETE2);return true}if(has(COMPLETE2)&&!f.done2){f.done2=1;save()}}
+ /* TODO (Levels 2 and 3, same idea): the glow stick after card 41, and the giblets sender, casefresh, wager, lucky and photobomb, are still given at one moment only */
+ return false}
 /* secret chase cards live in their own list: they never touch the 33 or the clock */
 function giveChase(id,after){if(hasChase(id)){after&&after();return}S.chase=S.chase||[];S.chase.push(id);save();revQ.push({id,after,chase:1});if(mode!=='reveal'&&mode!=='dlg')showReveal()}
 /* every card arrives as a sealed pack: it wobbles, the top tears off, the pack slides away and the card is left standing */
@@ -383,11 +393,12 @@ function worldUpdate(dt){
  /* story beats: Glitch flickers past at 8, 16 and 24 cards; at 32 the crew moves out to the patio */
  glitchUpdate(dt);if(mode!=='world')return;
  if(LEVELS&&lv3Tick())return;
- if(!GLITCH&&!beatDue&&mode==='world'){const tier=[8,16,24].filter(n=>count()>=n).length;if(tier>(S.flags.glitchBeat||0)){S.flags.glitchBeat=tier;save();glitchBeat(tier)}}
+ if(settle())return;
+ if(GLITCHY&&!GLITCH&&!beatDue&&mode==='world'){const tier=[8,16,24].filter(n=>count()>=n).length;if(tier>(S.flags.glitchBeat||0)){S.flags.glitchBeat=tier;save();glitchBeat(tier)}}
  {const fp=finalePhase();if(fp||finPlaced){finPlaced=fp;for(const n of NPC){const sp=FIN_CREW[n.id];if(!sp)continue;if(fp){n.x=sp.x;n.y=sp.y;n.home='right'}else{n.x=n.hx;n.y=n.hy;n.home=n.id==='duke'?'left':'down'}}}
   if(fp&&!FIN&&mode==='world'&&Math.hypot(P.x-FIN_SPOT.x,P.y-FIN_SPOT.y)<64){startFinale();return}}
  /* after the binder: Glitch hums a little tune inside the old cabinet */
- if(S.flags.doneShown&&!hasChase('C3')){const ac=OBJ.find(o=>o.id==='arcade'),d=Math.hypot(ac.x-P.x,ac.y-P.y);if(d<90){const st=(tm*4|0);if(st!==humStep){humStep=st;const n=[72,76,79,84,79,76,74,0][st%8];if(n)beep(hz(n),.12,'triangle',.022*(1-d/90))}}}
+ if(GLITCHY&&S.flags.doneShown&&!hasChase('C3')){const ac=OBJ.find(o=>o.id==='arcade'),d=Math.hypot(ac.x-P.x,ac.y-P.y);if(d<90){const st=(tm*4|0);if(st!==humStep){humStep=st;const n=[72,76,79,84,79,76,74,0][st%8];if(n)beep(hz(n),.12,'triangle',.022*(1-d/90))}}}
  S.px=Math.round(P.x);S.py=Math.round(P.y);
  let vx=(keys.right?1:0)-(keys.left?1:0),vy=(keys.down?1:0)-(keys.up?1:0);
  P.moving=!!(vx||vy);if(vx&&vy){vx*=.707;vy*=.707}
@@ -401,9 +412,7 @@ function worldUpdate(dt){
  for(const w of WALK){const ax=w.a[0]*16,ay=w.a[1]*16,bx=w.b[0]*16,by=w.b[1]*16,ph=w.t%2,u=ph<1?ph:2-ph,nx=ax+(bx-ax)*u,ny=ay+(by-ay)*u;w.dir=(ph<1)===(bx>ax)?'right':'left';w.stop=Math.hypot(nx-P.x,ny-P.y)<20;if(!w.stop)w.t+=dt*w.sp;w.x=nx;w.y=ny}
  for(const s of SERVERS){const near=Math.hypot(s.x-P.x,s.y-P.y);s.stop=near<22;if(!s.stop){const t=s.path[s.k],tx=t[0]*16,ty=t[1]*16,dx=tx-s.x,dy=ty-s.y,dd=Math.hypot(dx,dy),st=s.sp*dt;if(dd<=st){s.x=tx;s.y=ty;s.k=(s.k+1)%s.path.length}else{s.x+=dx/dd*st;s.y+=dy/dd*st;s.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}}
   if(s.stop){const dx=P.x-s.x,dy=P.y-s.y;s.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}
-  if(near<34&&!S.flags['srv'+s.i]){S.flags['srv'+s.i]=1;save();if(!has(32)&&[0,1,2].every(i=>S.flags['srv'+i]))S.flags.srvPending=s.i+1}}
- /* the third server you pass stops and hands over the Floor Crew card, so it never just appears */
- if(S.flags.srvPending&&mode==='world'&&!has(32)&&!hold){const sv=SERVERS[(S.flags.srvPending-1)%3];S.flags.srvPending=0;LOOK._t=sv.L;talk([['Server',"Card collector, right? The floor crew signed one for you. Don't spill on it."]],()=>give(32),'_t');return}
+  if(near<34&&!S.flags['srv'+s.i]){S.flags['srv'+s.i]=1;save()}}
  for(const t of TALKERS)t.close=Math.hypot(P.x-t.x,P.y-t.y)<(t.amb?30:40);
  for(const n of STAND){if(!n.home)n.home=n.dir;const dx=P.x-n.x,dy=P.y-n.y;n.dir=n.close?(Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')):n.home}
  for(const n of NPC){const dx=P.x-n.x,dy=P.y-n.y;n.close=Math.hypot(dx,dy)<46&&(!n.back||S.flags.backOpen);n.dir=n.close&&n.id!=='duffy'?(Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')):n.home}
@@ -441,8 +450,8 @@ function drawTron(cx,cy){const T=TRON,x=(T.x-cx)*SC,y=(T.y-cy)*SC,w=T.w*SC,h=T.h
  X.fillStyle='#8a4b22';X.beginPath();X.ellipse(x+w*ball+17,y+h*.5+2,4.6,2.8,-.4,0,7);X.fill();
  if(UPRIGHT){X.fillStyle='#000c';X.fillRect(x+8,y+h-38,w*.55,30);X.fillStyle='#D9432E';X.fillRect(x+8,y+h-38,8,30);X.font='20px "Press Start 2P",monospace';X.fillStyle='#fff';X.fillText('14 - 10',x+24,y+h-14)}else{X.fillStyle='#000c';X.fillRect(x+8,y+h-34,w*.5,24);X.fillStyle='#D9432E';X.fillRect(x+8,y+h-34,8,24);X.font='12px "Press Start 2P",monospace';X.fillStyle='#fff';X.fillText('HOME 14  AWAY 10',x+24,y+h-17)}
  /* finale: the big screen flips through your binder, page by page */
- if(FIN){X.fillStyle='#0b0d12';X.fillRect(x,y,w,h);if(UPRIGHT&&FIN.t>.4&&!FIN.hi);else{const ids=S.owned.filter(i=>i!==COMPLETE),k=Math.floor(FIN.t*2.5);X.imageSmoothingEnabled=true;for(const j of[-1,1,0]){const id=ids[((k+j)%ids.length+ids.length)%ids.length],th=cardThumb(id),ch=h*(j?.74:.96),cw=ch*5/7,fl=j?1:Math.abs(Math.cos(((FIN.t*2.5)%1)*Math.PI*.5)),cx0=x+w/2+j*w*.33-cw*fl/2,cy0=y+(h-ch)/2;X.globalAlpha=j?.5:1;X.drawImage(th,cx0,cy0,cw*fl,ch)}X.globalAlpha=1}
-  if(FIN.hi){X.fillStyle='#000c';X.fillRect(x,y+h*.3,w,h*.4);X.font=(UPRIGHT?'18px':'14px')+' "Press Start 2P",monospace';X.textAlign='center';X.fillStyle=Math.sin(tm*10)>0?'#F0C75E':'#7ef0ff';X.fillText('NEW HIGH SCORE',x+w/2,y+h*.47);X.fillStyle='#fff';X.fillText('GLITCH',x+w/2,y+h*.64);X.textAlign='left'}}
+ if(FIN){X.fillStyle='#0b0d12';X.fillRect(x,y,w,h);if(UPRIGHT&&FIN.ph!=='scene'&&FIN.t>.4&&!FIN.hi);else{const ids=S.owned.filter(i=>i!==COMPLETE),k=Math.floor(FIN.t*2.5);X.imageSmoothingEnabled=true;for(const j of[-1,1,0]){const id=ids[((k+j)%ids.length+ids.length)%ids.length],th=cardThumb(id),ch=h*(j?.74:.96),cw=ch*5/7,fl=j?1:Math.abs(Math.cos(((FIN.t*2.5)%1)*Math.PI*.5)),cx0=x+w/2+j*w*.33-cw*fl/2,cy0=y+(h-ch)/2;X.globalAlpha=j?.5:1;X.drawImage(th,cx0,cy0,cw*fl,ch)}X.globalAlpha=1}
+  if(FIN.hi){X.fillStyle='#000c';X.fillRect(x,y+h*.3,w,h*.4);X.font=(UPRIGHT?'18px':'14px')+' "Press Start 2P",monospace';X.textAlign='center';X.fillStyle=Math.sin(tm*10)>0?'#F0C75E':'#7ef0ff';X.fillText(GLITCHY?'NEW HIGH SCORE':'HOUSE SET',x+w/2,y+h*.47);X.fillStyle='#fff';X.fillText(GLITCHY?'GLITCH':TOTAL+' OF '+TOTAL,x+w/2,y+h*.64);X.textAlign='left'}}
  const g=X.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#ffffff26');g.addColorStop(.45,'#ffffff00');X.fillStyle=g;X.fillRect(x,y,w,h);
  X.font=(UPRIGHT?'20px':'13px')+' "Press Start 2P",monospace';X.textAlign='center';X.fillStyle='#F0C75E';X.fillText(FIN?'YOUR BINDER':'PARLAYTRON',x+w/2,y+h+(UPRIGHT?21:19));X.textAlign='left'}
 function drawPergola(cx,cy){const x0=(17*16+2-cx)*SC,x1=(30*16-2-cx)*SC,y0=(23*16-10-cy)*SC,y1=(26*16+8-cy)*SC;if(x1<0||x0>SWd()||y0>SHd()+20||y1<-40)return;
@@ -465,7 +474,7 @@ function drawMark(t,m,lift){const x=t.x+8,y=t.y-(NPC.includes(t)?26:23)-(lift||0
 function worldDraw(){objT-=fdt;if(objT<=0||!OB){OB=objective();objT=.35}
  // camera eases toward the player and looks a little ahead of where you are heading
  const dv={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[P.dir],k=1-Math.exp(-fdt*3);cam.lx+=((P.moving?dv[0]*14:0)-cam.lx)*k;cam.ly+=((P.moving?dv[1]*10:0)-cam.ly)*k;
- const fo=FIN?{x:7.5*16,y:23.6*16}:CRED?{x:cam.x+GW/2,y:Math.max(24*16,CRED_Y+48-GH/2)}:LEVELS&&CUT.on&&CUT.cam?{x:CUT.cam.x+8,y:CUT.cam.y-4}:null,tx=clamp(fo?fo.x-GW/2:P.x+8-GW/2+cam.lx,0,MW*TS-GW),ty=clamp(fo?fo.y-GH/2:P.y+4-GH/2+cam.ly-8,-TOPM,MH*TS-GH),kc=cam.snap?1:1-Math.exp(-fdt*(fo?3:9));cam.x+=(tx-cam.x)*kc;cam.y+=(ty-cam.y)*kc;cam.snap=false;
+ const fo=FIN?{x:7.5*16,y:23.6*16}:CRED?{x:cam.x+GW/2,y:Math.max(24*16,CRED_Y+48-GH/2)}:CUT.on&&CUT.cam?{x:CUT.cam.x+8,y:CUT.cam.y-4}:null,tx=clamp(fo?fo.x-GW/2:P.x+8-GW/2+cam.lx,0,MW*TS-GW),ty=clamp(fo?fo.y-GH/2:P.y+4-GH/2+cam.ly-8,-TOPM,MH*TS-GH),kc=cam.snap?1:1-Math.exp(-fdt*(fo?3:9));cam.x+=(tx-cam.x)*kc;cam.y+=(ty-cam.y)*kc;cam.snap=false;
  const cx=Math.round(cam.x*Q)/Q,cy=Math.round(cam.y*Q)/Q;
  if(cy<0){X.fillStyle='#131015';X.fillRect(0,0,SWd(),-cy*SC+2)}lowOn();X.translate(-cx,-cy);drawBG(cx,cy);
  if(S.flags.pete)for(const p of PINS)if(!S.flags['pin'+p.i]){const y=p.y-Math.sin(tm*4+p.x)-1;ell(X,p.x+8,p.y+14,4.4,1.5,'rgba(0,0,0,.28)');pinShape(X,p.x+8,y+13.5,.72,Math.sin(tm*2+p.x)*.06)}
@@ -483,13 +492,13 @@ function worldDraw(){objT-=fdt;if(objT<=0||!OB){OB=objective();objT=.35}
  /* the prize wheel spins for real */
  {const wx=57*16+9,wy=6*16+15;if(Math.abs(wx-cam.x-GW/2)<GW){ell(X,wx,wy,9,9,'#17181b');for(let k=0;k<8;k++){X.fillStyle=GB[k];X.beginPath();X.moveTo(wx,wy);X.arc(wx,wy,8,k*Math.PI/4+wheelAng,(k+1)*Math.PI/4+wheelAng);X.fill()}ell(X,wx,wy,1.5,1.5,'#fff');R(X,wx-1,wy-11,3,4,'#D9432E')}}
  /* after the binder is done: Glitch is home in the old arcade cabinet, and the screen glows */
- if(S.flags.doneShown&&!hasChase('C3')){const ac=OBJ.find(o=>o.id==='arcade');X.globalCompositeOperation='lighter';glowW(ac.x+8,ac.y-6,16+Math.sin(tm*3)*3,'126,240,255',.35);X.globalCompositeOperation='source-over'}
+ if(GLITCHY&&S.flags.doneShown&&!hasChase('C3')){const ac=OBJ.find(o=>o.id==='arcade');X.globalCompositeOperation='lighter';glowW(ac.x+8,ac.y-6,16+Math.sin(tm*3)*3,'126,240,255',.35);X.globalCompositeOperation='source-over'}
  coinsDraw();
  const all=AMB.map(a=>({...a,amb:1})).concat(SEATOV,WALK.map(w=>({L:w.L,x:w.x,y:w.y,dir:w.dir,f:w.stop?0:(tm*7|0)})),SERVERS.map(s=>({L:s.L,x:s.x,y:s.y,dir:s.dir,f:s.stop?0:(tm*7|0)})),STAND.map(s=>({L:s.L,x:s.x,y:s.y,dir:s.dir,f:0})),NPC.map(n=>({L:LOOK[n.id],x:n.x,y:n.y-(n.hop||0),dir:n.dir,f:n.cf||0,npc:n})),[{L:LOOK.player,x:P.x,y:P.y-(P.hop||0),dir:P.dir,f:P.moving?P.f+1:0}],LEVELS?lv3People():[]).sort((a,b)=>a.y-b.y);
  for(const n of NPC)npcFx(n);
  sparks();
  /* a gold ! over the current NEXT target only; a small bubble over anyone close who has something new */
- const csOn=LEVELS&&CUT.on;
+ const csOn=CUT.on;
  for(const t of NPC.concat(OBJ)){const m=csOn||mark(t.id)!=='!'?'':OB&&OB.t===t?'!':(t.close||t===near)?'.':'';if(m&&Math.abs(t.x-P.x)<200&&Math.abs(t.y-P.y)<120)drawMark(t.id==='tron'?{x:TRON.x+TRON.w+8,y:t.y-2}:t,m,t===near||t.close?10:0)}
  for(const t of TALKERS)if(t.close&&mode==='world')drawMark(t,'.',t.L.kid?-6:t.amb?-2:2);
  if(LEVELS){lv3Marks();lv2Draw();lv3Draw()}
@@ -497,7 +506,7 @@ function worldDraw(){objT-=fdt;if(objT<=0||!OB){OB=objective();objT=.35}
  for(const g of GSPOTS)if(!hasGib(g.gib)&&lvOpen(GIB[g.gib].lv)&&Math.abs(g.x-P.x)<220&&Math.abs(g.y-P.y)<160){const u=tm*3+g.x,x=g.x+8,y=g.y+2+Math.sin(u)*1.5;star4(X,x,y,1.6+Math.sin(u*1.7)*.8,'#F2C230');star4(X,x+5,y+4,.9+Math.cos(u)*.5,'#ef66a8')}
  finaleDraw(cx,cy);
  lowOff();
- for(const e of all){if(CRED&&!e.ov&&(e.y>27.5*16||e.L===LOOK.player))continue;if(e.ov){if(e.px-cx>-64&&e.px-cx<VW+16){lowOn();X.translate(-cx,-cy);SEATBACK[e.ov](X,e.px,e.py,e.w);lowOff()}continue}const sx=(e.x+8-cx)*SC;if(sx<-40||sx>SWd()+40)continue;const still=!(e.f>0),o={blink:(tm+e.x*.37)%3.7<.13,breath:still&&Math.sin(tm*2.4+e.x)>0,talk:mode==='dlg'&&(e.npc?D.por===e.npc.id:D.por==='_t'&&LOOK._t===e.L)&&D.cur&&D.shown<D.cur.text.length&&Math.sin(tm*20)>0};
+ for(const e of all){if(CRED&&!e.ov&&(e.y>27.5*16||e.L===LOOK.player))continue;if(e.ov){if(e.px-cx>-64&&e.px-cx<GW+16){lowOn();X.translate(-cx,-cy);SEATBACK[e.ov](X,e.px,e.py,e.w);lowOff()}continue}const sx=(e.x+8-cx)*SC;if(sx<-40||sx>SWd()+40)continue;const still=!(e.f>0),o={blink:(tm+e.x*.37)%3.7<.13,breath:still&&Math.sin(tm*2.4+e.x)>0,talk:mode==='dlg'&&(e.npc?D.por===e.npc.id:D.por==='_t'&&LOOK._t===e.L)&&D.cur&&D.shown<D.cur.text.length&&Math.sin(tm*20)>0};
   if(e.amb){if(e.legs)o.sit=1;drawHD(X,e.L,sx,(e.y+16-cy)*SC,e.dir,0,e.legs?2:1,o)}else drawHD(X,e.L,sx,(e.y+15-cy)*SC,e.dir,e.f||0,0,o)}
  if(hold){const hc=CARD[hold.id],r=RAR[hc.r],x=(P.x+8-cx)*SC,y=(P.y-22-cy)*SC-Math.sin(Math.min(1,(.95-hold.t)*4)*1.57)*18;X.globalCompositeOperation='lighter';glow(x,y,70,'255,220,120',.5);X.globalCompositeOperation='source-over';const th=cardThumb(hold.id);X.imageSmoothingEnabled=true;X.drawImage(th,x-26,y-36,52,73)}
  /* the day goes by as the binder fills: late afternoon, game time, then night under the lights */
@@ -518,17 +527,17 @@ function worldDraw(){objT-=fdt;if(objT<=0||!OB){OB=objective();objT=.35}
  drawPergola(cx,cy);
  // name tags for the people you can talk to
  {/* name tags: the person you're facing, plus anyone close with a gold !; tags that would overlap stack upward */
-  const ns=UPRIGHT?Math.max(6,TMINW):5,placed=[];for(const n of NPC){if(csOn||!(n===near||(n.close&&mark(n.id)==='!')))continue;if(n.back&&!S.flags.backOpen)continue;const w=n.n.length*ns+6;let x=n.x+8-cx,y=n.y-22-cy;
+  const ns=Math.max(UPRIGHT?6:5,TMINW),placed=[];for(const n of NPC){if(csOn||!(n===near||(n.close&&mark(n.id)==='!')))continue;if(n.back&&!S.flags.backOpen)continue;const w=n.n.length*ns+6;let x=n.x+8-cx,y=n.y-22-cy;
   for(let k=0;k<3;k++){if(placed.some(p=>Math.abs(p.x-x)<(p.w+w)/2&&Math.abs(p.y-y)<ns+4))y-=ns+5;else break}placed.push({x,y,w});plate(x-w/2-.7,y-ns-2.7,w+1.4,ns+5.4,'#0B1418');plate(x-w/2,y-ns-2,w,ns+4,n.x<35*16?TEAM.p:TEAM.g);txt(n.n.toUpperCase(),x,y,'#fff','center',ns)}}
  for(const f of floats)TQ.push([f.s,f.x-cx,f.y-cy,f.col,'center',8,1]);
- if(FIN||CRED){finaleText(cx,cy);flushText();if(LEVELS)lv3Overlay(cx,cy);return}
+ if(FIN||CRED){finaleText(cx,cy);flushText();lv3Overlay(cx,cy);return}
  // HUD: just the gold arrow and the A prompt. Cards, giblets and NEXT live in the console's LCD strip (or the top bar on a short computer window).
  const u=SC/CPW,hb=UPRIGHT||LANDF?0:HUDH;
  if(mode==='world'&&OB&&OB.t){const top=(hb+16)*u,bot=SHd()-(near?54:16)*u,tx=(OB.t.x+8-cx)*SC,ty=(OB.t.y+4-cy)*SC,on=tx>36*u&&tx<SWd()-36*u&&ty>top&&ty<bot,bob=((tm*4|0)%2)*2*u;
   if(!on){const ax0=SWd()/2,ay0=(top+bot)/2,a=Math.atan2(ty-ay0,tx-ax0),r=Math.min((SWd()/2-18*u)/Math.abs(Math.cos(a)||1e-6),((bot-top)/2)/Math.abs(Math.sin(a)||1e-6))-bob;let px=ax0+Math.cos(a)*r,py=ay0+Math.sin(a)*r;
    chevron(px,py,a,u)}
   else if(OB.soft)chevron(tx,ty-(OB.t.lines?96:62)-bob,Math.PI/2,u)}
-if(LEVELS){flushText();lv3Overlay(cx,cy)}
+if(LEVELS||CUT.on||CONF.length){flushText();lv3Overlay(cx,cy)}
  if(near&&mode==='world')chipWant=near.lines?'TALK TO THE '+near.role.toUpperCase():NPC.includes(near)?'TALK TO '+near.n.toUpperCase():near.n.toUpperCase();
  flushText()}
 /* the gold objective arrow: a chunky dart with a dark outline */
@@ -711,9 +720,9 @@ function bowlDraw(){const s=scene;lowOn();
    and a footer with the one instruction. When the game ends the result box sits over the stage and the footer hides.
    The header, footer and result box are page elements over the canvas (#mg), so their type stays crisp. */
 let overP=null,mgLast='',mgLogo=0;
-/* held upright each mini-game shows only the part of its stage that matters, so it can be drawn bigger: [left edge, width] in stage pixels */
+/* on an upright console (or a narrow sideways screen) each mini-game shows only the part of its stage that matters, so it can be drawn bigger: [left edge, width] in stage pixels */
 const CROP={bowl:[65,190],hoop:[40,240],break:[70,250],rush:[30,270],...CROP_L};
-const stageFit=()=>{const c=(UPRIGHT&&scene&&CROP[scene.k])||[0,VW],ht=(UPRIGHT?56:30)/CPW,hb=(UPRIGHT?34:24)/CPW,k=Math.min(GW/c[1],(GH-ht-hb)/VH),h=VH*k;return{k,ox:(GW-c[1]*k)/2-c[0]*k,oy:ht+Math.max(0,(GH-ht-hb-h)/2),cx:c[0],cw:c[1],ht,hb}};
+const stageFit=()=>{const c=((UPRIGHT||GW<312)&&scene&&CROP[scene.k])||[0,VW],ht=(UPRIGHT?56:30)/CPW,hb=(UPRIGHT?34:24)/CPW,k=Math.min(GW/c[1],(GH-ht-hb)/VH),h=VH*k;return{k,ox:(GW-c[1]*k)/2-c[0]*k,oy:ht+Math.max(0,(GH-ht-hb-h)/2),cx:c[0],cw:c[1],ht,hb}};
 const heartSVG='<svg viewBox="0 0 7 6" width="14" height="12" shape-rendering="crispEdges"><path fill="#E5629E" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/></svg>';
 const hearts=n=>n>0?heartSVG.repeat(n):'OUT';
 /* Parlay-side games get Parlay red, the break studio gets Graybo's pink */
@@ -740,13 +749,15 @@ const SCN={break:[breakUpdate,breakDraw],rush:[rushUpdate,rushDraw],putt:[puttUp
 /* ---------- loop ---------- */
 let last=performance.now();
 function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(document.hidden)return;tm+=dt;fdt=dt;
- /* the run clock: counts play time from a new game until the binder is complete */
- if(S.t!=null&&S.sec==null&&!boardOpen&&mode!=='title'&&mode!=='done'){S.t+=dt;if((clockSave+=dt)>12){clockSave=0;save()}}
+ /* the run clock: counts play time from a new game until the finale starts. It stops on the title, pause, binder, leaderboard and done screens. */
+ if(S.t!=null&&S.sec==null&&!boardOpen&&mode!=='title'&&mode!=='done'&&mode!=='binder'&&!(mode==='dlg'&&D.menu)){S.t+=dt;if((clockSave+=dt)>12){clockSave=0;save()}}
  MUS.want=mode==='title'?null:mode==='scene'?(scene&&scene.k==='dj'?null:scene&&scene.k==='week'?'bar':'game'):/PARLAY|BAYS|PUTTING/.test(lastArea)?'bar':/PATIO|LEIGH/.test(lastArea)?'out':'shop';
  {const sc=mode==='scene';$('quit').hidden=!sc;$('fs').style.display=sc&&TOUCH?'none':'';$('home').style.display=mode==='world'?'':'none';$('tools').style.display=mode==='binder'||mode==='reveal'||mode==='done'||mode==='title'||mode==='cut'||mode==='cs'||mode==='trans'||mode==='dlg'?'none':'';document.body.classList.toggle('scene',sc);document.body.classList.toggle('ovl',mode==='dlg'||mode==='reveal'||mode==='binder'||mode==='done'||mode==='title'||mode==='cut'||mode==='cs'||mode==='trans'||boardOpen)}fxUpdate(dt);ovStep(dt);chipWant='';
  if(take('select'))cycleSound();if(take('start'))startPress();
  if(wheelSpin>0){const a0=wheelAng;wheelSpin-=dt;wheelAng+=Math.max(0,wheelSpin)*9*dt;if((a0/(Math.PI/4)|0)!==(wheelAng/(Math.PI/4)|0))beep(1400,.015,'square',.02)}
- if(LEVELS&&CUT.on){csAnim(dt);if(mode==='dlg'&&take('esc'))csSkip()}
+ if(CUT.on){csAnim(dt);if(mode==='dlg'&&take('esc'))csSkip()}
+ /* the ParlayTron keeps flipping through your binder behind the ending */
+ if(FIN&&mode!=='cut')FIN.t+=dt;
  if(mode==='scene'&&take('esc'))quitScene();
  if(mode==='world'&&take('esc'))openMenu();else if(mode==='dlg'&&D.menu&&take('esc'))closeMenu();
  if(mode==='world')worldUpdate(dt);
@@ -770,7 +781,7 @@ let lastNow=0,perfI=0;function loop(now){const d=now-lastNow;lastNow=now;const t
  if(Q>4&&mode!=='title'&&d>0&&d<200){const c=performance.now()-t0;perfN++;perfT+=c;perfI+=d;if(perfN>=90){const cost=perfT/perfN,gap=perfI/perfN;perfN=perfT=perfI=0;if(Q>4&&(cost>9||(gap>30&&cost>3))){QMAX=Q-1;setQ(Q-1)}}}
  requestAnimationFrame(loop)}
 addEventListener('resize',fitQ);document.addEventListener('fullscreenchange',fitQ);document.addEventListener('webkitfullscreenchange',fitQ);if(window.ResizeObserver)new ResizeObserver(fitQ).observe(CV);if(window.matchMedia)try{matchMedia('(resolution: 1dppx)').addEventListener('change',fitQ)}catch(e){}
-function begin(fresh){loadArt();document.body.classList.remove('fin');FIN=null;CRED=null;GLITCH=null;beatDue=0;COINS=[];if(fresh){S={owned:[],flags:{},t:0};save();Object.assign(P,SPAWN);P.dir='up';OB=null;for(const t of TALKERS)t.li=0;for(const k in LI)delete LI[k]}
+function begin(fresh){loadArt();document.body.classList.remove('fin');FIN=null;CRED=null;GLITCH=null;beatDue=0;COINS=[];if(fresh){const o=S;S={owned:[],flags:{},t:0};/* your place on the board and your finisher code stay with this device */if(o.sub||o.code){S.sub=o.sub;S.name=o.name;S.rank=o.rank;S.code=o.code;S.psec=o.psec!=null?o.psec:o.sec}save();Object.assign(P,SPAWN);P.dir='up';OB=null;for(const t of TALKERS)t.li=0;for(const k in LI)delete LI[k]}
  /* CONTINUE picks up where you were standing; if that spot is blocked now, you start at the front entrance */
  else if(S.px!=null){if(!solidAt(S.px+4,S.py+11)&&!solidAt(S.px+12,S.py+15)){P.x=S.px;P.y=S.py}else Object.assign(P,T(35,19))}
  /* a save that already has all 33 (say the phone was locked during the last reveal or the credits) goes straight to the post-game */
@@ -801,22 +812,56 @@ let FIN=null,CRED=null,wheelAng=0;
 const FIN_CREW={gray:T(9.7,24.7),fitz:T(11.1,24.3),duke:T(12.5,24.7)};
 function startFinale(){document.body.classList.add('fin');if(S.t!=null&&S.sec==null){S.sec=Math.max(1,Math.round(S.t))}save();mode='cut';near=null;
  /* you stand in front of the crew, facing them, where the camera can see everybody */
- Object.assign(P,T(11.4,26.55));P.dir='up';P.moving=false;FIN={t:0,ph:'flip'};GLITCH={x:-12,y:24.9*16,vx:0,show:1,fin:1,card:1};COINS=[];$('dlg').classList.remove('on');sfx.swoosh()}
+ Object.assign(P,T(11.4,26.55));P.dir='up';P.moving=false;FIN={t:0,ph:'flip'};GLITCH=GLITCHY?{x:-12,y:24.9*16,vx:0,show:1,fin:1,card:1}:null;COINS=[];$('dlg').classList.remove('on');sfx.swoosh()}
 function finaleTalk(){if(!FIN||FIN.ph!=='flip')return;FIN.ph='talk';
+ const party=()=>{cheer();for(let i=0;i<5;i++)setTimeout(()=>burst(11*16+rnd(-50,50),23*16+rnd(-10,10),24,['#F0C75E','#F067A6','#58C7D8','#F36F21','#fff'],90),i*160);give(COMPLETE,startCredits)},fanfare=()=>{FIN.hi=1;[523,659,784,1047,784,1047,1319].forEach((q,i)=>setTimeout(()=>beep(q,.09,'square',.04),i*70))};
+ /* Level 1 on its own: the ending cutscene (endingL1 below) */
+ if(!GLITCHY){FIN.ph='scene';playCut(END_A,()=>give(COMPLETE,()=>{FIN.ph='scene';playCut(END_B,startCredits)}));return}
  say([['gray','Gray','There it is. Your whole binder, up on the ParlayTron.'],['fitz','Fitz',"And there's Glitch. Holding the last one."],['duke','Duke',"That's the 1 of 1. That's the building."],
-  ['','','Glitch looks at the crowd. Looks at your binder. Then it sets the card down in your hands, very politely.'],()=>{GLITCH.card=0;FIN.hi=1;[523,659,784,1047,784,1047,1319].forEach((q,i)=>setTimeout(()=>beep(q,.09,'square',.04),i*70))},
+  ['','','Glitch looks at the crowd. Looks at your binder. Then it sets the card down in your hands, very politely.'],()=>{GLITCH.card=0;fanfare()},
   ['','','The ParlayTron flashes NEW HIGH SCORE: GLITCH. Glitch does a happy loop and blinks out.'],()=>{GLITCH.vx=-70;GLITCH.dir='left'},
   ['gray','Gray',`Thirty-two in the binder. Glitch never stood a chance.`],['duke','Duke',"It's yours. One of one. Don't trade it to a ghost."]],
-  ()=>{cheer();for(let i=0;i<5;i++)setTimeout(()=>burst(11*16+rnd(-50,50),23*16+rnd(-10,10),24,['#F0C75E','#F067A6','#58C7D8','#F36F21','#fff'],90),i*160);give(COMPLETE,startCredits)})}
+  party)}
+/* ---------- the Level 1 ending (levels off): two short cutscenes on the patio, with the last card handed over between them ----------
+   A: the crew, then the whole building, comes out; Gray hands you the 1 of 1. (card reveal)  B: the ParlayTron, a group photo, and the credits. */
+const END_CROWD=[['jacob',1.2,24.5],['duffy',3,24.5],['cook',4.8,24.5],['host',6.6,24.5],['bart',8.2,24.5],['mac',2.1,25.45],['nate',4,25.45],['evan',5.8,25.45],['garrett',7.6,25.45]];
+const endFanfare=()=>{if(FIN)FIN.hi=1;[523,659,784,1047,784,1047,1319].forEach((q,i)=>setTimeout(()=>beep(q,.09,'square',.04),i*70))};
+const endParty=()=>{cheer();confetti(SWd()/2,SHd()*.2,60);for(let i=0;i<5;i++)setTimeout(()=>burst(11*16+rnd(-50,50),23*16+rnd(-10,10),24,['#F0C75E','#F067A6','#58C7D8','#F36F21','#fff'],90),i*160)};
+const END_A=[['wait',.3],['bars',1],
+ ['say','gray','There it is. Thirty-two cards, back in one binder.'],
+ ['say','fitz','You walked both sides of the building for those.'],
+ ['face','duke','player'],['say','duke',"Hold on. A house set doesn't get finished with just the three of us out here."],
+ ['fade','out',.45],
+ ['fx',()=>{for(const[id,x,y]of END_CROWD){const ac=actor(id);if(!ac)continue;ac.o.x=x*16;ac.o.y=y*16;ac.o.dir='down';ac.keep=1}for(const id of['gray','fitz','duke'])actor(id).keep=1}],
+ ['wait',.25],['fade','in',.6],['emoteall','!'],
+ ['say','',"Word got around. Both sides of the building came out to the patio."],
+ ['hop','duffy'],['say','duffy',"Somebody said there's a binder getting finished out here?"],
+ ['say','mac','Thirty-two? Let me see that binder.'],
+ ['say','bart','Kitchen sent the cook out. That never happens.'],
+ ['face','duke','player'],['say','duke',"One slot left. We kept the last card out here with us. It's the 1 of 1. It's the building."],
+ ['walk','gray',11.4,25.5],['face','gray','down'],['face','player','up'],
+ ['say','','Gray takes a card out of his jacket pocket and sets it in your hands.'],
+ ['fx',endFanfare],['wait',.5]];
+const END_B=[['wait',.2],['bars',1],
+ ['fx',endParty],['hopall'],['emoteall','n'],
+ ['say','',`The ParlayTron flashes HOUSE SET: ${TOTAL} OF ${TOTAL}. The whole patio cheers.`],
+ ['walk','garrett',13,26.6,{sp:90}],['face','garrett','left'],
+ ['say','garrett',"Everybody in. This one's going up tonight."],
+ ['fx',()=>{const c=document.querySelector('#photo3 .ph-cap');if(c)c.innerHTML="THE HOUSE SET, BACK TOGETHER<span>Graybo's Sports Cards x Parlay Bar &amp; Lounge &middot; 3117 W Leigh St</span>";const a=$('ph3save');if(a)a.download="Graybos Quest - The House Set.jpg";$('ph3img').alt='House Set group photo'}],
+ ['faceall','down',['garrett']],['face','player','down'],['wait',.5],['fx',()=>confetti(SWd()/2,SHd()*.12,40)],['wait',.35],['photo'],
+ ['faceall','up',['garrett']],
+ ['say','gray',`${TOTAL} for ${TOTAL}. Come back and see us.`],
+ ['say','duke',"Cards on one side, the game on the other. You know where we are."],
+ ['fade','out',.6]];
 function cheer(){if(muted)return;try{unlock();if(!AC||!MUS.noise)return;const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=MUS.noise;s.loop=true;f.type='bandpass';f.frequency.value=1200;f.Q.value=.6;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.12,AC.currentTime+.15);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+1.8);s.connect(f).connect(g).connect(AC.destination);s.start();s.stop(AC.currentTime+1.9)}catch(e){}[523,659,784,1047,1319,1568].forEach((q,i)=>setTimeout(()=>beep(q,.14,'square',.04),i*80))}
 const CAST_ALL=[['gray','Gray'],['fitz','Fitz'],['duke','Duke'],['nate','Nate'],['evan','Evan'],['mac','Mac'],['garrett','Garrett'],['bart','Tee'],['jacob','Jacob'],['duffy','DJ Duffy'],['host','Host'],['cook','Cook'],['srv','Floor crew'],['coal','Coal'],['fishguts','Fishguts'],['zig','Zig'],['glitch','Glitch'],['player','You']];
-/* with the levels on, Level 1's credits leave out the shipping crew (you meet them in Level 2); the final credits after the Big Game have everybody */
-const CAST=LEVELS?CAST_ALL.filter(c=>!['coal','fishguts','zig'].includes(c[0])):CAST_ALL;
+/* Level 1's credits leave out the shipping crew (their door opens afterwards) and, on its own, Glitch; the final credits after the Big Game have everybody */
+const CAST=CAST_ALL.filter(c=>!['coal','fishguts','zig'].includes(c[0])&&(GLITCHY||c[0]!=='glitch'));
 /* the credits walk along the sidewalk, the one row with nothing on it */
 const CRED_Y=28.2*16,credGap=()=>UPRIGHT?66:56;
-function startCredits(list,final){mode='cut';FIN=null;GLITCH=null;finPlaced=false;for(const n of NPC)if(FIN_CREW[n.id]){n.x=n.hx;n.y=n.hy;n.home=n.id==='duke'?'left':'down'}CRED={t:0,x0:cam.x-20,list:list||CAST,final:!!final};document.body.classList.add('fin');musicOn()}
+function startCredits(list,final){document.body.classList.add('cred');mode='cut';FIN=null;GLITCH=null;finPlaced=false;for(const n of NPC){n.x=n.hx;n.y=n.hy;n.home=n.dir=n.hd;n.cf=0;n.hop=0}CRED={t:0,x0:cam.x-20,list:list||CAST,final:!!final};document.body.classList.add('fin');musicOn()}
 /* Level 1's credits end on the LEVEL 2 UNLOCKED sign (levels on) and then the done screen; the final credits end on LEVEL 3 COMPLETE and hand the building back */
-function endCredits(){if(LEVELS&&!CRED.end){CRED.end=1;CRED.out=3;CUT.banner={a:CRED.final?'LEVEL 3 COMPLETE':'LEVEL 2 UNLOCKED',b:CRED.final?'PARLAY NIGHTS':'BEHIND THE COUNTER',t:0,yo:UPRIGHT?58:38};sfx.pick();return}
+function endCredits(){if(!(LEVELS&&!CRED.end))document.body.classList.remove('cred');if(LEVELS&&!CRED.end){CRED.end=1;CRED.out=3;CUT.banner={a:CRED.final?'LEVEL 3 COMPLETE':'LEVEL 2 UNLOCKED',b:CRED.final?'PARLAY NIGHTS':'BEHIND THE COUNTER',t:0,yo:UPRIGHT?58:38};sfx.pick();return}
  const fin=CRED.final;document.body.classList.remove('fin');CRED=null;cam.snap=true;if(LEVELS)CUT.banner=null;if(fin){mode='world';save();return}if(!LEVELS){S.flags.backOpen=1;applyDoors()}save();showDone()}
 function cutUpdate(dt){if(FIN){FIN.t+=dt;if(GLITCH&&GLITCH.fin&&FIN.ph==='flip'&&FIN.t>1.2)GLITCH.x=Math.min(7*16,GLITCH.x+90*dt);
   if(FIN.ph==='flip'){if((FIN.t*2.5|0)!==FIN.pg){FIN.pg=FIN.t*2.5|0;beep(vary(1200),.02,'square',.02)}if(FIN.t>4||(FIN.t>.6&&take('a')))finaleTalk()}}
@@ -835,6 +880,8 @@ function finaleText(cx,cy){const fs=UPRIGHT?7:5,u=SC/CPW;
   X.fillStyle='#0B1418';X.fillRect(0,0,SWd(),bh*SC);X.fillStyle='#54BECE';X.fillRect(0,bh*SC,SWd(),2*u);
   txt("GRAYBO'S QUEST",6,y1,'#F2C334','left',t1);if(S.sec!=null&&!CRED.final)txt(clock(S.sec),GW-6,y1,'#F4F1E8','right',t1);
   if(UPRIGHT){txt("A PARLAY X GRAYBO'S THING",6,y2,'#F4F1E8','left',fs);txt(CRED.final?'THANKS FOR PLAYING':'3117 W LEIGH ST',6,y3,'#F4F1E8','left',fs)}else txt("A PARLAY X GRAYBO'S THING · 3117 W LEIGH ST",6,y2,'#F4F1E8','left',fs);
+  /* during the credits the SKIP chip sits under the header band, clear of the name tags along the bottom */
+  {const c=$('chip'),ct=Math.round((bh+5)*CPW)+'px';if(c.dataset.ct!==ct){c.dataset.ct=ct;c.style.setProperty('--ct',ct)}}
   if(!CRED.out)chipWant='SKIP'}
  if(FIN&&(FIN.ph==='flip'||FIN.ph==='talk')){
   /* held upright the ParlayTron is small on screen, so a framed close-up of the card it is showing covers it (until it flashes the high score) */
@@ -859,17 +906,19 @@ if(TEST&&LEVELS){const base=()=>({intro:1,metGray:1,pete:1,arcade:1,duke:1,metMa
  $('tj2').onclick=()=>jump(ids(33),base(),43.25,6.4);$('tj3').onclick=()=>jump(ids(39),{...base(),...l2},66.5,8.6);$('tjb').onclick=()=>jump(ids(44),{...base(),...l2,cut2:1,lv3:1,tradeGiven:1},29,18);$('tj3').hidden=$('tjb').hidden=!SCN_INIT.trivia3;$('tjump').hidden=false}
 const LBERR={name:'Pick a different name: 2 to 14 letters or numbers.',email:"That email doesn't look right.",time:"That time couldn't be recorded.",slow:'Too many tries. Wait a bit and try again.',norun:'Finish the binder first.'};
 function boardSide(){const done=count()>=TOTAL,f=$('boardForm'),msg=$('boardYou'),code=$('boardCode');code.hidden=true;f.hidden=true;$('bNameL').style.display='';
+ /* already on the board (S.psec is the time that was posted; it survives a new game) */
+ if(S.sub&&!TEST){const pt=S.psec!=null?S.psec:S.sec,who=`${S.name||'You'} ${S.rank?'ranked #'+S.rank+' when you finished.':'are on the board.'}`;
+  if(S.code){msg.textContent=`${who}${pt!=null?' Time '+clock(pt)+'.':''} Keep your code. It shows you finished the binder.`;code.hidden=false;code.textContent='YOUR FINISHER CODE: '+S.code;return}
+  msg.textContent=`${who} Add your email to get your finisher code.`;f.hidden=false;$('bNameL').style.display='none';$('bSend').textContent='GET MY CODE';return}
  if(!done){msg.textContent=`Collect all ${TOTAL} cards to put your name up here. A new game starts the clock.`;return}
  const t=S.sec!=null?`Your time: ${clock(S.sec)}. The clock runs from New Game until you meet the crew on the patio.${LEVELS?' Levels 2 and 3 are not timed.':''}`:'This save started before the clock was added, so it counts as a finish with no time.';
  if(TEST){msg.textContent=`Binder complete. ${t} This is the test build, so times are not saved here.`;return}
- if(!S.sub){msg.textContent=`Binder complete. ${t}`;f.hidden=false;$('bSend').textContent='SUBMIT';return}
- if(S.code){msg.textContent=`${S.name||'You'} ${S.rank?'ranked #'+S.rank+' when you finished. ':'are on the board. '}${S.sec!=null?'Time '+clock(S.sec)+'.':''}`;code.hidden=false;code.textContent='YOUR FINISHER CODE: '+S.code;return}
- msg.textContent=`${S.name||'You'} ${S.rank?'ranked #'+S.rank+' when you finished.':'are on the board.'} Add your email to get your finisher code.`;f.hidden=false;$('bNameL').style.display='none';$('bSend').textContent='GET MY CODE'}
+ msg.textContent=`Binder complete. ${t}`;f.hidden=false;$('bSend').textContent='SUBMIT'}
 function boardList(){$('boardTotal').textContent='Loading...';$('boardList').innerHTML='';
  rpc('gq_board',{p_level:1,p_limit:10}).then(d=>{$('boardTotal').textContent=d.total===1?'1 binder completed so far.':`${d.total} binders completed so far.`+(d.board.length?' Fastest times:':'');const ol=$('boardList');
   const row=(cells,cls)=>{const li=document.createElement('li');if(cls)li.className=cls;cells.forEach(([c,v])=>{const sp=document.createElement('span');sp.className=c;sp.textContent=v;li.appendChild(sp)});ol.appendChild(li);return li};
   row([['rk','RANK'],['nm','NAME'],['tm','TIME']],'hd');let me=null;
-  for(let i=0;i<10;i++){const r=d.board[i];if(!r){row([['rk',String(i+1).padStart(2,'0')],['nm','---'],['tm','--:--']],'nil');continue}const li=row([['rk',String(i+1).padStart(2,'0')],['nm',r.n],['tm',clock(r.s)]],i<3?'r'+(i+1):'');if(S.sub&&S.name===r.n&&S.sec===r.s){li.classList.add('me');me=li}}
+  for(let i=0;i<10;i++){const r=d.board[i];if(!r){row([['rk',String(i+1).padStart(2,'0')],['nm','---'],['tm','--:--']],'nil');continue}const li=row([['rk',String(i+1).padStart(2,'0')],['nm',r.n],['tm',clock(r.s)]],i<3?'r'+(i+1):'');if(S.sub&&S.name===r.n&&(S.psec!=null?S.psec:S.sec)===r.s){li.classList.add('me');me=li}}
   if(me)try{me.scrollIntoView({block:'nearest'})}catch(e){}})
  .catch(()=>{$('boardTotal').textContent="The leaderboard couldn't be reached. Check your connection and try again."})}
 function openBoard(){placeBoard();boardOpen=true;document.body.classList.add('brd');$('boardMsg').textContent='';$('board').classList.add('on');boardSide();boardList()}
@@ -883,10 +932,10 @@ $('boardForm').onsubmit=e=>{e.preventDefault();if(boardBusy)return;const email=$
  boardBusy=true;m.textContent='Sending...';
  (S.sub?rpc('gq_add_email',{p_device:deviceId(),p_email:email,p_level:1}):rpc('gq_submit_run',{p_name:name,p_seconds:S.sec==null?null:S.sec,p_device:deviceId(),p_email:email||null,p_cards:count(),p_level:1}))
  .then(r=>{boardBusy=false;if(!r.ok){m.textContent=LBERR[r.error]||"That didn't go through. Try again.";return}
-  if(!S.sub){S.sub=1;S.name=r.name;S.rank=r.rank||0}if(r.code)S.code=r.code;save();m.textContent=r.code?"Saved. Your code is tied to your email, and it's kept on this device.":'You are on the board.';sfx.ok();boardSide();boardList()})
+  if(!S.sub){S.sub=1;S.name=r.name;S.rank=r.rank||0;S.psec=S.sec}if(r.code)S.code=r.code;save();m.textContent=r.code?"Saved. Your code is tied to your email, and it's kept on this device.":'You are on the board.';sfx.ok();boardSide();boardList()})
  .catch(()=>{boardBusy=false;m.textContent="Couldn't reach the leaderboard. Check your connection and try again."})};
 /* back to the title screen, after asking. Progress is already saved as you go. */
-function goHome(){save();mode='title';near=null;$('title').classList.add('on');$('cont').hidden=false;$('cont').parentNode.insertBefore($('cont'),$('start'));$('cont').className='btn';$('start').className='btn ghost';$('start').textContent='NEW GAME';wipeAsk=0}
+function goHome(){save();mode='title';near=null;$('title').classList.add('on');$('cont').hidden=false;$('title').classList.add('save');$('cont').parentNode.insertBefore($('cont'),$('start'));$('cont').className='btn';$('start').className='btn ghost';$('start').textContent='NEW GAME';wipeAsk=0}
 const askHome=()=>talk([{who:'',text:'Go back to the home screen? Your cards are saved on this device.',choices:[['Keep playing',null],['Yes, go home',goHome]]}]);
 /* the corner MENU button (sideways phones and computers) opens the same pause menu as the console's MENU button */
 $('home').onclick=()=>{if(mode==='world')openMenu()};
@@ -894,7 +943,9 @@ let wipeAsk=0;$('start').onclick=()=>{if(!$('cont').hidden&&!wipeAsk){wipeAsk=1;
 /* ---------- the console's shell colour, chosen in the pause menu and remembered ---------- */
 /* Graybo's teal is the default. A choice is only saved when the player makes one (title screen or pause menu). */
 const SHELLS=["Graybo's",'Parlay','Classic','Clear'],SHELL_ID=['graybos','parlay','classic','clear'];let shell=0;
-function setShell(i,pick){shell=(i+SHELLS.length)%SHELLS.length;document.body.dataset.shell=SHELL_ID[shell];$('shName').textContent=SHELLS[shell].toUpperCase();if(pick){try{localStorage.setItem('gq-shell2',SHELL_ID[shell])}catch(e){}sfx.blip()}}
+/* the browser bar takes the shell's colour, so the console runs to the top of the phone */
+const SHELL_TC=['#4bbccd','#2c2729','#cfccc2','#7968d2'];
+function setShell(i,pick){shell=(i+SHELLS.length)%SHELLS.length;document.body.dataset.shell=SHELL_ID[shell];{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=SHELL_TC[shell]}$('shName').textContent=SHELLS[shell].toUpperCase();if(pick){try{localStorage.setItem('gq-shell2',SHELL_ID[shell])}catch(e){}sfx.blip()}}
 /* an earlier test build saved 'classic' for everybody on load, so the old key only counts when it holds a real pick */
 {let k=null;try{k=localStorage.getItem('gq-shell2');if(!k){const o=localStorage.getItem('gq-shell');if(o&&o!=='classic')k=o}}catch(e){}setShell(Math.max(0,SHELL_ID.indexOf(k)))}
 $('shPrev').onclick=()=>setShell(shell-1,1);$('shNext').onclick=$('shLab').onclick=()=>setShell(shell+1,1);
@@ -906,7 +957,7 @@ function openMenu(){if(mode!=='world')return;sfx.ok();const t=S.t!=null&&S.sec==
 const closeMenu=()=>{D.q=[];D.menu=0;$('dlg').classList.remove('on');mode='world';sfx.blip()};
 function startPress(){if(booting){bootEnd(true);return}if(boardOpen){closeBoard();return}if(mode==='dlg'&&D.menu){closeMenu();return}
  /* MENU twice skips a cutscene */
- if(LEVELS&&CUT.on&&(mode==='cs'||mode==='dlg')){if(CUT.photo===1)closePhoto();else if(startArm>tm){startArm=0;csSkip()}else{startArm=tm+2.2;sfx.blip()}return}
+ if(CUT.on&&(mode==='cs'||mode==='dlg')){if(CUT.photo===1)closePhoto();else if(startArm>tm){startArm=0;csSkip()}else{startArm=tm+2.2;sfx.blip()}return}
  if(mode==='title'){($('cont').hidden?$('start'):$('cont')).click();return}
  if(mode==='world'){openMenu();return}
  if(mode==='binder'){bigCard?closeBig():closeBinder();return}
@@ -918,7 +969,7 @@ function startPress(){if(booting){bootEnd(true);return}if(boardOpen){closeBoard(
    Held upright it is the console's LCD window; held sideways (or on a short computer window) it is the bar across the top of the screen. */
 let stLast='',stN=-1,stG=-1;
 function statusLine(){if(booting)return['','BOOTING'];if(mode==='title')return boardOpen?['BOARD','FASTEST BINDERS']:['READY',TOUCH?'PRESS A TO START':'PRESS SPACE TO START'];
- if(mode==='scene'&&scene)return[scene.k==='week'?'BOARD':'PLAYING',SHUD[scene.k](scene).t];if(mode==='cs'||(LEVELS&&CUT.on))return['SCENE',startArm>tm?'PRESS MENU AGAIN TO SKIP':TOUCH?'MENU TWICE TO SKIP':'ESC TO SKIP'];if(mode==='trans'&&TR)return['TONIGHT',TR.N.day];if(mode==='binder')return['BINDER','B TO CLOSE'];if(mode==='cut')return['FINALE',CRED?'ROLL CREDITS':'THE CREW, ON THE PATIO'];
+ if(mode==='scene'&&scene)return[scene.k==='week'?'BOARD':'PLAYING',SHUD[scene.k](scene).t];if(mode==='cs'||CUT.on)return['SCENE',startArm>tm?'PRESS MENU AGAIN TO SKIP':TOUCH?'MENU TWICE TO SKIP':'ESC TO SKIP'];if(mode==='trans'&&TR)return['TONIGHT',TR.N.day];if(mode==='binder')return['BINDER','B TO CLOSE'];if(mode==='cut')return['FINALE',CRED?'ROLL CREDITS':'THE CREW, ON THE PATIO'];
  if(mode==='done')return['NICE','BINDER COMPLETE'];if(mode==='reveal'&&revQ[0])return['NEW CARD',CARD[revQ[0].id].n.toUpperCase()];if(mode==='dlg'&&D.menu)return['PAUSED','MENU TO RESUME'];
  if(areaMsg)return[areaMsg.lb,areaMsg.s];return['NEXT',(OB&&OB.s)||'KEEP EXPLORING']}
 function statusUpdate(dt){if(areaMsg&&(areaMsg.t-=dt)<=0)areaMsg=null;const[lab,cn,tot]=levelCount(),n=lab+cn,gn=gibN();
@@ -969,12 +1020,19 @@ function layout(){const port=innerWidth<innerHeight*.9||(!TOUCH&&innerHeight>=62
   GW=clamp(Math.round(w/1.5/2)*2,200,280);GH=Math.round(GW*h/w);h=w*GH/GW;fr.style.width=Math.floor(w)+'px';fr.style.height=Math.floor(h)+'px';
   /* the controls grow with the deck they sit on */
   B.style.setProperty('--u',clamp(Math.min((ctl.clientHeight-plateH)/190,ctl.clientWidth/352),.8,1.45).toFixed(3))}
+ else if(land){/* sideways: the screen takes all the height the body has, and as much width as the grips leave. The view is 180 world pixels tall and as wide as the screen's shape gives. */
+  const sh=$('shell'),bz=$('bezel'),lcd=$('lcd'),n=v=>parseFloat(v)||0,gut=innerWidth<700?108:124;B.style.setProperty('--gut',gut+'px');B.style.removeProperty('--u');
+  const cs=getComputedStyle(sh),bs=getComputedStyle(bz),ls=getComputedStyle(lcd);
+  const aw=sh.clientWidth-n(cs.paddingLeft)-n(cs.paddingRight)-2*gut-n(bs.paddingLeft)-n(bs.paddingRight)-4,ah=sh.clientHeight-n(cs.paddingTop)-n(cs.paddingBottom)-n(bs.paddingTop)-n(bs.paddingBottom)-lcd.offsetHeight-n(ls.marginBottom);
+  let h=ah,w=Math.min(aw,h*1.9);if(w<h*1.42)h=w/1.42;
+  GH=VH;GW=Math.round(VH*w/h/2)*2;fr.style.width=Math.floor(w)+'px';fr.style.height=Math.floor(h)+'px'}
  else{GW=VW;GH=VH;fr.style.width=fr.style.height='';B.style.removeProperty('--u')}
- CPW=(fr.getBoundingClientRect().width||CV.clientWidth||960)/GW;TMINW=port?10/CPW:0;
+ CPW=(fr.getBoundingClientRect().width||CV.clientWidth||960)/GW;TMINW=port||land?10/CPW:0;
  /* --k scales the in-screen type on big screens; .short tightens the overlays on short screens */
  {const sr=$('scr').getBoundingClientRect();B.classList.toggle('short',sr.height<330);B.style.setProperty('--k',clamp(sr.width/420,1,1.8).toFixed(3))}
  setHints();fitQ();placeBoard()}
-addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,120));
+/* phones report their new size a beat after they turn, and Safari's toolbar changes the height without a turn */
+addEventListener('resize',layout);addEventListener('orientationchange',()=>{setTimeout(layout,120);setTimeout(layout,450)});if(window.visualViewport)visualViewport.addEventListener('resize',layout);
 
 /* ---------- boot: the console powers on ----------
    Screen line, the two logos drop in, a chime, then the title. About 3 seconds the first time, about 1.5 for a returning player, and any tap or key skips it.
