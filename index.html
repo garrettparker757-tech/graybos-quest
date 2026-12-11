@@ -118,10 +118,10 @@ body.port #title.save .logos{height:calc(62px*var(--k));margin-bottom:8px}body.p
 #title .row{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:10px;width:min(70%,calc(300px*var(--k)))}
 #title .row .btn:first-child::before{content:'';position:absolute;left:-18px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:8px solid var(--gold);border-right:0;animation:bl 1s steps(2) infinite}
 /* the shell colour picker: arrows either side of the name */
-#shellrow{display:flex;align-items:center;justify-content:center;margin-top:10px}
+#shellrow{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}
 #shellrow button{all:unset;cursor:pointer;height:34px;display:flex;align-items:center;justify-content:center;font:10px/1 'Press Start 2P',monospace;color:var(--crm);white-space:nowrap}
 #shellrow b{font-weight:normal;color:var(--gold);margin-left:6px}
-#shPrev,#shNext{width:44px}#shLab{padding:0 4px}
+#shPrev,#shNext{width:40px;flex:none}#shLab{padding:0 6px;flex:none}
 #shPrev::before,#shNext::before{content:'';border:6px solid transparent}
 #shPrev::before{border-right:8px solid var(--gold);border-left:0}#shNext::before{border-left:8px solid var(--gold);border-right:0}
 #shellrow button:active{transform:translateY(1px)}#shellrow button:focus-visible{outline:2px solid var(--gold)}
@@ -564,7 +564,8 @@ body.land #ctl,body.land #ss{display:contents}
 body.land #plate{display:flex;grid-column:1;grid-row:2;align-items:center;height:20px;margin-bottom:10px}
 body.land .pl-badge{gap:4px;padding:0 6px}body.land .pl-q{font-size:11px;letter-spacing:.2em;margin-right:-.2em}body.land .pl-x{font-size:9px}
 body.land #dpad{grid-column:1;grid-row:3}
-body.land #cSel{grid-column:1;grid-row:4;margin-top:8px}
+/* SOUND and MENU sit up in the top corners, like a handheld's small top buttons, well clear of the D-pad and A/B */
+body.land #cSel{grid-column:1;grid-row:1;align-self:start;margin-top:14px}
 /* A above and to the right of B, each in its own round well, their jobs printed beside them */
 body.land #abx{grid-column:3;grid-row:3;transform:none;width:calc(var(--ab)*2 + 10px);height:calc(var(--ab)*2 + 6px)}
 body.land #abx::before{display:none}
@@ -575,7 +576,7 @@ body.land #abx button span{transform:none}
 body.land #abx #cA{top:0;right:0;left:auto}body.land #abx #cB{top:auto;bottom:0;left:0}
 body.land #abx em{font-size:9px;width:auto;letter-spacing:.12em}
 body.land #abx .la{top:calc(var(--ab) + 11px);right:0;left:auto;width:var(--ab);text-align:center}body.land #abx .lb{top:calc(var(--ab) - 9px);left:0;right:auto;width:var(--ab);text-align:center}
-body.land #cSta{grid-column:3;grid-row:4;margin-top:8px}
+body.land #cSta{grid-column:3;grid-row:1;align-self:start;margin-top:14px}
 body.land #ss button{transform:rotate(-12deg);height:44px}
 body.land #grille{right:max(22px,calc(env(safe-area-inset-right) + 8px));bottom:max(12px,env(safe-area-inset-bottom));gap:5px}body.land #grille i{height:22px;width:4px}
 /* short sideways screens (a phone browser with its toolbar showing): the grips tighten up */

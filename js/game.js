@@ -137,7 +137,7 @@ let doorsDrawn=null;
 const applyDoors=()=>{const o=!!S.flags.backOpen;if(o!==doorsDrawn){doorsDrawn=o;BGC.clear()}for(const y of[14,15])SOL[y][59]=!o};
 const hiddenFound=()=>S.owned.filter(id=>PICK.some(p=>p.id===id)).length;
 load();if(S.owned.length||S.flags.intro){$('cont').hidden=false;$('title').classList.add('save');$('cont').parentNode.insertBefore($('cont'),$('start'));$('cont').className='btn';$('start').className='btn ghost'}
-WALK.forEach(w=>{w.x=w.a[0]*16;w.y=w.a[1]*16;w.dir='right'});NPC.forEach(n=>{n.home=n.dir;n.hd=n.dir;n.hx=n.x;n.hy=n.y});
+const WALK_SP=20;WALK.forEach(w=>{w.x=w.a[0]*16;w.y=w.a[1]*16;w.dir='right'});NPC.forEach(n=>{n.home=n.dir;n.hd=n.dir;n.hx=n.x;n.hy=n.y});
 /* you start on the sidewalk lined up with the Graybo's door, since Gray is the first stop */
 const SPAWN=T(36,25);const P={...SPAWN,dir:'up',f:0,ft:0,moving:false};applyDoors();
 let wheelSpin=0,humStep=-1;
@@ -394,6 +394,7 @@ function worldUpdate(dt){
  glitchUpdate(dt);if(mode!=='world')return;
  if(LEVELS&&lv3Tick())return;
  if(settle())return;
+ if(!LEVELS)storyTick();
  if(GLITCHY&&!GLITCH&&!beatDue&&mode==='world'){const tier=[8,16,24].filter(n=>count()>=n).length;if(tier>(S.flags.glitchBeat||0)){S.flags.glitchBeat=tier;save();glitchBeat(tier)}}
  {const fp=finalePhase();if(fp||finPlaced){finPlaced=fp;for(const n of NPC){const sp=FIN_CREW[n.id];if(!sp)continue;if(fp){n.x=sp.x;n.y=sp.y;n.home='right'}else{n.x=n.hx;n.y=n.hy;n.home=n.id==='duke'?'left':'down'}}}
   if(fp&&!FIN&&mode==='world'&&Math.hypot(P.x-FIN_SPOT.x,P.y-FIN_SPOT.y)<64){startFinale();return}}
@@ -409,10 +410,23 @@ function worldUpdate(dt){
  if(vx){const fx=P.x+8,fy=P.y+13;if(can(fx+vx*sp,fy))P.x+=vx*sp;else if(!vy)for(let o=1;o<=10;o++){if(can(fx+vx*sp,fy-o)&&can(fx,fy-o)){P.y-=Math.min(sp,o);break}if(can(fx+vx*sp,fy+o)&&can(fx,fy+o)){P.y+=Math.min(sp,o);break}}}
  if(vy){const fx=P.x+8,fy=P.y+13;if(can(fx,fy+vy*sp))P.y+=vy*sp;else if(!vx)for(let o=1;o<=10;o++){if(can(fx-o,fy+vy*sp)&&can(fx-o,fy)){P.x-=Math.min(sp,o);break}if(can(fx+o,fy+vy*sp)&&can(fx+o,fy)){P.x+=Math.min(sp,o);break}}}
  if(P.moving){P.ft+=dt;if(P.ft>.12){P.ft=0;P.f++;if(P.f%2===0){parts.push({x:P.x+8+rnd(-2,2),y:P.y+15,vx:rnd(-6,6),vy:-8,life:.25,col:'#00000030'});sfx.step()}}}else{P.f=0;P.ft=0}
- for(const w of WALK){const ax=w.a[0]*16,ay=w.a[1]*16,bx=w.b[0]*16,by=w.b[1]*16,ph=w.t%2,u=ph<1?ph:2-ph,nx=ax+(bx-ax)*u,ny=ay+(by-ay)*u;w.dir=(ph<1)===(bx>ax)?'right':'left';w.stop=Math.hypot(nx-P.x,ny-P.y)<20;if(!w.stop)w.t+=dt*w.sp;w.x=nx;w.y=ny}
- for(const s of SERVERS){const near=Math.hypot(s.x-P.x,s.y-P.y);s.stop=near<22;if(!s.stop){const t=s.path[s.k],tx=t[0]*16,ty=t[1]*16,dx=tx-s.x,dy=ty-s.y,dd=Math.hypot(dx,dy),st=s.sp*dt;if(dd<=st){s.x=tx;s.y=ty;s.k=(s.k+1)%s.path.length}else{s.x+=dx/dd*st;s.y+=dy/dd*st;s.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}}
-  if(s.stop){const dx=P.x-s.x,dy=P.y-s.y;s.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}
-  if(near<34&&!S.flags['srv'+s.i]){S.flags['srv'+s.i]=1;save()}}
+ /* walkers: a steady stroll at one pace, a short pause at each end of their route, legs moving only while they move */
+ for(const w of WALK){const ax=w.a[0]*16,ay=w.a[1]*16,bx=w.b[0]*16,by=w.b[1]*16,len=Math.hypot(bx-ax,by-ay)||1;
+  if(w.pos===undefined){w.pos=(w.t%1)*len;w.d=1;w.wait=0;w.an=0}
+  const near=Math.hypot(w.x-P.x,w.y-P.y)<20;w.stop=near||w.wait>0;
+  if(near){const dx=P.x-w.x,dy=P.y-w.y;w.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}
+  else if(w.wait>0)w.wait-=dt;
+  else{w.pos+=w.d*WALK_SP*dt;w.an+=dt*WALK_SP/4.5;if(w.pos>=len||w.pos<=0){w.pos=clamp(w.pos,0,len);w.d=-w.d;w.wait=1.2+Math.random()*1.6}
+   const ux=(bx-ax)/len*w.d,uy=(by-ay)/len*w.d;w.dir=Math.abs(ux)>=Math.abs(uy)?(ux<0?'left':'right'):(uy<0?'up':'down')}
+  w.x=ax+(bx-ax)*w.pos/len;w.y=ay+(by-ay)*w.pos/len}
+ /* servers: they pause where they turn around (a table, the kitchen pass), face you when you're close, legs move only while they walk */
+ for(const s of SERVERS){const dist=Math.hypot(s.x-P.x,s.y-P.y),near=dist<22;s.an=s.an||0;s.wait=s.wait||0;s.stop=near||s.wait>0;
+  if(near){const dx=P.x-s.x,dy=P.y-s.y;s.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}
+  else if(s.wait>0)s.wait-=dt;
+  else{const t=s.path[s.k],tx=t[0]*16,ty=t[1]*16,dx=tx-s.x,dy=ty-s.y,dd=Math.hypot(dx,dy),st=s.sp*dt;s.an+=dt*s.sp/4.5;
+   if(dd<=st){s.x=tx;s.y=ty;const n=s.path.length,pv=s.path[(s.k-1+n)%n],nx=s.path[(s.k+1)%n];if((t[0]-pv[0])*(nx[0]-t[0])+(t[1]-pv[1])*(nx[1]-t[1])<0)s.wait=1+Math.random()*1.2;s.k=(s.k+1)%n}
+   else{s.x+=dx/dd*st;s.y+=dy/dd*st;s.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}}
+  if(dist<34&&!S.flags['srv'+s.i]){S.flags['srv'+s.i]=1;save()}}
  for(const t of TALKERS)t.close=Math.hypot(P.x-t.x,P.y-t.y)<(t.amb?30:40);
  for(const n of STAND){if(!n.home)n.home=n.dir;const dx=P.x-n.x,dy=P.y-n.y;n.dir=n.close?(Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')):n.home}
  for(const n of NPC){const dx=P.x-n.x,dy=P.y-n.y;n.close=Math.hypot(dx,dy)<46&&(!n.back||S.flags.backOpen);n.dir=n.close&&n.id!=='duffy'?(Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')):n.home}
@@ -448,7 +462,7 @@ function drawTron(cx,cy){const T=TRON,x=(T.x-cx)*SC,y=(T.y-cy)*SC,w=T.w*SC,h=T.h
  X.fillStyle='#e9f5e9';for(let i=1;i<11;i++)X.fillRect(x+i*w/11,y+4,2,h-8);X.fillRect(x+4,y+4,w-8,2);X.fillRect(x+4,y+h-6,w-8,2);
  const ball=.5+.4*Math.sin(tm*.35);for(let k=0;k<10;k++){const side=k<5,px=x+w*(ball+(side?-.05:.05)+.03*Math.sin(tm*1.3+k)+(k%5-2)*.012),py=y+h*(.2+(k%5)*.15+.03*Math.cos(tm*1.1+k));X.fillStyle='#0b0b0d';X.beginPath();X.arc(px,py,5,0,7);X.fill();X.fillStyle=side?'#D9432E':'#f6f6f3';X.beginPath();X.arc(px,py,3.8,0,7);X.fill();X.fillStyle='#ffffff66';X.beginPath();X.arc(px-1.2,py-1.4,1.2,0,7);X.fill()}
  X.fillStyle='#8a4b22';X.beginPath();X.ellipse(x+w*ball+17,y+h*.5+2,4.6,2.8,-.4,0,7);X.fill();
- if(UPRIGHT){X.fillStyle='#000c';X.fillRect(x+8,y+h-38,w*.55,30);X.fillStyle='#D9432E';X.fillRect(x+8,y+h-38,8,30);X.font='20px "Press Start 2P",monospace';X.fillStyle='#fff';X.fillText('14 - 10',x+24,y+h-14)}else{X.fillStyle='#000c';X.fillRect(x+8,y+h-34,w*.5,24);X.fillStyle='#D9432E';X.fillRect(x+8,y+h-34,8,24);X.font='12px "Press Start 2P",monospace';X.fillStyle='#fff';X.fillText('HOME 14  AWAY 10',x+24,y+h-17)}
+ if(UPRIGHT){X.fillStyle='#000c';X.fillRect(x+8,y+h-38,w*.55,30);X.fillStyle='#D9432E';X.fillRect(x+8,y+h-38,8,30);X.font='20px "Press Start 2P",monospace';X.fillStyle='#fff';X.fillText(LEVELS&&count()>=TOTAL?'14 - 10':'SET '+count()+'/'+TOTAL,x+24,y+h-14)}else{X.fillStyle='#000c';X.fillRect(x+8,y+h-34,w*.5,24);X.fillStyle='#D9432E';X.fillRect(x+8,y+h-34,8,24);X.font='12px "Press Start 2P",monospace';X.fillStyle='#fff';X.fillText(LEVELS&&count()>=TOTAL?'HOME 14  AWAY 10':'HOUSE SET '+count()+'/'+TOTAL,x+24,y+h-17)}
  /* finale: the big screen flips through your binder, page by page */
  if(FIN){X.fillStyle='#0b0d12';X.fillRect(x,y,w,h);if(UPRIGHT&&FIN.ph!=='scene'&&FIN.t>.4&&!FIN.hi);else{const ids=S.owned.filter(i=>i!==COMPLETE),k=Math.floor(FIN.t*2.5);X.imageSmoothingEnabled=true;for(const j of[-1,1,0]){const id=ids[((k+j)%ids.length+ids.length)%ids.length],th=cardThumb(id),ch=h*(j?.74:.96),cw=ch*5/7,fl=j?1:Math.abs(Math.cos(((FIN.t*2.5)%1)*Math.PI*.5)),cx0=x+w/2+j*w*.33-cw*fl/2,cy0=y+(h-ch)/2;X.globalAlpha=j?.5:1;X.drawImage(th,cx0,cy0,cw*fl,ch)}X.globalAlpha=1}
   if(FIN.hi){X.fillStyle='#000c';X.fillRect(x,y+h*.3,w,h*.4);X.font=(UPRIGHT?'18px':'14px')+' "Press Start 2P",monospace';X.textAlign='center';X.fillStyle=Math.sin(tm*10)>0?'#F0C75E':'#7ef0ff';X.fillText(GLITCHY?'NEW HIGH SCORE':'HOUSE SET',x+w/2,y+h*.47);X.fillStyle='#fff';X.fillText(GLITCHY?'GLITCH':TOTAL+' OF '+TOTAL,x+w/2,y+h*.64);X.textAlign='left'}}
@@ -494,7 +508,7 @@ function worldDraw(){objT-=fdt;if(objT<=0||!OB){OB=objective();objT=.35}
  /* after the binder is done: Glitch is home in the old arcade cabinet, and the screen glows */
  if(GLITCHY&&S.flags.doneShown&&!hasChase('C3')){const ac=OBJ.find(o=>o.id==='arcade');X.globalCompositeOperation='lighter';glowW(ac.x+8,ac.y-6,16+Math.sin(tm*3)*3,'126,240,255',.35);X.globalCompositeOperation='source-over'}
  coinsDraw();
- const all=AMB.map(a=>({...a,amb:1})).concat(SEATOV,WALK.map(w=>({L:w.L,x:w.x,y:w.y,dir:w.dir,f:w.stop?0:(tm*7|0)})),SERVERS.map(s=>({L:s.L,x:s.x,y:s.y,dir:s.dir,f:s.stop?0:(tm*7|0)})),STAND.map(s=>({L:s.L,x:s.x,y:s.y,dir:s.dir,f:0})),NPC.map(n=>({L:LOOK[n.id],x:n.x,y:n.y-(n.hop||0),dir:n.dir,f:n.cf||0,npc:n})),[{L:LOOK.player,x:P.x,y:P.y-(P.hop||0),dir:P.dir,f:P.moving?P.f+1:0}],LEVELS?lv3People():[]).sort((a,b)=>a.y-b.y);
+ const all=AMB.map(a=>({...a,amb:1})).concat(SEATOV,WALK.map(w=>({L:w.L,x:w.x,y:w.y,dir:w.dir,f:w.stop?0:1+(w.an|0)})),SERVERS.map(s=>({L:s.L,x:s.x,y:s.y,dir:s.dir,f:s.stop?0:1+(s.an|0)})),STAND.map(s=>({L:s.L,x:s.x,y:s.y,dir:s.dir,f:0})),NPC.map(n=>({L:LOOK[n.id],x:n.x,y:n.y-(n.hop||0),dir:n.dir,f:n.cf||0,npc:n})),[{L:LOOK.player,x:P.x,y:P.y-(P.hop||0),dir:P.dir,f:P.moving?P.f+1:0}],LEVELS?lv3People():[]).sort((a,b)=>a.y-b.y);
  for(const n of NPC)npcFx(n);
  sparks();
  /* a gold ! over the current NEXT target only; a small bubble over anyone close who has something new */
@@ -789,7 +803,8 @@ function begin(fresh){loadArt();document.body.classList.remove('fin');FIN=null;C
  if(LEVELS){if(CUT.on)csFinish();TR=null;CONF=[];applyNight()}
  applyDoors();$('title').classList.remove('on');fitQ();stayAwake();mode='world';cam.snap=true;unlock();sfx.ok();musicOn();
  if(!fresh&&count()>=TOTAL&&!S.flags.doneShown){setTimeout(()=>{if(mode==='world')showDone()},400);return}
- if(!S.flags.intro){S.flags.intro=1;save();talk([['',"3117 W Leigh St, Richmond. Parlay Bar & Lounge on the left, Graybo's Sports Cards on the right. The Graybo's door is right in front of you."],['','Find Gray at the counter. '+(UPRIGHT||LANDF?'The NEXT line above the screen':'The NEXT line at the top')+' always says what to do, and the gold arrow and the gold ! show you who to see.']])}}
+ if(S.flags.chap==null){S.flags.chap=fresh?0:[8,16,24].filter(n=>count()>=n).length;save()}
+ if(!S.flags.intro){S.flags.intro=1;save();if(GLITCHY)talk([['',"3117 W Leigh St, Richmond. Parlay Bar & Lounge on the left, Graybo's Sports Cards on the right. The Graybo's door is right in front of you."]]);else playCut(STORY_INTRO(),()=>{})}}
 
 /* ---------- the story: Glitch, the patio finale, the credits ---------- */
 /* chain lines from several speakers, each with their own portrait. Entries are [portrait, name, text] or a function to run between lines. */
@@ -822,6 +837,40 @@ function finaleTalk(){if(!FIN||FIN.ph!=='flip')return;FIN.ph='talk';
   ['','','The ParlayTron flashes NEW HIGH SCORE: GLITCH. Glitch does a happy loop and blinks out.'],()=>{GLITCH.vx=-70;GLITCH.dir='left'},
   ['gray','Gray',`Thirty-two in the binder. Glitch never stood a chance.`],['duke','Duke',"It's yours. One of one. Don't trade it to a ghost."]],
   party)}
+/* ---------- the Level 1 story (levels off): an opening scene, three chapters at 8, 16 and 24 cards, then the patio ending ----------
+   Each chapter cuts away to another part of the building, so the day moves forward wherever you are standing. The ParlayTron keeps count all game. */
+const SETN=()=>count()+' OF '+TOTAL;
+const STORY_INTRO=()=>[['fx',()=>{CUT.fade=1;CUT.fadeTo=1}],['bars',1],['cam',6,22.6,1],
+ ['put','duke',8.4,24.2,'up'],['put','fitz',10.2,24.3,'left'],['wait',.3],
+ ['banner','THE HOUSE SET','3117 W LEIGH ST'],['fade','in',.9],['wait',.6],
+ ['say','duke',`Tonight the house set goes up on the ParlayTron. All ${TOTAL} cards, one binder, both sides of the building.`],
+ ['face','fitz','duke'],['say','fitz',"About that. The binder's empty."],
+ ['face','duke','fitz'],['emote','duke','!'],['say','duke','Empty?'],
+ ['say','fitz','Everybody borrowed one. The bar, the shop, the kitchen, the studio. Nobody put theirs back.'],
+ ['face','duke','down'],['say','duke','Then we need somebody who can walk both sides of this building.'],
+ ['fade','out',.4],['cam',36,23,1],['wait',.2],['fade','in',.5],['emote','player','!'],
+ ['say','',"That's you. Gray is at the Graybo's counter, straight through the door in front of you."],
+ ['say','',(UPRIGHT||LANDF?'The NEXT line above the screen':'The NEXT line at the top')+' always says what to do next. The gold arrow and the gold ! show you who to see.']];
+const STORY_CH=[null,
+ /* 8 cards: afternoon, the bar side fills up */
+ ()=>[['bars',1],['fade','out',.35],['cam',15,13,1],['wait',.15],['banner','CHAPTER 2','THE AFTERNOON CROWD'],['fade','in',.5],['wait',.5],
+  ['face','bart','down'],['say','bart',"Happy hour crowd's coming in. Word is somebody's putting the house set back together."],
+  ['say','bart','Half my regulars already asked if their card is the one you need.'],
+  ['fade','out',.35],['cam',5.5,22,1],['fade','in',.45],['wait',.3],['say','',`Out on the patio, the ParlayTron keeps count. HOUSE SET: ${SETN()}.`],['fade','out',.3],['cam',null,null,1],['fade','in',.35]],
+ /* 16 cards: halfway, back at the counter */
+ ()=>[['bars',1],['fade','out',.35],['cam',43.5,5.5,1],['wait',.15],['banner','CHAPTER 3','HALFWAY'],['fade','in',.5],['wait',.5],
+  ['face','gray','down'],['say','gray',`${count()} cards. Halfway. Fitz said you'd stall out at ten.`],
+  ['face','evan','gray'],['say','evan',"The rest are with people who don't know they've got one. Keep talking to everybody."],
+  ['fade','out',.3],['cam',null,null,1],['fade','in',.35]],
+ /* 24 cards: evening, the patio gets set up */
+ ()=>[['bars',1],['fade','out',.35],['cam',6,22.6,1],['put','duke',7.4,24.3,'up'],['put','fitz',9.6,24.4,'left'],['put','duffy',4.2,24.5,'right'],['wait',.15],
+  ['banner','CHAPTER 4','LIGHTS ON THE PATIO'],['fade','in',.5],['wait',.5],
+  ['say','duke',`${TOTAL-count()} to go. Start setting up out here.`],
+  ['say','fitz',`ParlayTron says ${SETN()}. I'll believe it when the binder's full.`],
+  ['hop','duffy'],['say','duffy','Sound check on the patio. When that last card comes in, this place is going to be loud.'],
+  ['fade','out',.3],['cam',null,null,1],['fade','in',.35]]];
+function storyTick(){if(GLITCHY||FIN||CRED||CUT.on||mode!=='world'||hold||count()>=TOTAL-1)return;const tier=[8,16,24].filter(n=>count()>=n).length;
+ if(tier>(S.flags.chap||0)){S.flags.chap=tier;save();playCut(STORY_CH[tier](),()=>{})}}
 /* ---------- the Level 1 ending (levels off): two short cutscenes on the patio, with the last card handed over between them ----------
    A: the crew, then the whole building, comes out; Gray hands you the 1 of 1. (card reveal)  B: the ParlayTron, a group photo, and the credits. */
 const END_CROWD=[['jacob',1.2,24.5],['duffy',3,24.5],['cook',4.8,24.5],['host',6.6,24.5],['bart',8.2,24.5],['mac',2.1,25.45],['nate',4,25.45],['evan',5.8,25.45],['garrett',7.6,25.45]];

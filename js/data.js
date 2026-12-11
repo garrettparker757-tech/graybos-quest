@@ -277,7 +277,7 @@ function interact(t){if(t.lines){chat(t);return}if(t.back&&!S.flags.backOpen)ret
  if(id==='gray'){
   if(!S.flags.metGray){S.flags.metGray=1;save();gotGiblet('house');const h=hiddenFound();
    const intro=GLITCHY?[['Gray',"Welcome to Graybo's. Parlay's the other half of the building. Bad news: Glitch got into our house set again."],['Gray',`Glitch is a ghost from The Circuit, the arcade that used to be here. It misses having players, so it hides our cards. All ${TOTAL} of them.`]]
-    :[['Gray',"Welcome to Graybo's. Parlay's the other half of the building. Bad news: our house set is all over the place."],['Gray',`Everybody on both sides borrowed a card out of the binder, and nobody put theirs back. All ${TOTAL} of them.`]];
+    :[['Gray',"Welcome to Graybo's. Parlay's the other half of the building. So you heard Duke: the house set binder is empty."],['Gray',`Everybody on both sides borrowed a card out of the binder, and nobody put theirs back. All ${TOTAL} of them.`]];
    if(h>=3){talk([...intro,['Gray',"And you already picked up three on the way in. You've got the eye. Here, this one's mine."],['','Press B anytime to open your binder. The cards are the set. The giblets are the good stuff on the side.']],()=>give(1),'gray');return}
    talk([...intro,['Gray',(h?`You've already got ${h}. `:'')+`Some are loose on the floor. Look for the sparkle. Find ${3-h} ${h?'more ':''}and come back. The others are with the crew and around the building.`],['','Press B anytime to open your binder. The cards are the set. The giblets are the good stuff on the side.']],null,'gray');return}
   if(!has(1)&&hiddenFound()>=3){talk([['Gray',"Three already. You've got the eye. Here, this one's mine."]],()=>give(1),'gray');return}
