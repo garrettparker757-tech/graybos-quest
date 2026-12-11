@@ -1055,7 +1055,8 @@ $('doneShare').onclick=shareCard;$('ph3go').onclick=()=>closePhoto();
    port  the upright console: phones held upright, and computers with room for it
    land  the same hardware held sideways: touch screens that are wider than tall
    else  a plain 16:9 screen for short computer windows (keyboard only) */
-function layout(){const port=innerWidth<innerHeight*.9||(!TOUCH&&innerHeight>=620),land=TOUCH&&!port,fr=$('frame'),B=document.body;
+function layout(){/* a computer with room for it gets the arcade cabinet: the wide screen, keyboard keys on the panel */
+ const desk=!TOUCH&&innerWidth>=900&&innerHeight>=560,port=!desk&&(innerWidth<innerHeight*.9||(!TOUCH&&innerHeight>=620)),land=(TOUCH&&!port)||desk,fr=$('frame'),B=document.body;B.classList.toggle('desk',desk);
  if(port!==UPRIGHT||land!==LANDF){ovEnd();B.classList.remove('swap');void B.offsetWidth;B.classList.add('swap')}B.classList.toggle('port',port);B.classList.toggle('land',land);UPRIGHT=port;LANDF=land;
  if(port){const sh=$('shell'),bz=$('bezel'),ctl=$('ctl'),pl=$('plate'),lcd=$('lcd'),n=v=>parseFloat(v)||0,cs=getComputedStyle(sh),bs=getComputedStyle(bz),ls=getComputedStyle(lcd);
   const innerW=sh.clientWidth-n(cs.paddingLeft)-n(cs.paddingRight)-n(bs.paddingLeft)-n(bs.paddingRight);
@@ -1069,6 +1070,9 @@ function layout(){const port=innerWidth<innerHeight*.9||(!TOUCH&&innerHeight>=62
   GW=clamp(Math.round(w/1.5/2)*2,200,280);GH=Math.round(GW*h/w);h=w*GH/GW;fr.style.width=Math.floor(w)+'px';fr.style.height=Math.floor(h)+'px';
   /* the controls grow with the deck they sit on */
   B.style.setProperty('--u',clamp(Math.min((ctl.clientHeight-plateH)/190,ctl.clientWidth/352),.8,1.45).toFixed(3))}
+ else if(desk){/* the cabinet: marquee, scoreboard strip, the screen, the control panel. The screen takes the height that is left, 1.42 to 1.9 wide. */
+  B.style.removeProperty('--u');const sh=$('shell');let over=sh.offsetHeight-fr.offsetHeight;if(!(over>200&&over<700))over=390;const ah=innerHeight-40-over,aw=Math.min(innerWidth-220,1400);let h=Math.max(260,ah),w=Math.min(aw,h*1.9);if(w<h*1.42)h=w/1.42;
+  GH=VH;GW=Math.round(VH*w/h/2)*2;fr.style.width=Math.floor(w)+'px';fr.style.height=Math.floor(h)+'px';B.style.setProperty('--fw',Math.floor(w)+'px')}
  else if(land){/* sideways: the screen takes all the height the body has, and as much width as the grips leave. The view is 180 world pixels tall and as wide as the screen's shape gives. */
   const sh=$('shell'),bz=$('bezel'),lcd=$('lcd'),n=v=>parseFloat(v)||0,gut=innerWidth<700?108:124;B.style.setProperty('--gut',gut+'px');B.style.removeProperty('--u');
   const cs=getComputedStyle(sh),bs=getComputedStyle(bz),ls=getComputedStyle(lcd);

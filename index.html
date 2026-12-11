@@ -586,6 +586,42 @@ body.swap #shell{animation:swap .28s steps(4,end)}@keyframes swap{from{opacity:0
 @media (prefers-reduced-motion:reduce){body.swap #shell{animation:none}}
 body.land #home,body.land #mute{display:none!important}
 
+
+/* =====================================================================
+   COMPUTER: an arcade cabinet. Lit marquee with the real logos, a scoreboard strip, the wide screen in a black bezel,
+   and a control panel with the keyboard keys printed under each control. The cabinet takes the shell colours.
+   ===================================================================== */
+#keys{display:none}
+body.desk #cab{padding:12px 0;background:radial-gradient(ellipse 55% 45% at 50% 30%,#2a1f4a 0,#120f1e 50%,#07070b 85%),#07070b}
+body.desk #cab::before{content:'';position:fixed;left:-20%;right:-20%;bottom:0;height:40%;pointer-events:none;
+ background:linear-gradient(#07070b,#07070b00 60%),repeating-linear-gradient(90deg,#f067a62e 0 2px,#0000 2px 70px),repeating-linear-gradient(#58c7d82b 0 2px,#0000 2px 46px);transform:perspective(320px) rotateX(58deg);transform-origin:50% 100%}
+body.land.desk #shell{width:calc(var(--fw) + 132px);height:auto;max-height:100%;grid-template-columns:1fr auto 1fr;grid-template-rows:auto auto auto auto;padding:0 0 14px;border-radius:20px 20px 12px 12px;
+ background:linear-gradient(90deg,var(--sh3) 0,var(--sh1) 6%,var(--sh2) 50%,var(--sh1) 94%,var(--sh3) 100%);
+ box-shadow:0 0 0 5px var(--st1),0 0 0 7px #000,0 34px 90px #000d,0 0 140px #f067a61f,inset 0 2px 0 var(--hi),inset 0 -4px 0 var(--lo)}
+body.land.desk #shell::before{display:none}
+body.land.desk #shell::after{content:'';position:relative;top:auto;right:auto;left:auto;width:auto;height:auto;grid-column:2;grid-row:3/5;justify-self:stretch;align-self:stretch;margin:16px -20px 0;border-radius:14px 14px 8px 8px;z-index:0;
+ background:linear-gradient(#20232c,#111318 70%);box-shadow:inset 0 2px 0 #ffffff21,inset 0 -3px 0 #000,0 3px 0 var(--lo),0 0 0 2px #00000066;pointer-events:none}
+body.land.desk #plate{grid-column:1/4;grid-row:1;justify-self:stretch;align-self:stretch;justify-content:center;height:88px;margin:0;border-radius:18px 18px 0 0;
+ background:linear-gradient(#050608,#0d0f14);box-shadow:inset 0 -5px 0 var(--st1),inset 0 -7px 0 #000,inset 0 2px 0 #ffffff1c}
+body.land.desk .pl-badge{gap:16px;height:64px;padding:0 30px;border-radius:10px;background:radial-gradient(ellipse 70% 90% at 50% 50%,var(--sh2) 0,#14161c 78%);
+ box-shadow:0 0 26px color-mix(in srgb,var(--sh2) 55%,transparent),inset 0 0 0 2px #00000080,inset 0 2px 0 #ffffff33}
+body.land.desk .pl-badge img{height:76%}body.land.desk .pl-badge img+.pl-x+img{height:58%}body.land.desk .pl-x{font-size:15px;color:#e9edf5}
+body.land.desk .pl-badge i{height:44px}
+body.land.desk .pl-q{font-size:34px;letter-spacing:.3em;color:#fff;text-shadow:0 0 6px var(--st1),0 0 16px var(--st1),0 2px 0 #000}
+body.land.desk #bezel{grid-column:2;grid-row:2;align-self:auto;margin-top:14px;padding:10px 16px 14px;border-radius:14px;background:#0b0c10;box-shadow:inset 0 0 0 3px #000,0 0 0 5px var(--sh3),0 0 0 6px #00000055,inset 0 2px 10px #000}
+body.land.desk #lcd{height:28px;margin-bottom:8px}body.land.desk #lcd .lc-c b{font-size:22px}body.land.desk #lcd .lc-n{font-size:20px}
+body.land.desk #frame{border-radius:10px;box-shadow:0 0 0 2px #000,0 0 30px #58c7d81f}
+/* the control panel sits under the screen: stick on the left, SOUND and MENU in the middle, A and B on the right */
+body.land.desk #dpad{position:relative;z-index:1;grid-column:2;grid-row:3;justify-self:start;align-self:center;margin:26px 0 0 12%;--dp:100px}
+body.land.desk #abx{position:relative;z-index:1;grid-column:2;grid-row:3;justify-self:end;align-self:center;margin:24px 12% 0 0;--ab:54px;width:calc(var(--ab)*2 + 22px);height:calc(var(--ab)*2 + 6px)}
+body.land.desk #cSel,body.land.desk #cSta{position:relative;z-index:1;grid-column:2;grid-row:3;justify-self:center;align-self:center;margin:24px 0 0;transform:rotate(-12deg)}
+body.land.desk #cSel{translate:-62px 0}body.land.desk #cSta{translate:62px 0}
+body.land.desk #ss em,body.land.desk #abx em{color:#c9ced9;text-shadow:0 1px 0 #000}
+body.land.desk #keys{display:contents}
+body.land.desk #keys span{position:relative;z-index:1;grid-column:2;grid-row:4;margin:8px 0 10px;font:500 13px/1 Oswald,sans-serif;letter-spacing:.14em;color:#aeb4c2;white-space:nowrap}
+body.land.desk #keys b{font-weight:700;color:#fff;padding:2px 6px;border-radius:4px;background:#2d313c;box-shadow:inset 0 -2px 0 #0008,0 1px 0 #ffffff1f}
+body.land.desk #keys .k1{justify-self:start;margin-left:calc(12% - 30px)}body.land.desk #keys .k2{justify-self:center}body.land.desk #keys .k3{justify-self:end;margin-right:calc(12% - 30px)}
+body.land.desk #grille,body.land.desk .bz-st,body.land.desk .bz-name{display:none}
 </style>
 </head>
 <body data-shell="graybos">
@@ -630,6 +666,7 @@ body.land #home,body.land #mute{display:none!important}
     <div id="dpad" role="group" aria-label="Direction pad"><span class="cross"><i class="au"></i><i class="ar"></i><i class="ad"></i><i class="al"></i><b></b></span></div>
     <div id="abx"><button id="cB" data-k="b" aria-label="B: binder"><span>B</span></button><button id="cA" data-k="a" aria-label="A: talk and confirm"><span>A</span></button><em class="lb">BINDER</em><em class="la">TALK</em></div>
     <div id="ss"><button id="cSel" data-k="select" aria-label="Select: sound"><i></i><em>SOUND</em></button><button id="cSta" data-k="start" aria-label="Start: menu"><i></i><em>MENU</em></button></div>
+    <div id="keys" aria-hidden="true"><span class="k1"><b>ARROWS</b> / <b>WASD</b> MOVE</span><span class="k2"><b>M</b> SOUND &middot; <b>ESC</b> MENU</span><span class="k3"><b>SPACE</b> TALK &middot; <b>X</b> BINDER</span></div>
     <div id="grille" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
  </div>
