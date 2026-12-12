@@ -463,9 +463,9 @@ function drawTron(cx,cy){const T=TRON,x=(T.x-cx)*SC,y=(T.y-cy)*SC,w=T.w*SC,h=T.h
  const ball=.5+.4*Math.sin(tm*.35);for(let k=0;k<10;k++){const side=k<5,px=x+w*(ball+(side?-.05:.05)+.03*Math.sin(tm*1.3+k)+(k%5-2)*.012),py=y+h*(.2+(k%5)*.15+.03*Math.cos(tm*1.1+k));X.fillStyle='#0b0b0d';X.beginPath();X.arc(px,py,5,0,7);X.fill();X.fillStyle=side?'#D9432E':'#f6f6f3';X.beginPath();X.arc(px,py,3.8,0,7);X.fill();X.fillStyle='#ffffff66';X.beginPath();X.arc(px-1.2,py-1.4,1.2,0,7);X.fill()}
  X.fillStyle='#8a4b22';X.beginPath();X.ellipse(x+w*ball+17,y+h*.5+2,4.6,2.8,-.4,0,7);X.fill();
  if(UPRIGHT){X.fillStyle='#000c';X.fillRect(x+8,y+h-38,w*.55,30);X.fillStyle='#D9432E';X.fillRect(x+8,y+h-38,8,30);X.font='20px "Press Start 2P",monospace';X.fillStyle='#fff';X.fillText(LEVELS&&count()>=TOTAL?'14 - 10':'SET '+count()+'/'+TOTAL,x+24,y+h-14)}else{X.fillStyle='#000c';X.fillRect(x+8,y+h-34,w*.5,24);X.fillStyle='#D9432E';X.fillRect(x+8,y+h-34,8,24);X.font='12px "Press Start 2P",monospace';X.fillStyle='#fff';X.fillText(LEVELS&&count()>=TOTAL?'HOME 14  AWAY 10':'HOUSE SET '+count()+'/'+TOTAL,x+24,y+h-17)}
- /* finale: the big screen flips through your binder, page by page */
- if(FIN){X.fillStyle='#0b0d12';X.fillRect(x,y,w,h);if(UPRIGHT&&FIN.ph!=='scene'&&FIN.t>.4&&!FIN.hi);else{const ids=S.owned.filter(i=>i!==COMPLETE),k=Math.floor(FIN.t*2.5);X.imageSmoothingEnabled=true;for(const j of[-1,1,0]){const id=ids[((k+j)%ids.length+ids.length)%ids.length],th=cardThumb(id),ch=h*(j?.74:.96),cw=ch*5/7,fl=j?1:Math.abs(Math.cos(((FIN.t*2.5)%1)*Math.PI*.5)),cx0=x+w/2+j*w*.33-cw*fl/2,cy0=y+(h-ch)/2;X.globalAlpha=j?.5:1;X.drawImage(th,cx0,cy0,cw*fl,ch)}X.globalAlpha=1}
-  if(FIN.hi){X.fillStyle='#000c';X.fillRect(x,y+h*.3,w,h*.4);X.font=(UPRIGHT?'18px':'14px')+' "Press Start 2P",monospace';X.textAlign='center';X.fillStyle=Math.sin(tm*10)>0?'#F0C75E':'#7ef0ff';X.fillText(GLITCHY?'NEW HIGH SCORE':'HOUSE SET',x+w/2,y+h*.47);X.fillStyle='#fff';X.fillText(GLITCHY?'GLITCH':TOTAL+' OF '+TOTAL,x+w/2,y+h*.64);X.textAlign='left'}}
+ /* finale: the big screen shows your binder as four 9-pocket pages, filled in the order you found the cards. One pocket waits for the 1 of 1. */
+ if(FIN){X.fillStyle='#0b0d12';X.fillRect(x,y,w,h);drawBinder(x+2,y+2,w-4,h-4,1);
+  if(FIN.hi&&GLITCHY){X.fillStyle='#000c';X.fillRect(x,y+h*.3,w,h*.4);X.font=(UPRIGHT?'18px':'14px')+' "Press Start 2P",monospace';X.textAlign='center';X.fillStyle=Math.sin(tm*10)>0?'#F0C75E':'#7ef0ff';X.fillText('NEW HIGH SCORE',x+w/2,y+h*.47);X.fillStyle='#fff';X.fillText('GLITCH',x+w/2,y+h*.64);X.textAlign='left'}}
  const g=X.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#ffffff26');g.addColorStop(.45,'#ffffff00');X.fillStyle=g;X.fillRect(x,y,w,h);
  X.font=(UPRIGHT?'20px':'13px')+' "Press Start 2P",monospace';X.textAlign='center';X.fillStyle='#F0C75E';X.fillText(FIN?'YOUR BINDER':'PARLAYTRON',x+w/2,y+h+(UPRIGHT?21:19));X.textAlign='left'}
 function drawPergola(cx,cy){const x0=(17*16+2-cx)*SC,x1=(30*16-2-cx)*SC,y0=(23*16-10-cy)*SC,y1=(26*16+8-cy)*SC;if(x1<0||x0>SWd()||y0>SHd()+20||y1<-40)return;
@@ -645,15 +645,20 @@ function rushDraw(){const s=scene;lowOn();
  for(let i=0;i<5;i++)txt('BAY '+(i+1),62,LANE(i)+11.5,'#F4F1E8','left',5);
  floatsDraw();
  if(s.over)overBox(s.served>=need('rush')?'GAMEDAY HANDLED':'LAST CALL',`${s.served} SERVED`,`NEED ${need('rush')} · `+(s.lives<=0?'OUT OF LIVES':'OUT OF TIME'),s.served>=need('rush'));flushText()}
-/* every hole has at least one clean one-stroke line (checked with a physics sweep), and the wood blocks punish the lazy line */
-const HOLES=[{s:[60,90],h:[262,90],w:[]},{s:[60,150],h:[262,42],w:[[150,20,10,66]]},{s:[60,40],h:[252,140],w:[[112,20,10,36],[202,126,10,34]]}];const PUTT_CAP=6;
+/* the green has slopes: the arrows show which way it breaks, and a rolling ball curves with them. Reading the green is the game.
+   sl: [x,y,w,h, ax,ay] pushes a moving ball (px/s^2). Every slope is gentler than the green's grip (PUTT_GRIP), so a ball at rest stays put.
+   Each hole has clean two-stroke lines and a one-stroke line for a good read (checked with a physics sweep). */
+const PUTT_GRIP=42,PUTT_VMAX=300,HOLES=[
+ {s:[60,90],h:[262,90],w:[],sl:[[104,19,124,142,0,34]]},
+ {s:[60,150],h:[262,42],w:[[150,20,10,66]],sl:[[178,19,123,74,-32,0],[164,93,137,68,0,32]]},
+ {s:[60,40],h:[252,140],w:[[112,20,10,36],[202,126,10,34]],sl:[[126,58,72,103,34,0],[214,19,87,98,0,-32]]}];const PUTT_CAP=6;
 function puttHole(){const s=scene,H=HOLES[s.hole];Object.assign(s,{picked:0,bx:H.s[0],by:H.s[1],vx:0,vy:0,ang:Math.atan2(H.h[1]-H.s[1],H.h[0]-H.s[0]),pw:0,pd:1,charging:0,strokes:0,sunk:0,drag:null,rel:0})}
 function puttUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('putt',s.total,1);endScene(s.total<=need('putt'),9,'wonPutt',{win:`${s.total} strokes. Par is 9. Nice touch, the card's yours.`,again:`${s.total} strokes. Par is 9.`+(s.hio?' And a hole in one.':''),lose:has(9)?`${s.total} strokes. The green always wins eventually.`:`${s.total} strokes. Need ${need('putt')} or fewer for the card. The green will be here.`},'flag',nb)}return}
  const H=HOLES[s.hole],moving=Math.hypot(s.vx,s.vy)>2;
  if(s.sunk){s.sunk+=dt;if(s.sunk>1){s.total+=s.strokes;s.hole++;if(s.hole>=3)s.over=1;else puttHole()}return}
  /* six strokes and you pick it up, so nobody is stuck on a hole */
  if(!moving&&s.strokes>=PUTT_CAP&&!s.sunk){s.sunk=.001;s.picked=1;s.vx=s.vy=0;sfx.bad();float('PICK IT UP. 6 STROKES',160,80,'#FFF4E8');return}
- const shoot=()=>{const v=30+s.pw*230;s.vx=Math.cos(s.ang)*v;s.vy=Math.sin(s.ang)*v;s.strokes++;s.charging=0;s.pw=0;s.pd=1;sfx.blip();buzz(15)};
+ const shoot=()=>{const v=30+s.pw*(PUTT_VMAX-30);s.vx=Math.cos(s.ang)*v;s.vy=Math.sin(s.ang)*v;s.strokes++;s.charging=0;s.pw=0;s.pd=1;sfx.blip();buzz(15)};
  if(!moving){s.vx=s.vy=0;
   if(s.drag){const dx=s.drag.sx-s.drag.x,dy=s.drag.sy-s.drag.y,len=Math.hypot(dx,dy);if(len>3){s.ang=Math.atan2(dy,dx);s.pw=Math.min(1,len/70)}else s.pw=0;if(s.rel){if(s.pw>.06)shoot();else s.pw=0;s.drag=null;s.rel=0}}
   else{s.ang+=((keys.right?1:0)-(keys.left?1:0))*1.8*dt;
@@ -664,14 +669,23 @@ function puttUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('pu
  for(let i=0;i<4;i++){const nx=s.bx+s.vx*dt/4,ny=s.by+s.vy*dt/4,inW=(x,y)=>H.w.some(([a,b,w,h])=>x>a-2&&x<a+w+2&&y>b-2&&y<b+h+2);
   if(nx<22||nx>298||inW(nx,s.by)){s.vx*=-.7;sfx.step()}else s.bx=nx;
   if(ny<22||ny>158||inW(s.bx,ny)){s.vy*=-.7;sfx.step()}else s.by=ny}
- const f=Math.pow(.42,dt);s.vx*=f;s.vy*=f;
- if(Math.hypot(s.bx-H.h[0],s.by-H.h[1])<5&&Math.hypot(s.vx,s.vy)<150){s.sunk=.001;if(s.strokes===1&&s.hole>0)s.hio=1;s.bx=H.h[0];s.by=H.h[1];s.vx=s.vy=0;sfx.pick();buzz(40);burst(H.h[0],H.h[1],14,['#F0C75E','#fff','#58C7D8'],70);float(s.strokes===1?'HOLE IN ONE':'IN THE CUP',H.h[0],H.h[1]-22)}}
+ /* slopes bend a rolling ball; then the grass slows it (a little drag, a steady grip) */
+ for(const[a,b,w,h,ax,ay]of H.sl||[])if(s.bx>a&&s.bx<a+w&&s.by>b&&s.by<b+h){s.vx+=ax*dt;s.vy+=ay*dt}
+ {const f=Math.pow(.5,dt);s.vx*=f;s.vy*=f;const sp=Math.hypot(s.vx,s.vy),d=PUTT_GRIP*dt;if(sp<=d){s.vx=s.vy=0}else{s.vx*=(sp-d)/sp;s.vy*=(sp-d)/sp}}
+ /* too fast and it lips out */
+ if(Math.hypot(s.bx-H.h[0],s.by-H.h[1])<5&&Math.hypot(s.vx,s.vy)<130){s.sunk=.001;if(s.strokes===1&&s.hole>0)s.hio=1;s.bx=H.h[0];s.by=H.h[1];s.vx=s.vy=0;sfx.pick();buzz(40);burst(H.h[0],H.h[1],14,['#F0C75E','#fff','#58C7D8'],70);float(s.strokes===1?'HOLE IN ONE':'IN THE CUP',H.h[0],H.h[1]-22)}}
 function golfFlag(x,y,h,col){R(X,x-.35,y-h,.7,h,'#f4f4f0');circ(X,x,y-h,.8,'#f4f4f0');const w=Math.sin(tm*3+x)*1.2;X.fillStyle=col||'#D9432E';X.beginPath();X.moveTo(x+.35,y-h+.6);X.quadraticCurveTo(x+5,y-h+1.2+w*.6,x+9,y-h+3.4+w);X.quadraticCurveTo(x+5,y-h+4.8+w*.4,x+.35,y-h+6.4);X.fill()}
 function puttDraw(){const s=scene,H=HOLES[Math.min(s.hole,2)];lowOn();
  R(X,0,0,VW,VH,'#d5672f');X.fillStyle=lin(X,0,0,0,18,'#17181b','#222327');X.fillRect(0,0,VW,18);R(X,0,162,VW,18,'#a39e96');R(X,0,162,VW,.7,'#8d8881');
  rrect(X,14.5,14.5,291,151,5,'#2f6e33');rrect(X,16.5,16.5,287,147,4,'#f1f1ee');X.save();X.beginPath();X.roundRect(19,19,282,142,2.5);X.clip();
  for(let i=0;i<18;i++){X.fillStyle=i%2?'#4f9d49':'#59ab52';X.fillRect(19+i*16,19,16,142)}
  X.fillStyle='#6cbc6344';for(let i=0;i<90;i++)X.fillRect(21+hash(i,3)*278,21+hash(i,9)*138,.6,1.6);
+ for(const[a,b,w,h,ax,ay]of H.sl||[]){X.fillStyle='rgba(20,60,24,.16)';X.fillRect(a,b,w,h);X.save();X.beginPath();X.rect(a,b,w,h);X.clip();
+  /* rows of chevrons drift downhill (the slopes run along x or y) */
+  const L=Math.hypot(ax,ay),ux=ax/L,uy=ay/L,px=-uy,py=ux,off=(tm*9)%14,along=ux?w:h,across=ux?h:w;X.strokeStyle='rgba(235,255,225,.45)';X.lineWidth=1.1;X.lineCap='round';X.lineJoin='round';
+  for(let i=0;i*14<along+14;i++)for(let j=0;j*18<across;j++){const d=(i*14+off)%(along+14)-7,e=9+j*18+(i%2)*9,
+   x0=ux?(ux>0?a+d:a+w-d):a+e,y0=uy?(uy>0?b+d:b+h-d):b+e;
+   X.beginPath();X.moveTo(x0-ux*2.6+px*2.6,y0-uy*2.6+py*2.6);X.lineTo(x0+ux*1.4,y0+uy*1.4);X.lineTo(x0-ux*2.6-px*2.6,y0-uy*2.6-py*2.6);X.stroke()}X.restore()}
  const g=X.createRadialGradient(H.h[0],H.h[1],4,H.h[0],H.h[1],70);g.addColorStop(0,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=g;X.fillRect(19,19,282,142);X.restore();
  for(const[a,b,w,h]of H.w){rrect(X,a+1.4,b+1.6,w,h,1.5,'rgba(0,0,0,.22)');rrect(X,a-.5,b-.5,w+1,h+1,1.8,'#3d2616');X.fillStyle=lin(X,a,0,a+w,0,'#9a6a44','#7a4e31','#5f3b24');X.beginPath();X.roundRect(a,b,w,h,1.4);X.fill();R(X,a+1,b+1,w-2,1,'#c9a26b')}
  /* cup */ell(X,H.h[0],H.h[1]+.3,5.6,5.2,'#3b7f3a');ell(X,H.h[0],H.h[1],4.8,4.4,'#0d0f0c');X.save();X.beginPath();X.ellipse(H.h[0],H.h[1],4.8,4.4,0,0,7);X.clip();ell(X,H.h[0],H.h[1]+3.4,4.6,3.2,'#2a2d27');X.restore();
@@ -743,7 +757,7 @@ const hearts=n=>n>0?heartSVG.repeat(n):'OUT';
 const SHUD={
  break:s=>({t:'BREAK NIGHT',side:'g',logo:1,l:[['TIME',Math.ceil(s.t)+'s'],['SCORE',s.score+'/'+need('break')],['',hearts(s.lives)]],h:TOUCH?'Drag to move. Catch hits, dodge creases.':'Left and right to move. Catch hits, dodge creases.'}),
  rush:s=>({t:'GAMEDAY RUSH',side:'p',l:[['TIME',Math.ceil(s.t)+'s'],['SERVED',s.served+'/'+need('rush')],['',hearts(s.lives)]],h:TOUCH?'Tap a bay to slide an order down it.':'Up and down picks a bay. Space slides the order.'}),
- putt:s=>({t:'PUTTING GREEN',side:'p',l:[['HOLE',Math.min(s.hole+1,3)+'/3'],['STROKES',s.strokes+'/'+PUTT_CAP],['TOTAL',s.total]],h:TOUCH?'Pull back anywhere, aim, let go.':'Left and right to aim. Hold Space for power.'}),
+ putt:s=>({t:'PUTTING GREEN',side:'p',l:[['HOLE',Math.min(s.hole+1,3)+'/3'],['STROKES',s.strokes+'/'+PUTT_CAP],['TOTAL',s.total]],h:TOUCH?'Pull back, aim, let go. Arrows show the slope.':'Left/right to aim. Hold Space for power. Arrows show the slope.'}),
  hoop:s=>({t:'BUZZER BEATER',side:'p',l:[['TIME',Math.ceil(s.t)+'s'],['POINTS',s.score+'/'+need('hoop')]],h:TOUCH?'Tap when the rim is over the ball.':'Space when the rim is over the ball.'}),
  bowl:s=>({t:'TRIBUTE LANE',side:'p',l:[['FRAME',Math.min(s.frame+1,5)+'/5'],['BALL',s.ball],['PINS',s.total+'/'+need('bowl')]],h:TOUCH?'Tap to roll.':'Space to roll.'}),...SHUD_L};
 const wrapTo=(s,per)=>{const out=[];let cur='';for(const w of s.split(' ')){if(cur&&(cur+' '+w).length>per){out.push(cur);cur=w}else cur=cur?cur+' '+w:w}if(cur)out.push(cur);return out};
@@ -825,13 +839,39 @@ const glowW=glow;
 /* finale: at 32 cards the crew waits on the patio. Walk up and the ParlayTron flips through your binder, Glitch hands back the last card and gets a new high score, and the crew hands over the 1 of 1. */
 let FIN=null,CRED=null,wheelAng=0;
 const FIN_CREW={gray:T(9.7,24.7),fitz:T(11.1,24.3),duke:T(12.5,24.7)};
+/* ---------- the ending's binder: 33 pockets on four binder pages (9, 9, 9, 6). The 1 of 1 sits in the very last pocket. ---------- */
+const FILL0=.55,FILLDT=.055,binderIds=()=>CARDS.map(c=>c.id).filter(i=>i!==COMPLETE).concat([COMPLETE]);
+const fillOrder=()=>{if(!FIN.ord){const o=S.owned.filter(i=>i!==COMPLETE),rank={};o.forEach((id,k)=>rank[id]=k);FIN.ord=rank;FIN.n=o.length}return FIN.ord};
+const fillEnd=()=>FILL0+((FIN&&FIN.n)||32)*FILLDT;
+function pockets(x,y,w,h){const row=w/h>1.5,pc=row?4:2,pr=row?1:2,gap=Math.min(w,h)*.035,pw=Math.min((w-gap*(pc-1))/pc/3.6,(h-gap*(pr-1))/pr/4.8),PW=3.6*pw,PH=4.8*pw,
+ ox=x+(w-(PW*pc+gap*(pc-1)))/2,oy=y+(h-(PH*pr+gap*(pr-1)))/2,list=[],pages=[];
+ for(let p=0;p<4;p++){const px=ox+(p%pc)*(PW+gap),py=oy+((p/pc)|0)*(PH+gap);pages.push([px,py,PW,p<3?PH:PH-pw*1.52]);
+  for(let k=0;k<9&&list.length<33;k++)list.push([px+pw*.18+(k%3)*pw*1.12,py+pw*.18+((k/3)|0)*pw*1.52,pw,pw*1.4])}
+ return {list,pages,pw}}
+/* draws in the current coordinates; k is the pixel scale for line widths (1 in the world, SC on the screen layer) */
+function drawBinder(x,y,w,h,k,big){const P=pockets(x,y,w,h),ids=binderIds(),ord=fillOrder(),ft=FIN.t,lw=Math.max(.4,P.pw*.05);X.imageSmoothingEnabled=true;
+ for(const[a,b,c,d]of P.pages){X.fillStyle='#151a24';X.fillRect(a,b,c,d);X.fillStyle='#ffffff10';X.fillRect(a,b,c,lw*1.5)}
+ ids.forEach((id,i)=>{const[a,b,c,d]=P.list[i];X.fillStyle='#0a0d13';X.fillRect(a,b,c,d);
+  if(id===COMPLETE){if(FIN.landed){const f=Math.max(0,1-(FIN.t-FIN.landed)*1.6);X.drawImage(big?bigThumb(id):cardThumb(id),a,b,c,d);if(f>0){X.fillStyle=`rgba(255,255,255,${f})`;X.fillRect(a-c*.3,b-d*.3,c*1.6,d*1.6)}}
+   else if(ft>fillEnd()-.2){const pu=.55+.45*Math.sin(tm*5);X.strokeStyle=`rgba(240,199,94,${pu})`;X.lineWidth=lw*2;X.strokeRect(a+lw,b+lw,c-lw*2,d-lw*2);X.fillStyle=`rgba(240,199,94,${pu*.18})`;X.fillRect(a,b,c,d)}
+   return}
+  const r=ord[id];if(r==null)return;const t0=FILL0+r*FILLDT,u=CALM?1:clamp((ft-t0)/.16,0,1);if(u<=0)return;
+  const sc=1+(1-u)*.5,cw=c*sc,ch=d*sc;X.globalAlpha=u;X.drawImage(big?bigThumb(id):cardThumb(id),a+(c-cw)/2,b+(d-ch)/2,cw,ch);X.globalAlpha=1});
+ /* once the set is complete, a slow shine crosses the pages every few seconds */
+ if(FIN.landed){const q=((FIN.t-FIN.landed)%3.2)/1.1;if(q<1){const sx=x-w*.3+q*w*1.6;X.save();X.beginPath();for(const[a,b,c,d]of P.pages)X.rect(a,b,c,d);X.clip();const g=X.createLinearGradient(sx-w*.12,y,sx+w*.12,y+h*.4);g.addColorStop(0,'#fff0');g.addColorStop(.5,'#ffffff55');g.addColorStop(1,'#fff0');X.fillStyle=g;X.fillRect(x,y,w,h);X.restore()}}
+ return P}
+/* the full-screen panel: where it sits while it is open, and the big screen's spot it shrinks into */
+function finPanel(){const tw=TRON.w,th=TRON.h,cx=cam.x,cy=cam.y,small=[TRON.x+2-cx,TRON.y+2-cy,tw-4,th-4];
+ const top=UPRIGHT?30:22,full=UPRIGHT?[8,top,GW-16,GH-top-48]:[GW*.04,top,GW*.92,GH-top-30];
+ return {full,small}}
+const lerpR=(A,B,u)=>A.map((v,i)=>v+(B[i]-v)*u),ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
 function startFinale(){document.body.classList.add('fin');if(S.t!=null&&S.sec==null){S.sec=Math.max(1,Math.round(S.t))}save();mode='cut';near=null;
  /* you stand in front of the crew, facing them, where the camera can see everybody */
- Object.assign(P,T(11.4,26.55));P.dir='up';P.moving=false;FIN={t:0,ph:'flip'};GLITCH=GLITCHY?{x:-12,y:24.9*16,vx:0,show:1,fin:1,card:1}:null;COINS=[];$('dlg').classList.remove('on');sfx.swoosh()}
-function finaleTalk(){if(!FIN||FIN.ph!=='flip')return;FIN.ph='talk';
+ Object.assign(P,T(11.4,26.55));P.dir='up';P.moving=false;FIN={t:0,ph:'fill'};GLITCH=GLITCHY?{x:-12,y:24.9*16,vx:0,show:1,fin:1,card:1}:null;COINS=[];$('dlg').classList.remove('on');sfx.swoosh()}
+function finaleTalk(){if(!FIN||FIN.ph!=='shrink')return;FIN.ph='talk';
  const party=()=>{cheer();for(let i=0;i<5;i++)setTimeout(()=>burst(11*16+rnd(-50,50),23*16+rnd(-10,10),24,['#F0C75E','#F067A6','#58C7D8','#F36F21','#fff'],90),i*160);give(COMPLETE,startCredits)},fanfare=()=>{FIN.hi=1;[523,659,784,1047,784,1047,1319].forEach((q,i)=>setTimeout(()=>beep(q,.09,'square',.04),i*70))};
  /* Level 1 on its own: the ending cutscene (endingL1 below) */
- if(!GLITCHY){FIN.ph='scene';playCut(END_A,()=>give(COMPLETE,()=>{FIN.ph='scene';playCut(END_B,startCredits)}));return}
+ if(!GLITCHY){FIN.ph='scene';playCut(END_A,()=>give(COMPLETE,()=>{mode='cut';FIN.ph='fly';FIN.s=0;sfx.swoosh()}));return}
  say([['gray','Gray','There it is. Your whole binder, up on the ParlayTron.'],['fitz','Fitz',"And there's Glitch. Holding the last one."],['duke','Duke',"That's the 1 of 1. That's the building."],
   ['','','Glitch looks at the crowd. Looks at your binder. Then it sets the card down in your hands, very politely.'],()=>{GLITCH.card=0;fanfare()},
   ['','','The ParlayTron flashes NEW HIGH SCORE: GLITCH. Glitch does a happy loop and blinks out.'],()=>{GLITCH.vx=-70;GLITCH.dir='left'},
@@ -889,8 +929,7 @@ const END_A=[['wait',.3],['bars',1],
  ['say','bart','Kitchen sent the cook out. That never happens.'],
  ['face','duke','player'],['say','duke',"One slot left. We kept the last card out here with us. It's the 1 of 1. It's the building."],
  ['walk','gray',11.4,25.5],['face','gray','down'],['face','player','up'],
- ['say','','Gray takes a card out of his jacket pocket and sets it in your hands.'],
- ['fx',endFanfare],['wait',.5]];
+ ['say','','Gray takes a card out of his jacket pocket and sets it in your hands.'],['wait',.3]];
 const END_B=[['wait',.2],['bars',1],
  ['fx',endParty],['hopall'],['emoteall','n'],
  ['say','',`The ParlayTron flashes HOUSE SET: ${TOTAL} OF ${TOTAL}. The whole patio cheers.`],
@@ -912,8 +951,17 @@ function startCredits(list,final){document.body.classList.add('cred');mode='cut'
 /* Level 1's credits end on the LEVEL 2 UNLOCKED sign (levels on) and then the done screen; the final credits end on LEVEL 3 COMPLETE and hand the building back */
 function endCredits(){if(!(LEVELS&&!CRED.end))document.body.classList.remove('cred');if(LEVELS&&!CRED.end){CRED.end=1;CRED.out=3;CUT.banner={a:CRED.final?'LEVEL 3 COMPLETE':'LEVEL 2 UNLOCKED',b:CRED.final?'PARLAY NIGHTS':'BEHIND THE COUNTER',t:0,yo:UPRIGHT?58:38};sfx.pick();return}
  const fin=CRED.final;document.body.classList.remove('fin');CRED=null;cam.snap=true;if(LEVELS)CUT.banner=null;if(fin){mode='world';save();return}if(!LEVELS){S.flags.backOpen=1;applyDoors()}save();showDone()}
-function cutUpdate(dt){if(FIN){FIN.t+=dt;if(GLITCH&&GLITCH.fin&&FIN.ph==='flip'&&FIN.t>1.2)GLITCH.x=Math.min(7*16,GLITCH.x+90*dt);
-  if(FIN.ph==='flip'){if((FIN.t*2.5|0)!==FIN.pg){FIN.pg=FIN.t*2.5|0;beep(vary(1200),.02,'square',.02)}if(FIN.t>4||(FIN.t>.6&&take('a')))finaleTalk()}}
+function cutUpdate(dt){if(FIN){FIN.t+=dt;if(GLITCH&&GLITCH.fin&&FIN.ph==='fill'&&FIN.t>1.2)GLITCH.x=Math.min(7*16,GLITCH.x+90*dt);
+  /* fill: the cards drop into their pockets in the order you found them, each a little higher in pitch */
+  if(FIN.ph==='fill'){fillOrder();const k=Math.floor((FIN.t-FILL0)/FILLDT);if(k>=0&&k<FIN.n&&k!==FIN.pg){FIN.pg=k;beep(330+k*14,.035,'square',.025)}
+   if(FIN.t>.6&&take('a')&&FIN.t<fillEnd())FIN.t=fillEnd();else if(FIN.t>fillEnd()+1.1||(FIN.t>fillEnd()+.2&&take('a'))){FIN.ph='shrink';FIN.s=0;sfx.swoosh()}}
+  else if(FIN.ph==='shrink'){FIN.s+=dt;if(FIN.s>(CALM?.05:.7))finaleTalk()}
+  /* the 1 of 1 flies from your hands into the last pocket */
+  else if(FIN.ph==='fly'){FIN.s+=dt;if(FIN.s>(CALM?.1:.95)){FIN.ph='stats';FIN.s=0;FIN.landed=FIN.t;FIN.hi=1;sfx.pick();buzz(60);burst(TRON.x+TRON.w-8,TRON.y+TRON.h-10,30,['#F0C75E','#fff','#58C7D8','#F067A6'],90);
+    [523,659,784,1047,784,1047,1319].forEach((q,i)=>setTimeout(()=>beep(q,.09,'square',.04),i*70))}}
+  /* the box score: tap through, or it moves on by itself */
+  else if(FIN.ph==='stats'){FIN.s+=dt;if((FIN.s>1&&take('a'))||FIN.s>9){FIN.ph='unstat';FIN.s=0}}
+  else if(FIN.ph==='unstat'){FIN.s+=dt;if(FIN.s>(CALM?.05:.5)){FIN.ph='scene';playCut(END_B,startCredits)}}}
  if(CRED){CRED.t+=dt;if(CRED.out){csAnim(dt);if((CRED.out-=dt)<=0)endCredits()}else if((CRED.t>1&&take('a'))||CRED.t>(CRED.list.length*credGap()+GW+40)/90)endCredits()}}
 function finaleDraw(cx,cy){/* Glitch, the credits walk. World layer. */
  if(GLITCH&&GLITCH.show){if(GLITCH.fin&&GLITCH.vx){GLITCH.x+=GLITCH.vx*fdt;if(GLITCH.x<cam.x-20)GLITCH.show=0}drawGlitch(X,GLITCH.x,GLITCH.y,GLITCH.dir||(GLITCH.vx<0?'left':'right'),tm,GLITCH.card)}
@@ -932,12 +980,31 @@ function finaleText(cx,cy){const fs=UPRIGHT?7:5,u=SC/CPW;
   /* during the credits the SKIP chip sits under the header band, clear of the name tags along the bottom */
   {const c=$('chip'),ct=Math.round((bh+5)*CPW)+'px';if(c.dataset.ct!==ct){c.dataset.ct=ct;c.style.setProperty('--ct',ct)}}
   if(!CRED.out)chipWant='SKIP'}
- if(FIN&&(FIN.ph==='flip'||FIN.ph==='talk')){
-  /* held upright the ParlayTron is small on screen, so a framed close-up of the card it is showing covers it (until it flashes the high score) */
-  if(UPRIGHT&&FIN.t>.4&&!FIN.hi){const ids=S.owned.filter(i=>i!==COMPLETE),id=ids[Math.floor(FIN.t*2.5)%ids.length],ch=Math.min(GH*.42,120),cw=ch*5/7,
-   x0=clamp(TRON.x+TRON.w/2-cx-cw/2,8,GW-cw-8),y0=clamp(TRON.y+TRON.h/2-cy-ch/2,8,GH-ch-8),a=Math.min(1,(FIN.t-.4)*3),o=4/CPW;
-   X.globalAlpha=a;plate(x0-o*2,y0-o*2,cw+o*4,ch+o*4,'#0B1418');plate(x0-o,y0-o,cw+o*2,ch+o*2,'#F4F1E8');X.imageSmoothingEnabled=true;X.drawImage(bigThumb(id),x0*SC,y0*SC,cw*SC,ch*SC);X.globalAlpha=1}
-  if(FIN.ph==='flip'&&FIN.t>.6)chipWant='SKIP'}}
+ if(FIN)finaleOverlay();}
+function finaleOverlay(){const ph=FIN.ph,R0=finPanel(),u=SC,o=2/CPW;
+ const panel=(r,a,title,sub)=>{X.globalAlpha=a;plate(0,0,GW,GH,'#04060acc');X.globalAlpha=1;const[x,y,w,h]=r;
+  if(title){txt(title,GW/2,y-8,'#F2C334','center',UPRIGHT?9:7);if(sub)txt(sub,GW/2,y+h+(UPRIGHT?14:11),'#F4F1E8','center',UPRIGHT?7:6)}
+  X.save();X.setTransform(SC,0,0,SC,0,0);plate(x-o*2,y-o*2,w+o*4,h+o*4,'#0B1418');X.fillStyle='#0b0d12';X.fillRect(x-o,y-o,w+o*2,h+o*2);
+  const P=drawBinder(x,y,w,h,SC,1);X.restore();return P};
+ if(ph==='fill'||ph==='shrink'){const k=ph==='fill'?0:ease(Math.min(1,FIN.s/.7)),r=lerpR(R0.full,R0.small,k),a=1-k;
+  const n=S.owned.filter(i=>i!==COMPLETE).filter(id=>FIN.t>FILL0+(fillOrder()[id]??99)*FILLDT).length;
+  X.globalAlpha=a;panel(r,a,k<.2?'THE HOUSE SET':'',k<.2?(FIN.t>=fillEnd()?`${FIN.n} OF ${TOTAL}. ONE POCKET LEFT.`:`${n} OF ${TOTAL}`):'');X.globalAlpha=1;
+  if(ph==='fill'&&FIN.t>.6)chipWant=FIN.t<fillEnd()?'SKIP':'CONTINUE';return}
+ if(ph==='fly'){const P=pockets(...R0.small),[a,b,c,d]=P.list[32],k=ease(Math.min(1,FIN.s/.95)),sx=P0x(),sy=P0y(),w0=34,h0=w0*1.4,
+   w=w0+(c-w0)*k,h=h0+(d-h0)*k,x=sx-w0/2+(a-(sx-w0/2))*k,y=sy-h0+(b-(sy-h0))*k-Math.sin(k*Math.PI)*40;
+  X.imageSmoothingEnabled=true;plate(x-o,y-o,w+o*2,h+o*2,'#F0C75E');X.drawImage(bigThumb(COMPLETE),x*u,y*u,w*u,h*u);return}
+ if(ph==='stats'||ph==='unstat'){const k=ph==='stats'?ease(Math.min(1,FIN.s/.45)):1-ease(Math.min(1,FIN.s/.5)),fs=UPRIGHT?7:6,lh=Math.max(fs,TMIN)+(UPRIGHT?6:4);
+  X.globalAlpha=k;plate(0,0,GW,GH,'#04060ae6');X.globalAlpha=1;if(k<.35)return;
+  const B=S.best||{},rows=[["NATE'S BREAK",B.break,'PTS'],['GAMEDAY RUSH',B.rush,'SERVED'],['PUTTING GREEN',B.putt,'STROKES'],['HOOPS',B.hoop,'PTS'],['BOWLING',B.bowl,'PINS']],
+   gtot=GIBLETS.filter(g=>!g.lv).length,pw=Math.min(GW-24,UPRIGHT?GW-24:250),px=(GW-pw)/2,top=UPRIGHT?Math.max(16,GH*.12):12,ph2=lh*(rows.filter(r=>r[1]!=null).length+6)+18;
+  plate(px-o*2,top-o*2,pw+o*4,ph2+o*4,'#F0C75E');plate(px-o,top-o,pw+o*2,ph2+o*2,'#0B1418');plate(px,top,pw,ph2,'#101a1f');
+  let yy=top+lh+2;txt('HOUSE SET COMPLETE',GW/2,yy,'#F2C334','center',UPRIGHT?9:8);yy+=lh+2;txt(`${TOTAL} OF ${TOTAL}`,GW/2,yy,'#F4F1E8','center',UPRIGHT?9:8);yy+=lh+4;
+  plate(px+8,yy-lh+3,pw-16,1/CPW*2,'#54BECE');yy+=4;
+  const L=px+10,Rt=px+pw-10,row=(a,b,c='#F4F1E8')=>{txt(a,L,yy,'#9fb3b8','left',fs);txt(b,Rt,yy,c,'right',fs);yy+=lh};
+  row('TIME',S.sec!=null?clock(S.sec):'--','#F2C334');row('GIBLETS',`${gibN1()} / ${gtot}`);
+  for(const[a,v,unit]of rows)if(v!=null)row(a,`${v} ${unit}`);
+  if(ph==='stats'&&FIN.s>1)chipWant='CONTINUE'}}
+const P0x=()=>P.x+8-cam.x,P0y=()=>P.y-6-cam.y;
 /* ---------- leaderboard ----------
    Completions, fastest times and finisher codes live in a small database. The game only calls three functions there
    (the key below is the public one meant for browsers). If the network is blocked, the game still plays and the board says so. */
