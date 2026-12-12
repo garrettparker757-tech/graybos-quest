@@ -930,29 +930,30 @@ const END_CROWD=[['jacob',1.2,24.5],['duffy',3,24.5],['cook',4.8,24.5],['host',6
 const endFanfare=()=>{if(FIN)FIN.hi=1;[523,659,784,1047,784,1047,1319].forEach((q,i)=>setTimeout(()=>beep(q,.09,'square',.04),i*70))};
 const endParty=()=>{cheer();confetti(SWd()/2,SHd()*.2,60);for(let i=0;i<5;i++)setTimeout(()=>burst(11*16+rnd(-50,50),23*16+rnd(-10,10),24,['#F0C75E','#F067A6','#58C7D8','#F36F21','#fff'],90),i*160)};
 const END_A=[['wait',.3],['bars',1],
- ['say','gray','There it is. Thirty-two cards, back in one binder.'],
- ['say','fitz','You walked both sides of the building for those.'],
- ['face','duke','player'],['say','duke',"Hold on. A house set doesn't get finished with just the three of us out here."],
+ ['say','duke','There it is. Thirty-two cards, up on the ParlayTron.'],
+ ['face','fitz','player'],['say','fitz',"Okay. I'll believe it."],
+ ['say','gray','He had you stalling out at ten.'],['say','fitz','Ten-ish.'],
+ ['face','duke','player'],['say','duke',"Hold on. A house set doesn't get finished with three people watching."],
  ['fade','out',.45],
  ['fx',()=>{for(const[id,x,y]of END_CROWD){const ac=actor(id);if(!ac)continue;ac.o.x=x*16;ac.o.y=y*16;ac.o.dir='down';ac.keep=1}for(const id of['gray','fitz','duke'])actor(id).keep=1}],
  ['wait',.25],['fade','in',.6],['emoteall','!'],
- ['say','',"Word got around. Both sides of the building came out to the patio."],
- ['hop','duffy'],['say','duffy',"Somebody said there's a binder getting finished out here?"],
- ['say','mac','Thirty-two? Let me see that binder.'],
- ['say','bart','Kitchen sent the cook out. That never happens.'],
- ['face','duke','player'],['say','duke',"One slot left. We kept the last card out here with us. It's the 1 of 1. It's the building."],
+ ['say','',"Word got around. Both sides of the building came out."],
+ ['say','bart',"Half my regulars followed me out. They want to see if their card made it."],
+ ['hop','duffy'],['say','duffy',"Told you it'd be loud."],
+ ['say','mac',"Camera's rolling. This is the story."],
+ ['face','duke','player'],['say','duke','One slot left. We kept that one out here.'],
  ['walk','gray',11.4,25.5],['face','gray','down'],['face','player','up'],
- ['say','','Gray takes a card out of his jacket pocket and sets it in your hands.'],['wait',.3]];
+ ['say','gray',"It's not a person or a place. It's the building. Both sides."],
+ ['say','','Gray takes a card out of his back pocket and sets it in your hands.'],['wait',.3]];
 const END_B=[['wait',.2],['bars',1],
  ['fx',endParty],['hopall'],['emoteall','n'],
- ['say','',`The ParlayTron flashes HOUSE SET: ${TOTAL} OF ${TOTAL}. The whole patio cheers.`],
  ['walk','garrett',13,26.6,{sp:90}],['face','garrett','left'],
- ['say','garrett',"Everybody in. This one's going up tonight."],
+ ['say','garrett',"Everybody in. Binder up front."],
  ['fx',()=>{const c=document.querySelector('#photo3 .ph-cap');if(c)c.innerHTML="THE HOUSE SET, BACK TOGETHER<span>Graybo's Sports Cards x Parlay Bar &amp; Lounge &middot; 3117 W Leigh St</span>";const a=$('ph3save');if(a)a.download="Graybos Quest - The House Set.jpg";$('ph3img').alt='House Set group photo'}],
  ['faceall','down',['garrett']],['face','player','down'],['wait',.5],['fx',()=>confetti(SWd()/2,SHd()*.12,40)],['wait',.35],['photo'],
  ['faceall','up',['garrett']],
- ['say','gray',`${TOTAL} for ${TOTAL}. Come back and see us.`],
- ['say','duke',"Cards on one side, the game on the other. You know where we are."],
+ ['say','gray','Thirty-three cards. Every one came from somebody in this building.'],
+ ['say','duke','Two sides. One building. One house set. You walked all of it.'],
  ['fade','out',.6]];
 function cheer(){if(muted)return;try{unlock();if(!AC||!MUS.noise)return;const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=MUS.noise;s.loop=true;f.type='bandpass';f.frequency.value=1200;f.Q.value=.6;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.12,AC.currentTime+.15);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+1.8);s.connect(f).connect(g).connect(AC.destination);s.start();s.stop(AC.currentTime+1.9)}catch(e){}[523,659,784,1047,1319,1568].forEach((q,i)=>setTimeout(()=>beep(q,.14,'square',.04),i*80))}
 const CAST_ALL=[['gray','Gray'],['fitz','Fitz'],['duke','Duke'],['nate','Nate'],['evan','Evan'],['mac','Mac'],['garrett','Garrett'],['bart','Tee'],['jacob','Jacob'],['duffy','DJ Duffy'],['host','Host'],['cook','Cook'],['srv','Floor crew'],['coal','Coal'],['fishguts','Fishguts'],['zig','Zig'],['glitch','Glitch'],['player','You']];
