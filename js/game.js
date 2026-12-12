@@ -1066,10 +1066,14 @@ function layout(){/* a computer with room for it gets the arcade cabinet: the wi
   const ps=getComputedStyle(pl),plateH=ps.position==='absolute'?0:pl.offsetHeight+n(ps.marginTop)+n(ps.marginBottom);ctl.style.minHeight=(cmin+plateH)+'px';
   const chrome=n(cs.paddingTop)+n(cs.paddingBottom)+n(bs.paddingTop)+n(bs.paddingBottom)+$('bztop').offsetHeight+lcd.offsetHeight+n(ls.marginTop)+n(ls.marginBottom)+plateH+cmin;
   /* short phones let the screen go a little wider than tall before they make it narrower */
-  const avail=sh.clientHeight-chrome,rmin=short?.7:.86;let w=innerW,h=clamp(avail,w*rmin,w*1.36);if(avail<w*rmin){w=Math.max(180,avail/rmin);h=w*rmin}
+  /* the screen takes what the deck leaves; if any control would still hang below the body (a phone that reports its size late), the screen gives up that height and we size again */
+  let short2=0;for(let pass=0;pass<3;pass++){
+  const avail=sh.clientHeight-chrome-short2,rmin=short?.7:.86;let w=innerW,h=clamp(avail,w*rmin,w*1.36);if(avail<w*rmin){w=Math.max(180,avail/rmin);h=w*rmin}
   GW=clamp(Math.round(w/1.5/2)*2,200,280);GH=Math.round(GW*h/w);h=w*GH/GW;fr.style.width=Math.floor(w)+'px';fr.style.height=Math.floor(h)+'px';
   /* the controls grow with the deck they sit on */
-  B.style.setProperty('--u',clamp(Math.min((ctl.clientHeight-plateH)/190,ctl.clientWidth/352),.8,1.45).toFixed(3))}
+  B.style.setProperty('--u',clamp(Math.min((ctl.clientHeight-plateH)/190,ctl.clientWidth/352),.8,1.45).toFixed(3));
+  const floor=sh.getBoundingClientRect().bottom-n(cs.paddingBottom)+2,low=Math.max(...['dpad','abx','cSel','cSta'].map(id=>$(id).getBoundingClientRect().bottom));
+  if(low<=floor)break;short2+=Math.ceil(low-floor)+4}}
  else if(desk){/* the cabinet: marquee, scoreboard strip, the screen, the control panel. The screen takes the height that is left, 1.42 to 1.9 wide. */
   B.style.removeProperty('--u');const sh=$('shell');let over=sh.offsetHeight-fr.offsetHeight;if(!(over>200&&over<700))over=390;const ah=innerHeight-40-over,aw=Math.min(innerWidth-220,1400);let h=Math.max(260,ah),w=Math.min(aw,h*1.9);if(w<h*1.42)h=w/1.42;
   GH=VH;GW=Math.round(VH*w/h/2)*2;fr.style.width=Math.floor(w)+'px';fr.style.height=Math.floor(h)+'px';B.style.setProperty('--fw',Math.floor(w)+'px')}
@@ -1086,6 +1090,10 @@ function layout(){/* a computer with room for it gets the arcade cabinet: the wi
  setHints();fitQ();placeBoard()}
 /* phones report their new size a beat after they turn, and Safari's toolbar changes the height without a turn */
 addEventListener('resize',layout);addEventListener('orientationchange',()=>{setTimeout(layout,120);setTimeout(layout,450)});if(window.visualViewport)visualViewport.addEventListener('resize',layout);
+/* iPhones can apply the status bar and home bar spacing after the first layout without a resize event: size again whenever the console's box changes, and a few times after load */
+{let lastBox='',rq=0;const relay=()=>{const r=$('cab').getBoundingClientRect(),k=Math.round(r.width)+'x'+Math.round(r.height)+':'+Math.round($('shell').clientHeight);if(k!==lastBox){lastBox=k;layout()}};
+ const soon=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;relay()})};if(window.ResizeObserver){const ro=new ResizeObserver(soon);ro.observe($('cab'));ro.observe($('shell'))}
+ for(const t of[60,300,1000,2500])setTimeout(relay,t);addEventListener('pageshow',()=>setTimeout(relay,60));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(relay,60)})}
 
 /* ---------- boot: the console powers on ----------
    Screen line, the two logos drop in, a chime, then the title. About 3 seconds the first time, about 1.5 for a returning player, and any tap or key skips it.
