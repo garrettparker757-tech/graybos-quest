@@ -878,38 +878,51 @@ function finaleTalk(){if(!FIN||FIN.ph!=='shrink')return;FIN.ph='talk';
   ['gray','Gray',`Thirty-two in the binder. Glitch never stood a chance.`],['duke','Duke',"It's yours. One of one. Don't trade it to a ghost."]],
   party)}
 /* ---------- the Level 1 story (levels off): an opening scene, three chapters at 8, 16 and 24 cards, then the patio ending ----------
-   Each chapter cuts away to another part of the building, so the day moves forward wherever you are standing. The ParlayTron keeps count all game. */
+   Each chapter cuts away to another part of the building, so the day moves forward wherever you are standing. The ParlayTron keeps count all game.
+   The threads: Duke wants the house set on the ParlayTron tonight; Fitz doesn't think it can be done (he bets you stall out at ten);
+   word spreads through both sides of the building; the crew is holding the last card on the patio. Lines react to what you have done. */
 const SETN=()=>count()+' OF '+TOTAL;
-const STORY_INTRO=()=>[['fx',()=>{CUT.fade=1;CUT.fadeTo=1}],['bars',1],['cam',6,22.6,1],
+const STORY_INTRO=()=>[['fx',()=>{CUT.fade=1;CUT.fadeTo=1}],['bars',1],['cam',6,23.6,1],
  ['put','duke',8.4,24.2,'up'],['put','fitz',10.2,24.3,'left'],['wait',.3],
  ['banner','THE HOUSE SET','3117 W LEIGH ST'],['fade','in',.9],['wait',.6],
- ['say','duke',`Tonight the house set goes up on the ParlayTron. All ${TOTAL} cards, one binder, both sides of the building.`],
+ ['say','duke','Tonight the house set goes up on the ParlayTron. One binder, both sides of the building.'],
  ['face','fitz','duke'],['say','fitz',"About that. The binder's empty."],
  ['face','duke','fitz'],['emote','duke','!'],['say','duke','Empty?'],
- ['say','fitz','Everybody borrowed one. The bar, the shop, the kitchen, the studio. Nobody put theirs back.'],
- ['face','duke','down'],['say','duke','Then we need somebody who can walk both sides of this building.'],
+ ['say','fitz','It got passed around. The bar, the shop, the kitchen, the studio.'],
+ ['say','fitz','Everybody took out a card to show somebody. Nobody put theirs back.'],
+ ['face','duke','up'],['say','duke',`${TOTAL} cards, all over the building. And the screen's already counting.`],
+ ['face','duke','down'],['say','duke','We need somebody who can walk both sides of this place.'],
  ['fade','out',.4],['cam',36,23,1],['wait',.2],['fade','in',.5],['emote','player','!'],
- ['say','',"That's you. Gray is at the Graybo's counter, straight through the door in front of you."],
+ ['say',"","That's you. Gray is at the Graybo's counter, straight through the door in front of you."],
  ['say','',(UPRIGHT||LANDF?'The NEXT line above the screen':'The NEXT line at the top')+' always says what to do next. The gold arrow and the gold ! show you who to see.']];
 const STORY_CH=[null,
- /* 8 cards: afternoon, the bar side fills up */
- ()=>[['bars',1],['fade','out',.35],['cam',15,13,1],['wait',.15],['banner','CHAPTER 2','THE AFTERNOON CROWD'],['fade','in',.5],['wait',.5],
-  ['face','bart','down'],['say','bart',"Happy hour crowd's coming in. Word is somebody's putting the house set back together."],
-  ['say','bart','Half my regulars already asked if their card is the one you need.'],
-  ['fade','out',.35],['cam',5.5,22,1],['fade','in',.45],['wait',.3],['say','',`Out on the patio, the ParlayTron keeps count. HOUSE SET: ${SETN()}.`],['fade','out',.3],['cam',null,null,1],['fade','in',.35]],
- /* 16 cards: halfway, back at the counter */
- ()=>[['bars',1],['fade','out',.35],['cam',43.5,5.5,1],['wait',.15],['banner','CHAPTER 3','HALFWAY'],['fade','in',.5],['wait',.5],
-  ['face','gray','down'],['say','gray',`${count()} cards. Halfway. Fitz said you'd stall out at ten.`],
-  ['face','evan','gray'],['say','evan',"The rest are with people who don't know they've got one. Keep talking to everybody."],
+ /* 8 cards: afternoon. The bar side has heard about you, and Duke and Fitz are watching the count */
+ ()=>[['bars',1],['fade','out',.35],['cam',15,13,1],['wait',.15],['banner','CHAPTER 2','THE AFTERNOON CROWD'],['fade','in',.5],['wait',1.1],
+  ['face','bart','down'],['say','bart',"Afternoon crowd's coming in. Word is somebody's putting the house set back together."],
+  ['say','bart',has(27)?"Same somebody who worked my rails on a game day. I've been telling people.":"Half my regulars think their card's the one you need. Mine actually is."],
+  ['fade','out',.35],['cam',6,23.6,1],['put','duke',8.4,24.2,'up'],['put','fitz',10.2,24.3,'left'],['fade','in',.45],['wait',.3],
+  ['say','',`Out on the patio, the ParlayTron keeps count. HOUSE SET: ${SETN()}.`],
+  ['face','fitz','duke'],['say','fitz',`It's ${count()} cards, Duke.`],
+  ['face','duke','fitz'],['say','duke',`That's ${count()} more than this morning.`],
   ['fade','out',.3],['cam',null,null,1],['fade','in',.35]],
- /* 24 cards: evening, the patio gets set up */
- ()=>[['bars',1],['fade','out',.35],['cam',6,22.6,1],['put','duke',7.4,24.3,'up'],['put','fitz',9.6,24.4,'left'],['put','duffy',4.2,24.5,'right'],['wait',.15],
-  ['banner','CHAPTER 4','LIGHTS ON THE PATIO'],['fade','in',.5],['wait',.5],
-  ['say','duke',`${TOTAL-count()} to go. Start setting up out here.`],
-  ['say','fitz',`ParlayTron says ${SETN()}. I'll believe it when the binder's full.`],
-  ['hop','duffy'],['say','duffy','Sound check on the patio. When that last card comes in, this place is going to be loud.'],
-  ['fade','out',.3],['cam',null,null,1],['fade','in',.35]]];
-function storyTick(){if(GLITCHY||FIN||CRED||CUT.on||mode!=='world'||hold||count()>=TOTAL-1)return;const tier=[8,16,24].filter(n=>count()>=n).length;
+ /* 16 cards: halfway, back at the counter. Fitz's bet comes due */
+ ()=>{const f=has(3),mac=S.flags.metMac&&!has(25)&&legs()<3;return[['bars',1],['fade','out',.35],['cam',43.5,5.5,1],['put','fitz',45.6,5.4,'left'],['wait',.15],['banner','CHAPTER 3','HALFWAY'],['fade','in',.5],['wait',1.1],
+  ['face','gray','right'],['say','gray',f?`${count()} cards. Halfway. Fitz had you stalling out at ten.`:`${count()} cards. Halfway. And Fitz still hasn't seen your binder.`],
+  ['say','fitz',f?"I said ten-ish. Ten-ish covers a lot.":"Send them by the trade table. I've got something for a binder that size."],
+  ['face','evan','gray'],['say','evan',mac?`Mac's telling everybody about his challenge. Says you're ${legs()} for 3.`:"My stream chat keeps asking how many you've got. I keep saying more than Fitz thought."],
+  ['face','gray','down'],['say','gray',"The rest are with people who don't know they've got one. Keep talking to everybody."],
+  ['fade','out',.3],['cam',null,null,1],['fade','in',.35]]},
+ /* 24 cards: evening. The patio gets set up for the ending, and the crew says they are holding the last card */
+ ()=>{const lane=S.flags.pete&&!has(29);return[['bars',1],['fade','out',.35],['cam',6,23.6,1],['put','duke',7.4,24.3,'up'],['put','fitz',9.6,24.4,'left'],['put','duffy',4.2,24.5,'right'],['wait',.15],
+  ['banner','CHAPTER 4','LIGHTS ON THE PATIO'],['fade','in',.5],['wait',1.1],
+  ['say','duke',`${TOTAL-count()} to go. Lights on, screen on. Let's get it ready out here.`],
+  ['face','fitz','up'],['say','fitz',`ParlayTron says ${SETN()}. I'll believe it when the binder's full.`],
+  ['hop','duffy'],['say','duffy',"Sound check. When that last card comes in, this patio's going to be loud."],
+  ...(lane?[['face','duke','right'],['say','duke','Also, somebody tell me why there is a bowling lane on my patio.'],['face','fitz','duke'],['say','fitz','Pete Weber tribute. The pins are still out there somewhere.']]:[]),
+  ['face','duke','down'],['say','duke',`Get to ${TOTAL-1} and meet us out here. We're holding the last one.`],
+  ['fade','out',.3],['cam',null,null,1],['fade','in',.35]]}];
+/* the chapter for where the binder is now (if two thresholds pass at once, the later one plays, so a line never quotes the wrong count), never once the ending is close */
+function storyTick(){if(GLITCHY||FIN||CRED||CUT.on||mode!=='world'||hold||revQ.length||count()>=TOTAL-1)return;const tier=[8,16,24].filter(n=>count()>=n).length;
  if(tier>(S.flags.chap||0)){S.flags.chap=tier;save();playCut(STORY_CH[tier](),()=>{})}}
 /* ---------- the Level 1 ending (levels off): two short cutscenes on the patio, with the last card handed over between them ----------
    A: the crew, then the whole building, comes out; Gray hands you the 1 of 1. (card reveal)  B: the ParlayTron, a group photo, and the credits. */
