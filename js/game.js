@@ -153,7 +153,7 @@ function mark(id){const f=S.flags;if(LEVELS&&count()>=TOTAL){const m=mark3(id);i
  case 'bart':return has(27)?'':'!';case 'cook':return has(18)?'':'!';case 'jacob':return has(6)?'':'!';
  case 'mac':return has(25)?'':(!f.metMac||legs()===3)?'!':'.';
  case 'duffy':return has(7)?'':'!';case 'host':return has(8)?'':'!';
- case 'sign':return f.pete?'':'!';case 'hoop':return has(28)?'':'!';case 'tron':return has(31)?'':'!';case 'lane':return f.pete&&pinsFound()===3&&!has(29)?'!':'';
+ case 'sign':return f.pete?'':'!';case 'hoop':return has(28)?'':count()>=20?'!':'';case 'tron':return has(31)?'':'!';case 'lane':return f.pete&&pinsFound()===3&&!has(29)?'!':'';
  case 'drops':return has(33)?'':'!';case 'arcade':return f.arcade?'':'!';case 'flag':return has(9)?'':'!';case 'wheel':return has(10)?'':'!';
  case 'zig':return f.backOpen&&!hasChase('C1')?'!':''}return ''}
 /* what to do next: the nearest thing the player can act on right now */
@@ -560,7 +560,7 @@ function chevron(x,y,a,u){X.save();X.translate(Math.round(x),Math.round(y));X.ro
 /* ---------- mini-games ---------- */
 const best=(k,v,low)=>{S.best=S.best||{};const b=S.best[k];if(b==null||(low?v<b:v>b)){S.best[k]=v;save();return b!=null}return false};
 const retry=(who,k)=>({who,text:'Run it back?',choices:[['Try again',()=>startScene(k)],['Later',null]]});
-const NEED={break:[40,32,26],rush:[18,15,12],putt:[11,13,15],hoop:[10,8,6],bowl:[34,28,23],...NEED_L},SCN_T={break:'nate',rush:'bart',putt:'flag',hoop:'hoop',bowl:'lane',...SCN_T_L},cool={};
+const NEED={break:[180,170,100],rush:[55,50,36],putt:[6,6,8],hoop:[17,16,11],bowl:[42,41,36],...NEED_L},SCN_T={break:'nate',rush:'bart',putt:'flag',hoop:'hoop',bowl:'lane',...SCN_T_L},cool={};
 /* what it takes to win a mini-game. It eases a little after the first miss and again after the third, so a first-timer wins within two or three tries. */
 const need=k=>{const n=S.flags['miss_'+k]||0;return NEED[k][n>=3?2:n>=1?1:0]};
 /* results. Once a card is in the binder, a replay talks about the score instead of the card. L = {win, lose, again}, plus the new-best flag from best(). */
@@ -576,18 +576,18 @@ function startScene(k){mode='scene';ovClear();startArm=0;$('dlg').classList.remo
  if(k==='break')scene={k,who:'Nate',t:30,score:0,lives:3,x:160,tx:null,items:[],sp:0,over:0,streak:0};
  if(k==='rush')scene={k,who:'Tee',t:60,served:0,lives:3,lane:2,guests:[],slides:[],sp:.6,over:0,cd:0,streak:0};
  if(k==='putt'){scene={k,who:'SCORECARD',hole:0,total:0,over:0};puttHole()}
- if(k==='hoop')scene={k,who:'HOOP GAME',t:30,score:0,hx:160,hv:70,balls:[],cd:0,over:0,streak:0};
+ if(k==='hoop')scene={k,who:'HOOP GAME',t:30,score:0,hx:160,hv:70,balls:[],cd:0,over:0,streak:0,left:20};
  if(SCN_INIT[k])scene=SCN_INIT[k]();
  if(k==='bowl')scene={k,who:'TRIBUTE LANE',frame:0,ball:1,total:0,fr:0,bx:160,bv:90,roll:null,pins:rack(),over:0,wait:0,last:0};
  sfx.swoosh()}
 /* the result box: verdict, score, target. Drawn by the mini-game frame (see drawScene). */
 function overBox(v,sc,tg,win){overP=[v,sc,tg,win]}
 const sparks=()=>{for(const p of parts){X.globalAlpha=Math.min(1,p.life*3);circ(X,p.x,p.y,1.3,p.col)}X.globalAlpha=1};
-const BK=[{k:'base',v:1,c:'#e9e3d6',p:.53},{k:'ref',v:3,c:'#7ef9ff',p:.25},{k:'gold',v:5,c:'#F0C75E',p:.1},{k:'one',v:15,c:'#EB1E90',p:.03},{k:'crease',v:0,c:'#777',p:.09}];
+const BK=[{k:'base',v:1,c:'#e9e3d6',p:.47},{k:'ref',v:3,c:'#7ef9ff',p:.25},{k:'gold',v:5,c:'#F0C75E',p:.1},{k:'one',v:15,c:'#EB1E90',p:.03},{k:'crease',v:0,c:'#777',p:.15}];
 function breakUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('break',s.score);endScene(s.score>=need('break'),4,'wonBreak',{win:`${s.score} points. That's a real break. Card's yours.`,again:`${s.score} points. Chat's going crazy.`,lose:has(4)?`${s.score} points. Rough box. It happens to every breaker.`:`${s.score} points. Need ${need('break')} for my card. Every breaker gets a cold box sometimes.`},'nate',nb)}return}
  s.t-=dt;if(s.sq>0)s.sq-=dt;if(s.tx!=null)s.x+=clamp(s.tx-s.x,-460*dt,460*dt);else s.x+=((keys.right?1:0)-(keys.left?1:0))*200*dt;s.x=clamp(s.x,92,302);s.sp-=dt;
  if(s.sp<=0){s.sp=.42-Math.min(.2,(30-s.t)*.006);let r=Math.random(),acc=0,kind=BK[0];for(const b of BK){acc+=b.p;if(r<acc){kind=b;break}}s.items.push({x:rnd(84,300),y:-16,vy:55+rnd(0,40)+(30-s.t)*2.2,kind,rot:rnd(-.3,.3)})}
- for(const it of s.items){it.y+=it.vy*dt;if(!it.gone&&it.y>138&&it.y<162&&Math.abs(it.x-s.x)<20){it.gone=1;if(it.kind.k==='crease'){s.lives--;s.streak=0;shake=.2;stopT=.07;buzz(60);sfx.bad();float('CREASED',it.x,140,'#D9432E')}else{s.streak++;s.sq=.12;const bonus=s.streak>=5?1:0;s.score+=it.kind.v+bonus;it.kind.v>=5?sfx.pick():sfx.ok();float('+'+(it.kind.v+bonus)+(it.kind.k==='one'?' 1 OF 1':it.kind.k==='gold'?' GOLD':''),it.x,138,it.kind.v>=5?'#EB1E90':'#1D8EBE');burst(it.x,148,it.kind.v>=5?16:6,[it.kind.c,'#fff'],70)}}}
+ for(const it of s.items){it.y+=it.vy*dt;if(!it.gone&&it.y>138&&it.y<162&&Math.abs(it.x-s.x)<20){it.gone=1;if(it.kind.k==='crease'){s.lives--;s.streak=0;shake=.2;stopT=.07;buzz(60);sfx.bad();float('CREASED',it.x,140,'#D9432E')}else{s.streak++;s.sq=.12;const bonus=s.streak>=5?1:0;s.score+=it.kind.v+bonus;if(!s.got&&s.score>=need('break')){s.got=1;sfx.pick();float('CARD EARNED!',160,96,'#F0C75E')}it.kind.v>=5?sfx.pick():sfx.ok();float('+'+(it.kind.v+bonus)+(it.kind.k==='one'?' 1 OF 1':it.kind.k==='gold'?' GOLD':''),it.x,138,it.kind.v>=5?'#EB1E90':'#1D8EBE');burst(it.x,148,it.kind.v>=5?16:6,[it.kind.c,'#fff'],70)}}}
  s.items=s.items.filter(i=>!i.gone&&i.y<172);if(s.t<=0||s.lives<=0){s.over=1;s.t=Math.max(0,s.t)}}
 function breakDraw(){const s=scene;lowOn();
  X.fillStyle=lin(X,0,0,0,150,'#eceeef','#d9dcde');X.fillRect(0,0,VW,150);for(let x=72;x<VW;x+=8)R(X,x,34,.5,116,'#cfd3d5');
@@ -621,7 +621,7 @@ function rushUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('ru
  s.sp-=dt;if(s.sp<=0){s.sp=Math.max(.5,1.75-el*.028)*rnd(.8,1.15);const n=el>35&&Math.random()<.3?2:1;for(let i=0;i<n;i++){const ln=(Math.random()*5)|0;if(s.guests.filter(g=>g.lane===ln).length>=4)continue;s.guests.push({lane:ln,x:300+i*14,v:rnd(15,23)+el*.38,L:GUEST[(Math.random()*GUEST.length)|0]})}}
  for(const g of s.guests){g.x-=g.v*dt;if(g.x<56&&!g.gone){g.gone=1;s.lives--;s.streak=0;shake=.25;stopT=.07;buzz(80);sfx.bad();float('TOO SLOW',70,Math.max(56,LANE(g.lane)),'#D9432E')}}
  for(const sl of s.slides){sl.x+=175*dt;const g=s.guests.filter(g=>!g.gone&&g.lane===sl.lane&&g.x<=sl.x+4).sort((a,b)=>a.x-b.x)[0];if(g&&!sl.gone){g.gone=1;sl.gone=1;s.served++;s.streak++;sfx.ok();if(s.served===need('rush')){sfx.pick();float('CARD EARNED!',160,96,'#F0C75E')}float(s.streak>=4?'STREAK '+s.streak:'SERVED',g.x,Math.max(30,LANE(g.lane)-16),s.streak>=4?'#F0C75E':'#FFF4E8');burst(g.x,LANE(g.lane)+2,5,['#F0C75E','#fff'],50)}
-  if(sl.x>304&&!sl.gone){sl.gone=1;s.streak=0;s.cd=Math.max(s.cd,.8);sfx.bad();float('WASTED',292,Math.max(56,LANE(sl.lane)),'#D9432E')}}
+  if(sl.x>304&&!sl.gone){sl.gone=1;s.streak=0;s.cd=Math.max(s.cd,1.6);sfx.bad();float('WASTED',292,Math.max(56,LANE(sl.lane)),'#D9432E')}}
  s.guests=s.guests.filter(g=>!g.gone);s.slides=s.slides.filter(x=>!x.gone);if(s.t<=0||s.lives<=0){s.over=1;s.t=Math.max(0,s.t)}}
 function rushItem(x,y,k){ell(X,x+.5,y+5.2,6.5,1.6,'rgba(0,0,0,.28)');
  if(k===0){/* beer bucket */X.fillStyle='#17131a';X.beginPath();X.moveTo(x-6.2,y-2.6);X.lineTo(x+6.2,y-2.6);X.lineTo(x+4.8,y+5.4);X.lineTo(x-4.8,y+5.4);X.fill();
@@ -651,13 +651,13 @@ function rushDraw(){const s=scene;lowOn();
 const PUTT_GRIP=42,PUTT_VMAX=300,HOLES=[
  {s:[60,90],h:[262,90],w:[],sl:[[104,19,124,142,0,34]]},
  {s:[60,150],h:[262,42],w:[[150,20,10,66]],sl:[[178,19,123,74,-32,0],[164,93,137,68,0,32]]},
- {s:[60,40],h:[252,140],w:[[112,20,10,36],[202,126,10,34]],sl:[[126,58,72,103,34,0],[214,19,87,98,0,-32]]}];const PUTT_CAP=6;
+ {s:[60,40],h:[252,140],w:[[112,20,10,36],[202,126,10,34]],sl:[[126,58,72,103,34,0],[214,19,87,141,0,-32]]}];const PUTT_CAP=5;
 function puttHole(){const s=scene,H=HOLES[s.hole];Object.assign(s,{picked:0,bx:H.s[0],by:H.s[1],vx:0,vy:0,ang:Math.atan2(H.h[1]-H.s[1],H.h[0]-H.s[0]),pw:0,pd:1,charging:0,strokes:0,sunk:0,drag:null,rel:0})}
-function puttUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('putt',s.total,1);endScene(s.total<=need('putt'),9,'wonPutt',{win:`${s.total} strokes. Par is 9. Nice touch, the card's yours.`,again:`${s.total} strokes. Par is 9.`+(s.hio?' And a hole in one.':''),lose:has(9)?`${s.total} strokes. The green always wins eventually.`:`${s.total} strokes. Need ${need('putt')} or fewer for the card. The green will be here.`},'flag',nb)}return}
+function puttUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('putt',s.total,1);endScene(s.total<=need('putt'),9,'wonPutt',{win:`${s.total} strokes. Par is 6. Nice touch, the card's yours.`,again:`${s.total} strokes. Par is 6.`+(s.hio?' And a hole in one.':''),lose:has(9)?`${s.total} strokes. The green always wins eventually.`:`${s.total} strokes. Need ${need('putt')} or fewer for the card. The green will be here.`},'flag',nb)}return}
  const H=HOLES[s.hole],moving=Math.hypot(s.vx,s.vy)>2;
  if(s.sunk){s.sunk+=dt;if(s.sunk>1){s.total+=s.strokes;s.hole++;if(s.hole>=3)s.over=1;else puttHole()}return}
  /* six strokes and you pick it up, so nobody is stuck on a hole */
- if(!moving&&s.strokes>=PUTT_CAP&&!s.sunk){s.sunk=.001;s.picked=1;s.vx=s.vy=0;sfx.bad();float('PICK IT UP. 6 STROKES',160,80,'#FFF4E8');return}
+ if(!moving&&s.strokes>=PUTT_CAP&&!s.sunk){s.sunk=.001;s.picked=1;s.vx=s.vy=0;sfx.bad();float('PICK IT UP. '+PUTT_CAP+' STROKES',160,80,'#FFF4E8');return}
  const shoot=()=>{const v=30+s.pw*(PUTT_VMAX-30);s.vx=Math.cos(s.ang)*v;s.vy=Math.sin(s.ang)*v;s.strokes++;s.charging=0;s.pw=0;s.pd=1;sfx.blip();buzz(15)};
  if(!moving){s.vx=s.vy=0;
   if(s.drag){const dx=s.drag.sx-s.drag.x,dy=s.drag.sy-s.drag.y,len=Math.hypot(dx,dy);if(len>3){s.ang=Math.atan2(dy,dx);s.pw=Math.min(1,len/70)}else s.pw=0;if(s.rel){if(s.pw>.06)shoot();else s.pw=0;s.drag=null;s.rel=0}}
@@ -697,13 +697,13 @@ function puttDraw(){const s=scene,H=HOLES[Math.min(s.hole,2)];lowOn();
  rrect(X,7.5,165.5,103,11,2.5,'#17131a');rrect(X,9,167,100,8,1.5,'#2b2d31');if(s.pw>0){X.fillStyle=lin(X,9,0,109,0,'#F0C75E','#F0C75E','#DA4726');X.save();X.beginPath();X.roundRect(9,167,Math.max(1.5,100*s.pw),8,1.5);X.clip();X.fillRect(9,167,100,8);X.restore()}for(let i=1;i<4;i++)R(X,9+i*25-.25,167,.5,8,'#00000055');
  lowOff();
  floatsDraw();
- if(s.over)overBox(s.total<=need('putt')?'NICE ROUND':'ROUND OVER',`${s.total} STROKES`,`PAR 9 · NEED ${need('putt')} OR FEWER`,s.total<=need('putt'));flushText()}
+ if(s.over)overBox(s.total<=need('putt')?'NICE ROUND':'ROUND OVER',`${s.total} STROKES`,`PAR 6 · NEED ${need('putt')} OR FEWER`,s.total<=need('putt'));flushText()}
 
 function hoopUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('hoop',s.score);endScene(s.score>=need('hoop'),28,'wonHoop',{win:`${s.score} points. Nothing but net. The card drops out of the prize slot.`,again:`${s.score} points. The machine plays a little fanfare.`,lose:has(28)?`${s.score} points. The rim is not your friend today.`:`${s.score} points. Need ${need('hoop')} for the card.`},'hoop',nb)}return}
  s.t-=dt;s.cd-=dt;const sp=70+s.score*9;s.hx+=Math.sign(s.hv)*sp*dt;if(s.hx<64){s.hx=64;s.hv=1}if(s.hx>256){s.hx=256;s.hv=-1}
- if((take('a')||s.fire)&&s.cd<=0){s.balls.push({u:0,money:s.t<6});s.cd=.5;sfx.swoosh()}s.fire=0;
- for(const b of s.balls){b.u+=dt/.62;if(b.u>=1&&!b.done){b.done=1;const d=Math.abs(s.hx-160);if(d<14){const money=b.money?2:1;s.score+=money;s.streak++;sfx.pick();buzz(25);float((d<5?'SWISH':'BUCKET')+(money>1?' +2':''),160,58,'#F0C75E');burst(160,52,d<5?14:7,['#F36F21','#fff'],60)}else{s.streak=0;sfx.bad();float(d<28?'OFF THE RIM':'AIR BALL',160,58,'#D9432E');if(d<28)shake=.12}}}
- s.balls=s.balls.filter(b=>b.u<1.25);if(s.t<=0){s.over=1;s.t=0}}
+ if((take('a')||s.fire)&&s.cd<=0&&(s.left??=20)>0){s.left--;s.balls.push({u:0,money:s.t<6});s.cd=.5;sfx.swoosh()}s.fire=0;
+ for(const b of s.balls){b.u+=dt/.62;if(b.u>=1&&!b.done){b.done=1;const d=Math.abs(s.hx-160);if(d<14){const money=b.money?2:1;s.score+=money;if(!s.got&&s.score>=need('hoop')){s.got=1;float('CARD EARNED!',160,96,'#F0C75E')}s.streak++;sfx.pick();buzz(25);float((d<5?'SWISH':'BUCKET')+(money>1?' +2':''),160,58,'#F0C75E');burst(160,52,d<5?14:7,['#F36F21','#fff'],60)}else{s.streak=0;sfx.bad();float(d<28?'OFF THE RIM':'AIR BALL',160,58,'#D9432E');if(d<28)shake=.12}}}
+ s.balls=s.balls.filter(b=>b.u<1.25);if(s.t<=0||(s.left===0&&!s.balls.length)){s.over=1;s.t=Math.max(0,s.t)}}
 function hoopDraw(){const s=scene;lowOn();
  X.fillStyle=lin(X,0,0,0,84,'#1b1c1f','#2a2b30');X.fillRect(0,0,VW,84);X.fillStyle=lin(X,0,84,0,180,'#cfa56e','#bd9058');X.fillRect(0,84,VW,96);for(let x=0;x<VW;x+=20)R(X,x,84,.6,96,'#a87c49');R(X,0,84,VW,1.6,'#8a6238');
  X.strokeStyle='#f6f6f3';X.lineWidth=1.6;X.beginPath();X.arc(160,85,62,0,Math.PI);X.stroke();X.beginPath();X.moveTo(120,85);X.lineTo(120,180);X.moveTo(200,85);X.lineTo(200,180);X.stroke();
@@ -721,11 +721,11 @@ const rack=()=>{const a=[];for(let r=0;r<4;r++)for(let i=0;i<=r;i++)a.push({x:16
 /* bowling: 5 frames, two balls a frame, so a miss on the first ball can still be picked up as a spare. Pins topple onto their neighbours more often the squarer the hit. */
 function bowlUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('bowl',s.total);endScene(s.total>=need('bowl'),29,'wonBowl',{win:`${s.total} pins. That's a Trade Night story now. The card's yours.`,again:`${s.total} pins. The lane approves.`,lose:has(29)?`${s.total} pins. Lanes don't care who's watching.`:`${s.total} pins. Need ${need('bowl')} for the card. Lanes don't care who's watching.`},'lane',nb)}return}
  if(s.wait>0){s.wait-=dt;if(s.wait<=0){if(s.next==='b2'){s.ball=2;s.roll=null;for(const p of s.pins)if(!p.up)p.gone=1}else{s.frame++;s.ball=1;s.fr=0;if(s.frame>=5)s.over=1;else{s.pins=rack();s.roll=null}}}return}
- if(!s.roll){const sp=85+s.frame*18;s.bx+=Math.sign(s.bv)*sp*dt;if(s.bx<108){s.bx=108;s.bv=1}if(s.bx>212){s.bx=212;s.bv=-1}if(take('a')||s.fire){s.roll={x:s.bx,y:150};sfx.swoosh()}s.fire=0;return}
+ if(!s.roll){const sp=120+s.frame*25;s.bx+=Math.sign(s.bv)*sp*dt;if(s.bx<98){s.bx=98;s.bv=1}if(s.bx>222){s.bx=222;s.bv=-1}if(take('a')||s.fire){s.roll={x:s.bx,y:150};sfx.swoosh()}s.fire=0;return}
  s.fire=0;hit.a=false;s.roll.y-=230*dt;
- const fall=(p,d)=>{if(!p.up||p.gone)return;p.up=0;sfx.step();burst(p.x,p.y,3,['#f6f6f3','#D9432E'],40);for(const q of s.pins){const dd=Math.hypot(q.x-p.x,q.y-p.y);if(q.up&&!q.gone&&q.y<=p.y&&dd<19&&Math.random()<(d<5?.9:d<9?.7:.45))fall(q,dd*.5+d*.5)}};
+ const fall=(p,d)=>{if(!p.up||p.gone)return;p.up=0;sfx.step();burst(p.x,p.y,3,['#f6f6f3','#D9432E'],40);for(const q of s.pins){const dd=Math.hypot(q.x-p.x,q.y-p.y);if(q.up&&!q.gone&&q.y<=p.y&&dd<19&&Math.random()<(d<5?.85:d<9?.55:.3))fall(q,dd*.5+d*.5)}};
  for(const p of s.pins){const d=Math.abs(p.x-s.roll.x);if(p.up&&!p.gone&&Math.hypot(p.x-s.roll.x,p.y-s.roll.y)<10)fall(p,d)}
- if(s.roll.y<22){const down=s.pins.filter(p=>!p.up).length,n=down-s.fr;s.total+=n;s.last=n;s.wait=1.1;
+ if(s.roll.y<22){const down=s.pins.filter(p=>!p.up).length,n=down-s.fr;s.total+=n;s.last=n;s.wait=1.1;if(!s.got&&s.total>=need('bowl')){s.got=1;sfx.pick();float('CARD EARNED!',160,96,'#F0C75E')}
   if(s.ball===1&&down===10){sfx.pick();buzz([30,40,60]);shake=.2;float('STRIKE',160,96,'#F0C75E');s.next='f'}
   else if(s.ball===1){float(n?n+' PINS. SECOND BALL':'GUTTER. SECOND BALL',160,96,n?'#FFF4E8':'#D9432E');s.fr=down;s.next='b2'}
   else if(down===10){sfx.pick();buzz([20,30]);float('SPARE',160,96,'#58C7D8');s.next='f'}
@@ -757,8 +757,8 @@ const hearts=n=>n>0?heartSVG.repeat(n):'OUT';
 const SHUD={
  break:s=>({t:'BREAK NIGHT',side:'g',logo:1,l:[['TIME',Math.ceil(s.t)+'s'],['SCORE',s.score+'/'+need('break')],['',hearts(s.lives)]],h:TOUCH?'Drag to move. Catch hits, dodge creases.':'Left and right to move. Catch hits, dodge creases.'}),
  rush:s=>({t:'GAMEDAY RUSH',side:'p',l:[['TIME',Math.ceil(s.t)+'s'],['SERVED',s.served+'/'+need('rush')],['',hearts(s.lives)]],h:TOUCH?'Tap a bay to slide an order down it.':'Up and down picks a bay. Space slides the order.'}),
- putt:s=>({t:'PUTTING GREEN',side:'p',l:[['HOLE',Math.min(s.hole+1,3)+'/3'],['STROKES',s.strokes+'/'+PUTT_CAP],['TOTAL',s.total]],h:TOUCH?'Pull back, aim, let go. Arrows show the slope.':'Left/right to aim. Hold Space for power. Arrows show the slope.'}),
- hoop:s=>({t:'BUZZER BEATER',side:'p',l:[['TIME',Math.ceil(s.t)+'s'],['POINTS',s.score+'/'+need('hoop')]],h:TOUCH?'Tap when the rim is over the ball.':'Space when the rim is over the ball.'}),
+ putt:s=>({t:'PUTTING GREEN',side:'p',l:[['HOLE',Math.min(s.hole+1,3)+'/3'],['STROKES',s.strokes+'/'+PUTT_CAP],['TOTAL',s.total+'/'+need('putt')]],h:TOUCH?'Pull back, aim, let go. Arrows show the slope.':'Left/right to aim. Hold Space for power. Arrows show the slope.'}),
+ hoop:s=>({t:'BUZZER BEATER',side:'p',l:[['TIME',Math.ceil(s.t)+'s'],['BALLS',s.left??20],['POINTS',s.score+'/'+need('hoop')]],h:TOUCH?'Tap to shoot, a beat early. Lead the rim.':'Space to shoot, a beat early. Lead the rim.'}),
  bowl:s=>({t:'TRIBUTE LANE',side:'p',l:[['FRAME',Math.min(s.frame+1,5)+'/5'],['BALL',s.ball],['PINS',s.total+'/'+need('bowl')]],h:TOUCH?'Tap to roll.':'Space to roll.'}),...SHUD_L};
 const wrapTo=(s,per)=>{const out=[];let cur='';for(const w of s.split(' ')){if(cur&&(cur+' '+w).length>per){out.push(cur);cur=w}else cur=cur?cur+' '+w:w}if(cur)out.push(cur);return out};
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
@@ -1058,7 +1058,7 @@ $('lbBtn').onclick=openBoard;$('doneBoard').onclick=openBoard;$('boardClose').on
 $('boardForm').onsubmit=e=>{e.preventDefault();if(boardBusy)return;const email=$('bEmail').value.trim(),name=$('bName').value.trim(),m=$('boardMsg');
  if(S.sub&&!email){m.textContent='Enter your email to get your code.';return}
  /* a sanity check before anything is sent: a full run takes well over 3 minutes, so a faster time can't be real */
- if(!S.sub&&S.sec!=null&&S.sec<180){m.textContent="That time is too fast to be a real run, so it can't go on the board.";return}if(!S.sub&&name.length<2){m.textContent=LBERR.name;return}
+ if(!S.sub&&S.sec!=null&&S.sec<300){m.textContent="That time is too fast to be a real run, so it can't go on the board.";return}if(!S.sub&&name.length<2){m.textContent=LBERR.name;return}
  boardBusy=true;m.textContent='Sending...';
  (S.sub?rpc('gq_add_email',{p_device:deviceId(),p_email:email,p_level:1}):rpc('gq_submit_run',{p_name:name,p_seconds:S.sec==null?null:S.sec,p_device:deviceId(),p_email:email||null,p_cards:count(),p_level:1}))
  .then(r=>{boardBusy=false;if(!r.ok){m.textContent=LBERR[r.error]||"That didn't go through. Try again.";return}
