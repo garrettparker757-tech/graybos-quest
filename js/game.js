@@ -267,13 +267,27 @@ const PXC=mk(48,48);function pixelate(cv){const g=PXC.getContext('2d',{willReadF
  const c=cv.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.clearRect(0,0,cv.width,cv.height);c.drawImage(PXC,0,0,cv.width,cv.height);c.restore()}
 function talk(lines,done,por){D.q=lines.slice();D.done=done||null;D.por=por||null;mode='dlg';const pc=$('dlg').querySelector('.por');if(por){pc.style.display='';drawPortrait(pc.getContext('2d'),por);const p=PORT[por];if(p&&p.img&&p.fit!=='logo')pixelate(pc)}else pc.style.display='none';nextLine()}
 function nextLine(){const l=D.q.shift();const d=$('dlg');if(!l){d.classList.remove('on');D.menu=0;mode='world';const f=D.done;D.done=null;f&&f();if(mode==='world'&&revQ.length)showReveal();return}
- D.cur=Array.isArray(l)?{who:l[0],text:l[1]}:l;D.shown=0;D.sel=0;hit.up=hit.down=hit.left=hit.right=false;D.menu=!!D.cur.menu;d.classList.add('on');d.classList.toggle('menu',D.menu);d.dataset.team=D.menu?'m':teamOf(D.por);
+ D.cur=Array.isArray(l)?{who:l[0],text:l[1]}:l;D.shown=0;D.tFor=null;D.sel=0;hit.up=hit.down=hit.left=hit.right=false;D.menu=!!D.cur.menu;d.classList.add('on');d.classList.toggle('menu',D.menu);d.dataset.team=D.menu?'m':teamOf(D.por);
  d.querySelector('.who').textContent=D.cur.who||'';d.querySelector('.who').style.display=D.cur.who?'':'none';d.querySelector('.st').textContent=D.cur.st||'';d.querySelector('.txt').style.display=D.cur.text?'':'none';d.querySelector('.ch').innerHTML='';d.querySelector('.txt').textContent='';d.querySelector('.more').style.display='none';if(!D.cur.text)renderChoices()}
 function renderChoices(){const ch=$('dlg').querySelector('.ch');if(!D.cur.choices){$('dlg').querySelector('.more').style.display='';return}
  ch.innerHTML='';D.cur.choices.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[0];if(i===D.sel)b.className='sel';b.onclick=()=>{D.sel=i;pick()};ch.appendChild(b);if(i===D.sel)try{b.scrollIntoView({block:'nearest'})}catch(e){}})}
 function pick(){const c=D.cur.choices[D.sel];D.q=[];D.menu=0;$('dlg').classList.remove('on');mode='world';D.done=null;sfx.ok();c[1]&&c[1]()}
 $('dlg').addEventListener('pointerdown',e=>{if(e.target.tagName!=='BUTTON')hit.a=true});
-function dlgUpdate(dt){const full=D.cur.text,el=$('dlg').querySelector('.txt');if(D.shown<full.length){const before=D.shown|0;D.shown=Math.min(full.length,D.shown+dt*60);if(take('a'))D.shown=full.length;el.textContent=full.slice(0,D.shown|0);if((D.shown|0)!==before&&(D.shown|0)%3===0)beep(vary(VOICE[D.por]||520),.035,'square',.025);if(D.shown>=full.length)renderChoices();return}
+/* dialogue types on at a reading pace (about 36 letters a second) and breathes after sentences and commas.
+   The whole line is laid out from the start, with the untyped part invisible, so words never jump to the next line mid-word. */
+const TYPE_CPS=36;
+function dlgUpdate(dt){const full=D.cur.text,el=$('dlg').querySelector('.txt');
+ if(D.tFor!==D.cur){D.tFor=D.cur;el.textContent='';D.ta=document.createElement('span');D.tb=document.createElement('span');D.tb.className='ty';el.append(D.ta,D.tb);D.acc=0;D.hold=0;D.lock=0;D.tn=-1}
+ if(D.shown<full.length){
+  if(take('a')||CALM){D.shown=full.length;D.lock=.2}
+  else if(D.hold>0){D.hold-=dt;D.acc=0}
+  else{D.acc+=dt;while(D.acc>=1/TYPE_CPS&&D.shown<full.length&&D.hold<=0){D.acc-=1/TYPE_CPS;const c=full[D.shown++],nx=full[D.shown];
+   if(nx===' '||nx===undefined){if('.!?'.includes(c))D.hold=.26;else if(',;:'.includes(c)||c==='-')D.hold=.1}
+   if(c!==' '&&D.shown%2===0)beep(vary(VOICE[D.por]||520),.03,'square',.02)}}
+  const n=D.shown|0;if(n!==D.tn){D.tn=n;D.ta.textContent=full.slice(0,n);D.tb.textContent=full.slice(n)}
+  if(D.shown>=full.length)renderChoices();return}
+ /* a short beat after a line finishes, so a quick double tap can't skip the next one unread */
+ if(D.lock>0){D.lock-=dt;take('a');return}
  if(D.cur.choices){const n=D.cur.choices.length;if(take('up')){D.sel=(D.sel+n-1)%n;renderChoices()}if(take('down')){D.sel=(D.sel+1)%n;renderChoices()}if(take('a'))pick();return}
  if(take('a'))nextLine()}
 
