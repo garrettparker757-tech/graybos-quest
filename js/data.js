@@ -150,7 +150,7 @@ const T=(tx,ty)=>({x:tx*TS,y:ty*TS});
 const NPC=[
  {id:'gray',n:'Gray',...T(43.25,4),dir:'down'},{id:'nate',n:'Nate',...T(55.5,9.9),dir:'down'},{id:'evan',n:'Evan',...T(47.5,6.75),dir:'down'},
  {id:'duke',n:'Duke',...T(50,18),dir:'left'},{id:'fitz',n:'Fitz',...T(41.5,15),dir:'down'},{id:'garrett',n:'Garrett',...T(37.6,10),dir:'left'},
- {id:'bart',n:'Tee',...T(14.5,12),dir:'down'},{id:'cook',n:'Cook',...T(30,4),dir:'down'},{id:'jacob',n:'Jacob',...T(25,11),dir:'down'},
+ {id:'bart',n:'Tee',...T(14.5,12),dir:'down'},{id:'cook',n:'Andrew',...T(30,4),dir:'down'},{id:'jacob',n:'Jacob',...T(25,11),dir:'down'},
  {id:'mac',n:'Mac',...T(55,4),dir:'down'},{id:'duffy',n:'DJ Duffy',...T(27,20.25),dir:'up'},{id:'host',n:'Host',...T(28,17),dir:'down'},
  /* the back room crew: placeholders until their photos come in */
  {id:'coal',n:'Coal',...T(63.25,6),dir:'down',back:1},{id:'fishguts',n:'Fishguts',...T(66.5,15.2),dir:'down',back:1},{id:'zig',n:'Zig',...T(71,5.2),dir:'down',back:1}];
@@ -272,7 +272,7 @@ const floorTip=()=>{const h=nearestHidden();return h?`There's still a loose one 
 const HINT={nate:"Nate still has one. He's live in the studio.",evan:"Evan has one. He's by the slab case.",
  duke:()=>S.flags.duke?"Duke's had his card on him all day. He's in the shop.":"Ask Duke about the building. He's in the shop.",
  fitz:"Fitz wants to see your binder. He's at the trade table.",garrett:"Garrett wants a shot of your binder. He's by the green.",
- bart:"Tee has one behind the bar. She could use a hand.",cook:"The cook found one on the kitchen pass.",jacob:"Jacob's using his as a trivia bookmark.",
+ bart:"Tee has one behind the bar. She could use a hand.",cook:"Andrew found one on the kitchen pass.",jacob:"Jacob's using his as a trivia bookmark.",
  duffy:"DJ Duffy has one at the booth.",host:"The host has one, up at the front stand.",
  mac:()=>S.flags.metMac?"Mac's waiting on you, back of the shop.":"Mac has a challenge for you. Back of the shop.",
  hoop:"The hoop game in Parlay has one in the prize slot.",tron:"Somebody watching the ParlayTron has one.",drops:"One's pinned to the New Drops board.",
@@ -313,8 +313,8 @@ function interact(t){if(t.lines){chat(t);return}if(t.back&&!S.flags.backOpen)ret
  if(id==='bart'){if(S.flags.wonRush&&!has(27)){talk([['Tee','You kept up on a game day. Not everybody does. Here, my card.']],()=>give(27),'bart');return}
   if(has(27)){talk([['Tee',pickLine('bart',["Happy hour every weekday. Mondays it runs till 9. The Happy Hour card has the rest.",crewTip('bart')||"You already earned my card. I'll still take the help on a game day.","Best sound in this building? A full bar when the home team scores.",gl?glitchLine('bart'):"Tip your bartender. Thank your card shop."])],replay('Tee','rush','Run Gameday Rush')],null,'bart');return}
   talk([['Tee',"Game day. Every bay's slammed and they all want something right now."],['Tee','Slide orders down the rails before anybody comes up to complain.'],['Tee',`Serve ${need('rush')} and my card's yours.`],{who:'Tee',text:'Run Gameday Rush?',choices:[["Let's go",()=>startScene('rush')],['Maybe later',null]]}],null,'bart');return}
- if(id==='cook'){if(!has(18)){talk([['Cook',"Order up! Somebody from the card shop left this on the pass."],['Cook','Get it out of my kitchen before it gets sauce on it.']],()=>give(18),'cook');return}
-  talk([['Cook',pickLine('cook',["Tuesday is $2 Glizzies. I've stopped counting how many.","Wednesday is buy one get one pizza. Trivia people eat like they studied.","Thursday is half off wings. Ask which Wing Sauce of the Month is on.","Don't touch the oven. It's been on since kickoff. So have I."])]],null,'cook');return}
+ if(id==='cook'){if(!has(18)){talk([['Andrew',"Order up! Somebody from the card shop left this on the pass."],['Andrew','Get it out of my kitchen before it gets sauce on it.']],()=>give(18),'cook');return}
+  talk([['Andrew',pickLine('cook',["Tuesday is $2 Glizzies. I've stopped counting how many.","Wednesday is buy one get one pizza. Trivia people eat like they studied.","Thursday is half off wings. Ask which Wing Sauce of the Month is on.","Don't touch the oven. It's been on since kickoff. So have I."])]],null,'cook');return}
  if(id==='jacob'){if(has(6)){talk([['Jacob',pickLine('jacob',["Real trivia: Wednesdays, 7 to 9. Hints go up on Parlay's Instagram Story.","Another round, just for bragging rights?","Fun fact: nobody has ever agreed with my rulings. Nobody."])],{who:'Jacob',text:'Play another round?',choices:[['Ask away',runTrivia],['Not now',null]]}],null,'jacob');return}
   talk([['Jacob',"My card's been a bookmark in the question binder all day. You want it back? Earn it."],['Jacob','Three questions about this building and the hobby. Get all three.'],{who:'Jacob',text:'Ready?',choices:[['Ask away',runTrivia],['Not now',null]]}],null,'jacob');return}
  if(id==='mac'){const L3=[['wonBreak',"Nate's break"],['wonRush',"Tee's Gameday Rush"],['wonPutt','the putting green']],done=L3.filter(l=>S.flags[l[0]]),left=L3.filter(l=>!S.flags[l[0]]).map(l=>l[1]);

@@ -158,7 +158,7 @@ function mark(id){const f=S.flags;if(LEVELS&&count()>=TOTAL){const m=mark3(id);i
  case 'zig':return f.backOpen&&!hasChase('C1')?'!':''}return ''}
 /* what to do next: the nearest thing the player can act on right now */
 /* objectives are short enough (about 26 characters) to sit on one line of the LCD window */
-const OBJT={nate:'BREAK NIGHT WITH NATE',evan:'EVAN, BY THE SLAB CASE',fitz:'SHOW FITZ YOUR BINDER',garrett:'GARRETT, BY THE GREEN',bart:'HELP TEE AT THE BAR',cook:'THE COOK, AT THE KITCHEN',jacob:"JACOB'S TRIVIA IN PARLAY",duffy:'SAY HI TO DJ DUFFY',host:'THE HOST, FRONT ENTRANCE',sign:'READ THE TRADE NIGHT SIGN',hoop:'THE HOOP GAME IN PARLAY',tron:'THE PARLAYTRON, ON THE PATIO',lane:'TRIBUTE LANE, ON THE PATIO',arcade:"OLD ARCADE IN GRAYBO'S",flag:'PLAY THE PUTTING GREEN',wheel:'SPIN THE PRIZE WHEEL',drops:'READ THE NEW DROPS BOARD',zig:'SHIPPING IS OPEN. SAY HI'};
+const OBJT={nate:'BREAK NIGHT WITH NATE',evan:'EVAN, BY THE SLAB CASE',fitz:'SHOW FITZ YOUR BINDER',garrett:'GARRETT, BY THE GREEN',bart:'HELP TEE AT THE BAR',cook:'ANDREW, IN THE KITCHEN',jacob:"JACOB'S TRIVIA IN PARLAY",duffy:'SAY HI TO DJ DUFFY',host:'THE HOST, FRONT ENTRANCE',sign:'READ THE TRADE NIGHT SIGN',hoop:'THE HOOP GAME IN PARLAY',tron:'THE PARLAYTRON, ON THE PATIO',lane:'TRIBUTE LANE, ON THE PATIO',arcade:"OLD ARCADE IN GRAYBO'S",flag:'PLAY THE PUTTING GREEN',wheel:'SPIN THE PRIZE WHEEL',drops:'READ THE NEW DROPS BOARD',zig:'SHIPPING IS OPEN. SAY HI'};
 let OB=null,objT=0,chipWant='',chipS=null,LANDF=false;const HUDH=26;
 const finalePhase=()=>count()===TOTAL-1&&!has(COMPLETE);
 const FIN_SPOT={x:11*16,y:24.4*16};
@@ -956,7 +956,7 @@ const END_B=[['wait',.2],['bars',1],
  ['say','duke','Two sides. One building. One house set. You walked all of it.'],
  ['fade','out',.6]];
 function cheer(){if(muted)return;try{unlock();if(!AC||!MUS.noise)return;const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=MUS.noise;s.loop=true;f.type='bandpass';f.frequency.value=1200;f.Q.value=.6;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.12,AC.currentTime+.15);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+1.8);s.connect(f).connect(g).connect(AC.destination);s.start();s.stop(AC.currentTime+1.9)}catch(e){}[523,659,784,1047,1319,1568].forEach((q,i)=>setTimeout(()=>beep(q,.14,'square',.04),i*80))}
-const CAST_ALL=[['gray','Gray'],['fitz','Fitz'],['duke','Duke'],['nate','Nate'],['evan','Evan'],['mac','Mac'],['garrett','Garrett'],['bart','Tee'],['jacob','Jacob'],['duffy','DJ Duffy'],['host','Host'],['cook','Cook'],['srv','Floor crew'],['coal','Coal'],['fishguts','Fishguts'],['zig','Zig'],['glitch','Glitch'],['player','You']];
+const CAST_ALL=[['gray','Gray'],['fitz','Fitz'],['duke','Duke'],['nate','Nate'],['evan','Evan'],['mac','Mac'],['garrett','Garrett'],['bart','Tee'],['jacob','Jacob'],['duffy','DJ Duffy'],['host','Host'],['cook','Andrew'],['srv','Floor crew'],['coal','Coal'],['fishguts','Fishguts'],['zig','Zig'],['glitch','Glitch'],['player','You']];
 /* Level 1's credits leave out the shipping crew (their door opens afterwards) and, on its own, Glitch; the final credits after the Big Game have everybody */
 const CAST=CAST_ALL.filter(c=>!['coal','fishguts','zig'].includes(c[0])&&(GLITCHY||c[0]!=='glitch'));
 /* the credits walk along the sidewalk, the one row with nothing on it */

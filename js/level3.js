@@ -8,7 +8,7 @@ const ORDER=['wed','thu','fri','sat','sun'];
 const NIGHTS={
  wed:{key:'wed',day:'WEDNESDAY',name:'TRIVIA NIGHT',sub:'WITH HIGH FIVE TRIVIA',extra:'7 TO 9  ·  BUY ONE GET ONE PIZZA',lead:'jacob',card:40,task:'WED: TRIVIA WITH JACOB',cast:{fitz:[21.2,10.3,'right'],mac:[23.6,10.3,'right']},tint:'#7474b0'},
  thu:{key:'thu',day:'THURSDAY',name:'ON THE DECKS',sub:'WITH DJ DUFFY',extra:'HALF OFF WINGS',lead:'duffy',card:41,task:'THU: THE DECKS, DJ DUFFY',tint:'#6a62ac'},
- fri:{key:'fri',day:'FRIDAY',name:'PARLAY PREGAME',sub:'7 TO 9',extra:'$5 RAILS  ·  $10 PIZZA  ·  $15 BEER BUCKETS',lead:'cook',card:42,task:'FRI: STACK PIZZAS, THE COOK',tint:'#8278ac'},
+ fri:{key:'fri',day:'FRIDAY',name:'PARLAY PREGAME',sub:'7 TO 9',extra:'$5 RAILS  ·  $10 PIZZA  ·  $15 BEER BUCKETS',lead:'cook',card:42,task:'FRI: STACK PIZZAS, ANDREW',tint:'#8278ac'},
  sat:{key:'sat',day:'SATURDAY',name:'GAMEDAY',sub:'',extra:'6 OR MORE GET A BAY FREE FOR UP TO 3 HOURS',lead:'host',card:43,task:'SAT: SEAT THE CROWD, HOST',cast:{gray:[13.4,6.3,'up']},tint:'#7880b2'},
  sun:{key:'sun',day:'SUNDAY',name:'GAMEDAY',sub:'NFL SUNDAY TICKET',extra:'FOUR GAMES ON EVERY BAY TV',lead:'garrett',card:44,task:'SUN: BIG PLAYS, GARRETT',cast:{garrett:[15.6,6.3,'up'],duke:[8.4,6.3,'up']},tint:'#7880b2'},
  big:{key:'big',day:'THE BIG GAME',name:'EVERYBODY OUT TO THE PATIO',sub:'',extra:"GRAYBO'S AND PARLAY  ·  ONE BIG SCREEN",tint:'#6a72ae'}};
