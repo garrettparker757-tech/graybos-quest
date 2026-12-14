@@ -344,9 +344,10 @@ function beatFx(id){const b=BEAT[id];if(!b)return;const el=$('reveal').querySele
  buzz([15,30,15])}
 const rip=()=>{try{if(muted||!AC||!MUS.noise)return beep(220,.12,'sawtooth',.04,-150);const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=MUS.noise;f.type='bandpass';f.frequency.value=2600;g.gain.setValueAtTime(.18,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.22);s.connect(f).connect(g).connect(AC.destination);s.start();s.stop(AC.currentTime+.25)}catch(e){}};
 function showReveal(){const r=revQ[0];if(!r)return;$('dlg').classList.remove('on');const card=CARD[r.id];mode='reveal';revT=0;sfx.swoosh();buzz(20);const el=$('reveal');el.className='ov on r-'+card.r+(r.chase?' chase':'');
- el.querySelector('.nm').textContent='';el.querySelector('.fl').textContent='';el.querySelector('.rar').textContent='';el.querySelector('.beat').classList.remove('go');el.querySelector('.flash').classList.remove('go');
- const cv=el.querySelector('canvas');cv.style.transform='scale(.3)';revFlip=0;revRip=0}
-const rarLine=c=>c.r==='gold'?`GOLD  ${String(c.serial||1).padStart(2,'0')}/50`:c.r==='one'?'1 OF 1':c.r==='ref'?'REFRACTOR':c.r==='vin'?'VINTAGE':'BASE';let revFlip=0,revRip=0;
+ /* the words are laid out now, hidden, so the card takes its final size before the pack opens and never moves when they appear */
+ el.querySelector('.nm').textContent=card.n.toUpperCase();el.querySelector('.fl').textContent=card.t;el.querySelector('.rar').innerHTML=`<span>${rarLine(card)}</span><span>#${String(card.id).padStart(2,'0')}</span>`;el.querySelector('.rv-t').classList.add('hid');pzRevealFit(el);el.querySelector('.beat').classList.remove('go','first');el.querySelector('.flash').classList.remove('go');
+ const cv=el.querySelector('canvas');cv.style.transform='scale(.3)';revFlip=0;revRip=0;revOut=0}
+const rarLine=c=>c.r==='gold'?`GOLD  ${String(c.serial||1).padStart(2,'0')}/50`:c.r==='one'?'1 OF 1':c.r==='ref'?'REFRACTOR':c.r==='vin'?'VINTAGE':'BASE';let revFlip=0,revRip=0,revOut=0;
 function revealUpdate(dt){revT+=dt;const r0=revQ[0],card=CARD[r0.id],el=$('reveal'),cv=el.querySelector('canvas'),cx=cv.getContext('2d');
  const T0=.25,TEAR=.55,SLIDE=.78,END=1.25;
  if(revT<END-.05&&take('a'))revT=Math.max(revT,END-.05);
@@ -355,9 +356,11 @@ function revealUpdate(dt){revT+=dt;const r0=revQ[0],card=CARD[r0.id],el=$('revea
  if(revT>=TEAR&&!revRip){revRip=1;rip();buzz(12)}
  const tear=clamp((revT-TEAR)/.25,0,1),slide=Math.pow(clamp((revT-SLIDE)/(END-SLIDE),0,1),2)*cv.height*1.15;
  drawCard(cx,{...card,chase:r0.chase},revT);if(revT<END)drawPack(cx,{...card,chase:r0.chase},tear,slide,revT);
- if(revT>=END&&!revFlip){revFlip=1;el.querySelector('.nm').textContent=card.n.toUpperCase();el.querySelector('.fl').textContent=card.t;el.querySelector('.rar').textContent=rarLine(card)+'  ·  #'+String(card.id).padStart(2,'0');
-  if(card.r!=='base'){[784,988,1175,1568].forEach((q,i)=>setTimeout(()=>beep(q,.12,'triangle',.05),i*70));buzz([20,30,40])}else beep(880,.08,'triangle',.05);setTimeout(()=>{if(mode==='reveal'&&revQ[0]===r0)beatFx(card.id)},120)}
- if(revT>END+.15&&take('a')){const r=revQ.shift();$('reveal').classList.remove('on');mode='world';
+ if(revT>=END&&!revFlip){revFlip=1;el.querySelector('.rv-t').classList.remove('hid');
+  if(card.r!=='base'){[784,988,1175,1568].forEach((q,i)=>setTimeout(()=>beep(q,.12,'triangle',.05),i*70));buzz([20,30,40])}else beep(880,.08,'triangle',.05);const first=pzFirstPull(r0);setTimeout(()=>{if(mode==='reveal'&&revQ[0]===r0)first?pzFirstBeat():beatFx(card.id)},120)}
+ /* A sends the card to the binder: it shrinks toward the card count, lands with a thunk, and the count ticks up (polish.js). The card never moves before that. */
+ if(revOut){hit.a=false;if(!pzLandStep(dt))return}else{if(revT>END+.15&&take('a')){revOut=1;pzLandStart(cv)}return}
+ {revOut=0;const r=revQ.shift();mode='world';
   if(LEVELS&&!revQ.length&&S.flags.lv2&&countL(2)===TOTAL2-1&&!has(COMPLETE2)){S.owned.push(COMPLETE2);save();const a0=r.after;r.after=null;revQ.push({id:COMPLETE2,after:()=>{S.flags.done2=1;save();a0&&a0()}})}
   if(revQ.length)showReveal();else{r.after&&r.after();if(mode==='world'&&count()===TOTAL&&!S.flags.doneShown)showDone()}}}
 $('reveal').addEventListener('pointerdown',()=>hit.a=true);
@@ -1130,7 +1133,7 @@ function statusLine(){if(booting)return['','BOOTING'];if(mode==='title')return b
  if(mode==='scene'&&scene)return[scene.k==='week'?'BOARD':'PLAYING',SHUD[scene.k](scene).t];if(mode==='cs'||CUT.on)return['SCENE',startArm>tm?'PRESS MENU AGAIN TO SKIP':TOUCH?'MENU TWICE TO SKIP':'ESC TO SKIP'];if(mode==='trans'&&TR)return['TONIGHT',TR.N.day];if(mode==='binder')return['BINDER','B TO CLOSE'];if(mode==='cut')return['FINALE',CRED?'ROLL CREDITS':'THE CREW, ON THE PATIO'];
  if(mode==='done')return['NICE','BINDER COMPLETE'];if(mode==='reveal'&&revQ[0])return['NEW CARD',CARD[revQ[0].id].n.toUpperCase()];if(mode==='dlg'&&D.menu)return['PAUSED','MENU TO RESUME'];
  if(areaMsg)return[areaMsg.lb,areaMsg.s];return['NEXT',(OB&&OB.s)||'KEEP EXPLORING']}
-function statusUpdate(dt){if(areaMsg&&(areaMsg.t-=dt)<=0)areaMsg=null;const[lab,cn,tot]=levelCount(),n=lab+cn,gn=gibN();
+function statusUpdate(dt){if(areaMsg&&(areaMsg.t-=dt)<=0)areaMsg=null;const[lab,cn0,tot]=levelCount(),cn=cn0-pzHeld(lab),n=lab+cn,gn=gibN();
  if(n!==stN){for(const p of['lcd','hud']){$(p+'C').textContent=lab;$(p+'D').textContent='/'+tot;const b=$(p+'N');b.textContent=String(cn).padStart(2,'0');if(stN!==-1){b.classList.remove('flip');void b.offsetWidth;b.classList.add('flip')}}stN=n}
  if(gn!==stG){$('lcdG').textContent=$('hudG').textContent=gn;stG=gn}
  const[l,t]=statusLine(),k=l+'|'+t;if(k!==stLast){stLast=k;for(const p of['lcd','hud']){$(p+'L').textContent=l;$(p+'L').hidden=!l;$(p+'T').textContent=t.replace(/ (\d+\/\d+)/g,' $1')}}

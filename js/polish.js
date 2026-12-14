@@ -72,6 +72,32 @@ function pzBedTick(dt){const a=pzArea(),on=sound===2&&mode!=='title'&&mode!=='sc
  if(on&&mode==='world'&&(pzClink-=dt)<0){pzClink=rnd(7,16);const f=vary(2400);beep(f,.07,'triangle',.012);setTimeout(()=>beep(f*1.26,.11,'triangle',.01),70)}}
 document.addEventListener('visibilitychange',()=>{try{if(document.hidden&&pzBed){pzBedV=0;pzBed.out.gain.setTargetAtTime(0,AC.currentTime,.03)}}catch(e){}});
 
+/* ---------- the card reveal ---------- */
+/* which layout fits this screen (see the reveal rules in index.html), and how wide the card can be */
+function pzRevealFit(el){const sc=$('scr'),W=sc.clientWidth,H=sc.clientHeight,side=UPRIGHT&&Math.min(H-56,W*.54*1.4)>H-166;el.classList.toggle('side',side);
+ el.style.setProperty('--cw',Math.floor(Math.min(W*(UPRIGHT?.54:.46),(H-(UPRIGHT?56:50))*5/7))+'px')}
+/* the very first card of a save is an event: FIRST PULL, a fanfare, and one line about the binder once it lands */
+let pzFirst=0;
+function pzFirstPull(r){if(r.chase||S.flags.fp||count()!==1)return false;S.flags.fp=1;save();pzFirst=1;return true}
+function pzFirstBeat(){const el=$('reveal'),b=el.querySelector('.beat'),f=el.querySelector('.flash');b.textContent='FIRST PULL';b.classList.remove('go');b.classList.add('first');void b.offsetWidth;b.classList.add('go');
+ f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+ [659,880,1109,1319,1760].forEach((q,i)=>setTimeout(()=>beep(q,.11,'square',.045),i*75));setTimeout(()=>{beep(1760,.4,'triangle',.05);beep(2217,.4,'triangle',.03)},420);buzz([20,40,20,40,60])}
+/* while a card is on the reveal screen it has not reached the binder yet: the count on the LCD waits for it to land */
+const pzHeld=lab=>revQ.length?revQ.filter(r=>!r.chase&&typeof r.id==='number'&&(lab==='CARDS'?r.id<=33:lab==='L2 CARDS'?r.id>33&&r.id<40:lab==='L3 CARDS'?r.id>=40:true)).length:0;
+/* the landing: a copy of the card shrinks from where it stood to the card count, in about a fifth of a second */
+let pzFly=null;
+function pzLandStart(cv){const el=$('reveal'),b=cv.getBoundingClientRect(),w=Math.min(b.width,b.height*5/7),h=w*1.4,from={x:b.left+(b.width-w)/2,y:b.top+(b.height-h)/2,w,h};el.classList.remove('on');
+ if(CALM||!w){pzFly={t:0,d:0};return}
+ let n=$('lcdN').getBoundingClientRect();if(!n.width)n=$('hudN').getBoundingClientRect();if(!n.width){const s=$('scr').getBoundingClientRect();n={left:s.left+44,top:s.top+4,width:22,height:18}}
+ const f=document.createElement('canvas');f.id='fly';f.width=225;f.height=315;try{f.getContext('2d').drawImage(cv,0,0,225,315)}catch(e){}
+ Object.assign(f.style,{left:from.x+'px',top:from.y+'px',width:w+'px',height:h+'px'});document.body.appendChild(f);
+ const k=Math.max(.08,n.height*1.5/h);pzFly={el:f,t:0,d:.22,dx:n.left+n.width/2-w*k/2-from.x,dy:n.top+n.height/2-h*k/2-from.y,k};beep(vary(1100),.16,'triangle',.03,-700)}
+/* true once the card has landed */
+function pzLandStep(dt){const F=pzFly;if(!F)return true;F.t+=dt;const u=F.d?Math.min(1,F.t/F.d):1,e=u*u;
+ if(F.el)F.el.style.transform=`translate(${(F.dx*e).toFixed(1)}px,${(F.dy*e).toFixed(1)}px) scale(${(1+(F.k-1)*e).toFixed(3)})`;
+ if(u<1)return false;if(F.el)F.el.remove();pzFly=null;beep(196,.05,'square',.05);setTimeout(()=>beep(392,.09,'triangle',.05),45);buzz(15);
+ if(pzFirst){pzFirst=0;pzTip('FIRST CARD IN THE BINDER. PRESS B TO SEE IT.',4.5)}return true}
+
 /* ---------- the two lessons the opening scene no longer stops to give ----------
    A strip along the bottom of the screen once you can walk (the usual toast sits top left, where it would cover the gold arrow it is talking about).
    It waits its turn in the overlay queue like a toast. */
