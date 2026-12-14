@@ -5,7 +5,7 @@ const CV=document.getElementById('g'),X=CV.getContext('2d');
 let GW=VW,GH=VH,UPRIGHT=false,CPW=1.5,TMINW=0;const SWd=()=>GW*SC,SHd=()=>GH*SC;
 const BGC=new Map(),BCH=256;let bgUse=0;
 let Q=0,QMAX=matchMedia('(pointer:coarse)').matches?6:8;const setQ=q=>{Q=q;DPR=q/SC;HDC.clear();BGC.clear();CV.width=GW*q;CV.height=GH*q;X.setTransform(DPR,0,0,DPR,0,0)};
-const fitQ=()=>{const r=CV.getBoundingClientRect(),w=r.width||960,q=Math.max(3,Math.min(QMAX,Math.ceil(w*(window.devicePixelRatio||1)/GW-.08)));if(q!==Q||CV.width!==GW*q||CV.height!==GH*q)setQ(q)};
+const fitQ=()=>{const r=CV.getBoundingClientRect(),w=r.width||960,q=Math.max(3,Math.min(PZ_QCAP||QMAX,Math.ceil(w*(window.devicePixelRatio||1)/GW-.08)));if(q!==Q||CV.width!==GW*q||CV.height!==GH*q)setQ(q)};
 setQ(3);let perfN=0,perfT=0;const TOPM=20;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 /* L and E used to be separate low-resolution layers. Now they are the main canvas, drawn in world-pixel units between lowOn() and lowOff(). */
@@ -802,6 +802,7 @@ function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(document.h
  /* the run clock: counts play time from a new game until the finale starts. It stops on the title, pause, binder, leaderboard and done screens. */
  if(S.t!=null&&S.sec==null&&!boardOpen&&mode!=='title'&&mode!=='done'&&mode!=='binder'&&!(mode==='dlg'&&D.menu)){S.t+=dt;if((clockSave+=dt)>12){clockSave=0;save()}}
  MUS.want=mode==='title'?null:mode==='scene'?(scene&&scene.k==='dj'?null:scene&&scene.k==='week'?'bar':'game'):/PARLAY|BAYS|PUTTING/.test(lastArea)?'bar':/PATIO|LEIGH/.test(lastArea)?'out':'shop';
+ pzFrame(dt); /* polish.js: the title theme, the bar's murmur, the bar's regulars */
  {const sc=mode==='scene';$('quit').hidden=!sc;$('fs').style.display=sc&&TOUCH?'none':'';$('home').style.display=mode==='world'?'':'none';$('tools').style.display=mode==='binder'||mode==='reveal'||mode==='done'||mode==='title'||mode==='cut'||mode==='cs'||mode==='trans'||mode==='dlg'?'none':'';document.body.classList.toggle('scene',sc);document.body.classList.toggle('ovl',mode==='dlg'||mode==='reveal'||mode==='binder'||mode==='done'||mode==='title'||mode==='cut'||mode==='cs'||mode==='trans'||boardOpen)}fxUpdate(dt);ovStep(dt);chipWant='';
  if(take('select'))cycleSound();if(take('start'))startPress();
  if(wheelSpin>0){const a0=wheelAng;wheelSpin-=dt;wheelAng+=Math.max(0,wheelSpin)*9*dt;if((a0/(Math.PI/4)|0)!==(wheelAng/(Math.PI/4)|0))beep(1400,.015,'square',.02)}
@@ -824,11 +825,12 @@ function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(document.h
  if(mode==='scene'&&scene)(scene.k==='arcade'?circuitDraw:drawScene)();else if(mode!=='title'&&mode!=='binder'&&mode!=='done'){TMIN=TMINW;worldDraw();TMIN=0}
  hit.esc=false;if(mode!=='world'&&mode!=='binder')hit.b=false;statusUpdate(dt);setChip(chipWant);{const B=document.body;B.classList.toggle('mdim',mode==='dlg'&&!!D.menu);B.classList.toggle('hudon',mode==='world'||mode==='dlg'||mode==='cs')}
  if(!UPRIGHT&&(tm*4|0)!==((tm-dt)*4|0))$('scr').style.setProperty('--toolw',($('tools').offsetWidth+16)+'px');
+ if(mode==='title')pzTitleDraw(dt); /* polish.js: the building behind the title */
  if(mode==='binder'){if(bigCard){drawCard($('big').querySelector('canvas').getContext('2d'),bigCard,tm*.8+bigT)}}}
 /* the prompt chip at the bottom of the screen: (A) TALK TO MAC, (A) SKIP */
 function setChip(s){if(s===chipS)return;chipS=s;const c=$('chip');c.hidden=!s;c.classList.toggle('r',s==='SKIP');if(s)c.innerHTML=chip(s)}
 /* if a device cannot draw a frame comfortably at this sharpness, step the sharpness down one notch (never below the original) */
-let lastNow=0,perfI=0;function loop(now){const d=now-lastNow;lastNow=now;const t0=performance.now();try{step(now)}catch(e){console.error(e)}
+let lastNow=0,perfI=0;function loop(now){if(mode==='title'&&pzTitleHold(now)){requestAnimationFrame(loop);return}const d=now-lastNow;lastNow=now;const t0=performance.now();try{step(now)}catch(e){console.error(e)}
  if(Q>4&&mode!=='title'&&d>0&&d<200){const c=performance.now()-t0;perfN++;perfT+=c;perfI+=d;if(perfN>=90){const cost=perfT/perfN,gap=perfI/perfN;perfN=perfT=perfI=0;if(Q>4&&(cost>9||(gap>30&&cost>3))){QMAX=Q-1;setQ(Q-1)}}}
  requestAnimationFrame(loop)}
 addEventListener('resize',fitQ);document.addEventListener('fullscreenchange',fitQ);document.addEventListener('webkitfullscreenchange',fitQ);if(window.ResizeObserver)new ResizeObserver(fitQ).observe(CV);if(window.matchMedia)try{matchMedia('(resolution: 1dppx)').addEventListener('change',fitQ)}catch(e){}

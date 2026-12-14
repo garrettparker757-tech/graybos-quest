@@ -624,6 +624,24 @@ body.land.desk #keys span{position:relative;z-index:1;grid-column:2;grid-row:4;m
 body.land.desk #keys b{font-weight:700;color:#fff;padding:2px 6px;border-radius:4px;background:#2d313c;box-shadow:inset 0 -2px 0 #0008,0 1px 0 #ffffff1f}
 body.land.desk #keys .k1{justify-self:start;margin-left:calc(12% - 30px)}body.land.desk #keys .k2{justify-self:center}body.land.desk #keys .k3{justify-self:end;margin-right:calc(12% - 30px)}
 body.land.desk #grille,body.land.desk .bz-st,body.land.desk .bz-name{display:none}
+
+/* =====================================================================
+   POLISH (js/polish.js). New rules go here, after everything else, so they win without touching the rules above.
+   ===================================================================== */
+/* ---------- title: the building shows through a dark wash; the tagline leads, the card count and address follow ---------- */
+#title{background:radial-gradient(ellipse 90% 80% at 50% 46%,rgba(7,13,16,.86),rgba(7,13,16,.62) 70%,rgba(7,13,16,.5))}
+#title .logos img{filter:drop-shadow(0 2px 0 #060c0e)}
+#title h1{text-shadow:2px 2px 0 #E5629E,4px 4px 0 var(--tg),0 0 14px #060c0e}
+.tl-tag{margin:0 0 6px;font:calc(10px*var(--k))/1.5 'Press Start 2P',monospace;color:var(--gold);text-shadow:2px 2px 0 var(--ink)}.tl-tag span{white-space:nowrap}
+.tl-sub{margin:0 0 12px;font:calc(17px*var(--k))/1 VT323,monospace;color:#cfe3e6;letter-spacing:.06em;text-shadow:1px 1px 0 var(--ink)}
+#title .logos{height:calc(74px*var(--k));margin-bottom:10px}#title h1{margin-bottom:8px}
+#title.in .tl-tag{animation:btUp .3s .08s steps(3,end) both}
+body.port #title.save .logos{height:calc(52px*var(--k));margin-bottom:6px}body.port #title.save .tl-tag{margin-bottom:4px}body.port #title.save .tl-sub{margin-bottom:8px}
+body.land .tl-tag{margin-bottom:4px}body.land .tl-sub{margin-bottom:0}
+body.short #title .logos{height:34px;margin-bottom:4px}body.short .tl-tag{margin-bottom:2px;line-height:1.3}body.short .tl-sub{margin-bottom:5px;font-size:16px}
+body.short.port #title.save .tl-sub{display:none}body.short.port #title.save .tl-tag{margin-bottom:6px}
+/* on a computer the name is sized to the column it sits in, not left at phone size under big logos */
+body.desk #title h1{font-size:clamp(18px,calc((50cqw - 56px)/15),34px);margin-bottom:12px}body.desk .tl-tag{font-size:clamp(10px,calc((50cqw - 56px)/31),16px);margin-bottom:8px}body.desk .tl-sub{font-size:26px}
 </style>
 </head>
 <body data-shell="graybos">
@@ -654,6 +672,7 @@ body.land.desk #grille,body.land.desk .bz-st,body.land.desk .bz-name{display:non
     <div id="title" class="ov on">
       <div class="tl-a"><div class="logos"><img id="lg1" src="assets/graybos-logo-white.png" alt="Graybo's Sports Cards"><span class="x">X</span><img id="lg2" src="assets/parlay-logo-white.png" alt="Parlay Bar &amp; Lounge"></div>
       <h1>GRAYBO'S QUEST</h1>
+      <p class="tl-tag">THE WHOLE BUILDING <span>IS A GAME.</span></p>
       <p class="tl-sub">33 CARDS<i class="tl-dot"> &middot; </i><span>3117 W LEIGH ST</span></p></div>
       <div class="tl-b"><div class="row"><button class="btn" id="start">NEW GAME</button><button class="btn" id="cont" hidden>CONTINUE</button><button class="btn ghost" id="lbBtn">LEADERBOARD</button></div>
       <div id="shellrow"><button id="shPrev" aria-label="Previous shell colour"></button><button id="shLab" aria-label="Change the shell colour">SHELL: <b id="shName">GRAYBO'S</b></button><button id="shNext" aria-label="Next shell colour"></button></div>
@@ -692,6 +711,7 @@ body.land.desk #grille,body.land.desk .bz-st,body.land.desk .bz-name{display:non
 </div>
 <script src="js/art.js"></script>
 <script src="js/data.js"></script>
+<script src="js/polish.js"></script>
 <script src="js/level2.js"></script>
 <script src="js/level3.js"></script>
 <script src="js/level3games.js"></script>
