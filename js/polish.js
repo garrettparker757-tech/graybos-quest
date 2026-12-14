@@ -161,3 +161,6 @@ function floorLife(cx,cy){if(typeof AMB==='undefined')return;const dt=Math.max(0
  /* the pairs at the high-tops glance up at a screen now and then, then go back to arguing */
  if(mode==='world')STAND.forEach((s,i)=>{if(!s.pair)return;if(s.d0==null){s.d0=s.dir;s.gt=3+i*2.3}s.gt-=dt;if(s.gt<=0){if(s.dir===s.d0){s.dir='up';s.gt=1.6+Math.random()}else{s.dir=s.d0;s.gt=5+Math.random()*6}}});
 }
+
+/* the cabinet's token slot (computer only) lights up while you're holding Duke's Circuit token */
+setInterval(()=>{try{document.body.classList.toggle('tok',!!(S&&S.flags&&S.flags.token===1))}catch(e){}},400);
