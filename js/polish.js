@@ -98,6 +98,34 @@ function pzLandStep(dt){const F=pzFly;if(!F)return true;F.t+=dt;const u=F.d?Math
  if(u<1)return false;if(F.el)F.el.remove();pzFly=null;beep(196,.05,'square',.05);setTimeout(()=>beep(392,.09,'triangle',.05),45);buzz(15);
  if(pzFirst){pzFirst=0;pzTip('FIRST CARD IN THE BINDER. PRESS B TO SEE IT.',4.5)}return true}
 
+/* ---------- how a mini-game ends ----------
+   Shared by every mini-game that wants it. Two calls, both take the scene object:
+     mgEnd(s,win,first)   the moment: a jingle and confetti on a win, a short sting on a loss. Safe to call every frame (it fires once per scene).
+     mgPanel(s,o)         fills the result panel (#mgr): o = {win, first, label, score, need, best}
+   mgOver() is what drawScene calls for the five house games; a game with its own screen can call mgEnd on its own. */
+const MG_HOUSE={break:[4,s=>s.score],rush:[27,s=>s.served],putt:[9,s=>s.total,1],hoop:[28,s=>s.score],bowl:[29,s=>s.total]};
+function mgEnd(s,win,first){if(!s||s.fin)return;s.fin=1;
+ if(win){[784,988,1175,1568].forEach((q,i)=>setTimeout(()=>beep(q,.1,'square',.045),i*70));setTimeout(()=>{beep(1319,.34,'triangle',.05);beep(1568,.34,'triangle',.04);beep(2093,.4,'square',.03)},300);buzz(first?[30,40,30,40,90]:[30,40,60]);mgConfetti(first?30:16)}
+ else{beep(330,.16,'triangle',.05,-50);setTimeout(()=>beep(247,.18,'triangle',.05,-40),150);setTimeout(()=>beep(165,.4,'sawtooth',.035,-45),310);buzz(120)}}
+/* paper confetti over the result panel: page elements, so it sits above the panel on any stage. None with reduced motion. */
+function mgConfetti(n){const r=$('mgr'),old=r.querySelector('.mg-cf');if(old)old.remove();if(CALM)return;const c=document.createElement('div');c.className='mg-cf';
+ for(let i=0;i<n;i++){const p=document.createElement('i');p.style.cssText=`left:${rnd(2,98).toFixed(1)}%;background:${GB[i%GB.length]};width:${rnd(5,9)|0}px;height:${rnd(3,6)|0}px;animation-delay:${rnd(0,.5).toFixed(2)}s;animation-duration:${rnd(1.3,2.3).toFixed(2)}s;--dx:${rnd(-40,40)|0}px;--r:${rnd(-540,540)|0}deg`;c.appendChild(p)}
+ r.appendChild(c);setTimeout(()=>c.remove(),3200)}
+function mgPanel(s,o){const r=$('mgr'),box=r.querySelector('.mg-box');let big=box.querySelector('.big'),row=box.querySelector('.row2'),nb=box.querySelector('.nb');
+ if(!big){big=document.createElement('b');big.className='big';row=document.createElement('div');row.className='row2';nb=document.createElement('b');nb.className='nb';const v=box.querySelector('.v');v.after(big);big.after(row);row.after(nb)}
+ box.classList.add('pz');box.classList.toggle('won',!!o.win);box.classList.toggle('first',!!(o.win&&o.first));
+ box.querySelector('.v').textContent=o.label;box.querySelector('.v').classList.remove('win');
+ big.textContent=o.win?(o.first?'CARD EARNED':'YOU BEAT IT'):(o.first?'NO CARD THIS TIME':'NOT THIS TIME');
+ row.innerHTML=`<span><i>YOU</i>${esc(o.score)}</span><span><i>NEED</i>${esc(o.need)}</span>`;nb.textContent=o.best?'NEW BEST':'';nb.hidden=!o.best}
+/* the five house games. Returns true when it drew the panel (later levels' games return false and keep the plain box). */
+function mgOver(s,o){const H=MG_HOUSE[s.k],box=$('mgr').querySelector('.mg-box');if(!H){box.classList.remove('pz');return false}
+ const first=!has(H[0]),v=H[1](s),b=S.best&&S.best[s.k],best=b!=null&&(H[2]?v<b:v>b);mgPanel(s,{win:!!o[3],first,label:o[0],score:o[1],need:o[2],best});mgEnd(s,!!o[3],first);return true}
+/* the numbers under a mini-game's title must fit the screen: first tighten the spacing, then let the BEST cell go */
+function pzMgFit(){const el=$('mgs'),h=el.parentNode;el.classList.remove('tight','nobest');if(!UPRIGHT&&!LANDF)return;const max=h.clientWidth-10;if(el.scrollWidth<=max)return;el.classList.add('tight');
+ if(el.scrollWidth>max&&scene&&bestOf(scene.k))el.classList.add('nobest')}
+/* pop-up words stay inside the part of the stage that is on screen */
+function pzFloatX(f){const F=stageFit(),w=f.s.length*Math.max(8,TMIN)+6;return w>=F.cw?F.cx+F.cw/2:clamp(f.x,F.cx+w/2,F.cx+F.cw-w/2)}
+
 /* ---------- the two lessons the opening scene no longer stops to give ----------
    A strip along the bottom of the screen once you can walk (the usual toast sits top left, where it would cover the gold arrow it is talking about).
    It waits its turn in the overlay queue like a toast. */

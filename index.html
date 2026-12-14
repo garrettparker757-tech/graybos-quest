@@ -672,6 +672,22 @@ body.desk #reveal .nm{font-size:22px}body.desk #reveal .rar{font-size:14px;margi
 #reveal .beat.first.go{animation:beat1 2s linear forwards}@keyframes beat1{0%{opacity:1;transform:scale(1.7)}7%{transform:scale(.94)}11%{transform:none}92%{opacity:1}100%{opacity:0}}
 body.land #reveal .beat.first{transform-origin:0 50%}
 @media (prefers-reduced-motion:reduce){#reveal::before{animation:none}#reveal .beat.first.go{animation:none;opacity:1}}
+/* ---------- how a mini-game ends (polish.js: mgPanel, mgEnd) ---------- */
+#mgs.tight{gap:7px}#mgs.tight i{margin-right:3px}#mgs.nobest span:last-child{display:none}
+.mg-box.pz{gap:8px;min-width:min(250px,92%)}
+.mg-box.pz .v{font-size:10px;color:#a9c9d0}
+.mg-box .big{font:14px/1.3 'Press Start 2P',monospace;color:var(--crm);font-weight:normal}
+.mg-box.won .big{color:var(--gold)}.mg-box.first .big{font-size:16px;animation:mgpop .45s steps(5,end) both}
+@keyframes mgpop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.18);opacity:1}100%{transform:none}}
+.mg-box .row2{display:flex;gap:8px;align-self:stretch}.mg-box .row2 span{flex:1;display:flex;flex-direction:column;gap:5px;padding:6px 6px 5px;background:var(--pan2);box-shadow:inset 0 0 0 2px var(--line);font:10px/1.2 'Press Start 2P',monospace;color:var(--crm);white-space:nowrap}
+.mg-box .row2 i{font-style:normal;color:#a9c9d0}.mg-box.won .row2 span:first-child{box-shadow:inset 0 0 0 2px var(--gold)}
+.mg-box .nb{font:10px/1 'Press Start 2P',monospace;color:#E5629E;font-weight:normal}.mg-box .nb[hidden]{display:none}
+.mg-box.pz .sc,.mg-box.pz .tg{display:none}.mg-box:not(.pz) .big,.mg-box:not(.pz) .row2,.mg-box:not(.pz) .nb{display:none}
+body.short .mg-box.pz{gap:5px;padding:7px 10px}body.short .mg-box .row2 span{padding:4px 5px 3px;gap:3px}
+.mg-cf{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.mg-cf i{position:absolute;top:-8px;animation:mgcf 1.8s cubic-bezier(.3,.2,.6,1) both}
+@keyframes mgcf{0%{transform:translate(0,0) rotate(0);opacity:1}85%{opacity:1}100%{transform:translate(var(--dx),var(--fall,260px)) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){.mg-box.first .big{animation:none}}
 /* a dismissed card flies to the card count (polish.js) */
 #fly{position:fixed;z-index:70;pointer-events:none;transform-origin:0 0;filter:drop-shadow(0 3px 0 #0008);will-change:transform}
 </style>

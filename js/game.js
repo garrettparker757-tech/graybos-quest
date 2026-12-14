@@ -241,7 +241,7 @@ let parts=[],floats=[];
 const burst=(x,y,n,cols,sp=40)=>{for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(sp*.3,sp);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,life:rnd(.3,.7),col:cols[i%cols.length]})}};
 /* pop-up words: gold for good, pink for bad, outlined, a short drift up */
 const float=(s,x,y,col)=>floats.push({s,x,y,life:.55,col:col==='#D9432E'?'#E5629E':'#F2C334'});
-const floatsDraw=()=>{if(!(scene&&scene.over))for(const f of floats)TQ.push([f.s,f.x,f.y,f.col,'center',8,1])};
+const floatsDraw=()=>{if(!(scene&&scene.over))for(const f of floats)TQ.push([f.s,pzFloatX(f),f.y,f.col,'center',8,1])};
 function fxUpdate(dt){for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;p.life-=dt}parts=parts.filter(p=>p.life>0);for(const f of floats){f.y-=22*dt;f.life-=dt}floats=floats.filter(f=>f.life>0);if(shake>0)shake-=dt}
 
 /* ---------- UI ---------- */
@@ -610,7 +610,8 @@ function startScene(k){mode='scene';ovClear();startArm=0;$('dlg').classList.remo
  if(SCN_INIT[k])scene=SCN_INIT[k]();
  if(k==='bowl')scene={k,who:'TRIBUTE LANE',frame:0,ball:1,total:0,fr:0,bx:160,bv:90,roll:null,pins:rack(),over:0,wait:0,last:0};
  sfx.swoosh()}
-/* the result box: verdict, score, target. Drawn by the mini-game frame (see drawScene). */
+/* the result box. v = the game's own verdict on a win, or why it ended on a loss; sc = your score; tg = the target; win.
+   For the five house games the panel and the win or lose moment are built by mgOver() in polish.js; later levels' games keep the plain box. */
 function overBox(v,sc,tg,win){overP=[v,sc,tg,win]}
 const sparks=()=>{for(const p of parts){X.globalAlpha=Math.min(1,p.life*3);circ(X,p.x,p.y,1.3,p.col)}X.globalAlpha=1};
 const BK=[{k:'base',v:1,c:'#e9e3d6',p:.47},{k:'ref',v:3,c:'#7ef9ff',p:.25},{k:'gold',v:5,c:'#F0C75E',p:.1},{k:'one',v:15,c:'#EB1E90',p:.03},{k:'crease',v:0,c:'#777',p:.15}];
@@ -642,7 +643,7 @@ function breakDraw(){const s=scene;lowOn();
  {const on=Math.sin(tm*4)>-.3;plate(170,7,50,16,'#0B1418');plate(171.5,8.5,47,13,on?'#e8362e':'#6a1c1c');txt('ON AIR',195,18.5,'#fff','center',7)}
  if(s.streak>=5)txt('HOT HAND +1',195,44,'#F2C334','center',6);
  floatsDraw();
- if(s.over)overBox(s.score>=need('break')?'BREAK COMPLETE':'BREAK OVER',`${s.score} POINTS`,`NEED ${need('break')} · `+(s.lives<=0?'3 CREASES':'OUT OF TIME'),s.score>=need('break'));flushText()}
+ if(s.over)overBox(s.score>=need('break')?'BREAK COMPLETE':s.lives<=0?'3 CREASES':'OUT OF TIME',`${s.score} POINTS`,''+need('break'),s.score>=need('break'));flushText()}
 const bestOf=k=>S.best&&S.best[k]>0?'BEST '+S.best[k]:'';
 const LANE=i=>40+i*26;
 function rushUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('rush',s.served);endScene(s.served>=need('rush'),27,'wonRush',{win:`${s.served} orders out. You can work my bar anytime. Here, my card.`,again:`${s.served} orders out. I'd hire you.`,lose:has(27)?`${s.served} orders. Game days are like that.`:`${s.served} served. We need ${need('rush')} to keep up on game day. Try again anytime.`},'bart',nb)}return}
@@ -674,7 +675,7 @@ function rushDraw(){const s=scene;lowOn();
  for(const g of s.guests)drawHD(X,g.L,g.x*SC,(LANE(g.lane)+6)*SC,'left',(tm*7|0));drawHD(X,LOOK.bart,45*SC,(LANE(s.lane)+6)*SC,'right',0);
  for(let i=0;i<5;i++)txt('BAY '+(i+1),62,LANE(i)+11.5,'#F4F1E8','left',5);
  floatsDraw();
- if(s.over)overBox(s.served>=need('rush')?'GAMEDAY HANDLED':'LAST CALL',`${s.served} SERVED`,`NEED ${need('rush')} · `+(s.lives<=0?'OUT OF LIVES':'OUT OF TIME'),s.served>=need('rush'));flushText()}
+ if(s.over)overBox(s.served>=need('rush')?'GAMEDAY HANDLED':s.lives<=0?'OUT OF LIVES':'OUT OF TIME',`${s.served} SERVED`,''+need('rush'),s.served>=need('rush'));flushText()}
 /* the green has slopes: the arrows show which way it breaks, and a rolling ball curves with them. Reading the green is the game.
    sl: [x,y,w,h, ax,ay] pushes a moving ball (px/s^2). Every slope is gentler than the green's grip (PUTT_GRIP), so a ball at rest stays put.
    Each hole has clean two-stroke lines and a one-stroke line for a good read (checked with a physics sweep). */
@@ -727,7 +728,7 @@ function puttDraw(){const s=scene,H=HOLES[Math.min(s.hole,2)];lowOn();
  rrect(X,7.5,165.5,103,11,2.5,'#17131a');rrect(X,9,167,100,8,1.5,'#2b2d31');if(s.pw>0){X.fillStyle=lin(X,9,0,109,0,'#F0C75E','#F0C75E','#DA4726');X.save();X.beginPath();X.roundRect(9,167,Math.max(1.5,100*s.pw),8,1.5);X.clip();X.fillRect(9,167,100,8);X.restore()}for(let i=1;i<4;i++)R(X,9+i*25-.25,167,.5,8,'#00000055');
  lowOff();
  floatsDraw();
- if(s.over)overBox(s.total<=need('putt')?'NICE ROUND':'ROUND OVER',`${s.total} STROKES`,`PAR 6 · NEED ${need('putt')} OR FEWER`,s.total<=need('putt'));flushText()}
+ if(s.over)overBox(s.total<=need('putt')?'NICE ROUND':'ROUND OVER',`${s.total} STROKES`,`${need('putt')} OR FEWER`,s.total<=need('putt'));flushText()}
 
 function hoopUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('hoop',s.score);endScene(s.score>=need('hoop'),28,'wonHoop',{win:`${s.score} points. Nothing but net. The card drops out of the prize slot.`,again:`${s.score} points. The machine plays a little fanfare.`,lose:has(28)?`${s.score} points. The rim is not your friend today.`:`${s.score} points. Need ${need('hoop')} for the card.`},'hoop',nb)}return}
  s.t-=dt;s.cd-=dt;const sp=70+s.score*9;s.hx+=Math.sign(s.hv)*sp*dt;if(s.hx<64){s.hx=64;s.hv=1}if(s.hx>256){s.hx=256;s.hv=-1}
@@ -746,7 +747,7 @@ function hoopDraw(){const s=scene;lowOn();
  sparks();lowOff();
  if(s.streak>=3)txt('ON FIRE x'+s.streak,150,78,'#F36F21','center',6);if(s.t<6&&!s.over)txt('MONEY BALLS: 2 POINTS',160,118,'#F0C75E','center',6);
  floatsDraw();
- if(s.over)overBox(s.score>=need('hoop')?'BALL GAME':'FINAL BUZZER',`${s.score} POINTS`,`NEED ${need('hoop')}`,s.score>=need('hoop'));flushText()}
+ if(s.over)overBox(s.score>=need('hoop')?'BALL GAME':s.t<=0?'FINAL BUZZER':'OUT OF BALLS',`${s.score} POINTS`,''+need('hoop'),s.score>=need('hoop'));flushText()}
 const rack=()=>{const a=[];for(let r=0;r<4;r++)for(let i=0;i<=r;i++)a.push({x:160+(i-r/2)*16,y:68-r*11,up:1});return a};
 /* bowling: 5 frames, two balls a frame, so a miss on the first ball can still be picked up as a spare. Pins topple onto their neighbours more often the squarer the hit. */
 function bowlUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('bowl',s.total);endScene(s.total>=need('bowl'),29,'wonBowl',{win:`${s.total} pins. That's a Trade Night story now. The card's yours.`,again:`${s.total} pins. The lane approves.`,lose:has(29)?`${s.total} pins. Lanes don't care who's watching.`:`${s.total} pins. Need ${need('bowl')} for the card. Lanes don't care who's watching.`},'lane',nb)}return}
@@ -772,7 +773,7 @@ function bowlDraw(){const s=scene;lowOn();
  if(!s.roll&&!s.over&&s.wait<=0)for(let y=138;y>84;y-=7)circ(X,s.bx,y,1-(138-y)/90,'#ffffffbb');
  sparks();lowOff();
  floatsDraw();
- if(s.over)overBox(s.total>=need('bowl')?'NICE ROLLING':'LANE CLOSED',`${s.total} PINS`,`NEED ${need('bowl')}`,s.total>=need('bowl'));flushText()}
+ if(s.over)overBox(s.total>=need('bowl')?'NICE ROLLING':'FIVE FRAMES BOWLED',`${s.total} PINS`,''+need('bowl'),s.total>=need('bowl'));flushText()}
 /* ---------- the mini-game frame ----------
    Every mini-game, in every orientation, gets the same frame: a solid header (title, then the numbers), the 320x180 stage in the middle,
    and a footer with the one instruction. When the game ends the result box sits over the stage and the footer hides.
@@ -799,9 +800,9 @@ function drawScene(){const F=stageFit(),s=scene,h=SHUD[s.k](s),sh=VH*F.k;overP=n
  const b=bestOf(s.k),cells=h.l.concat(b?[['BEST',b.slice(5)]]:[]),stats=cells.map(c=>`<span>${c[0]?'<i>'+c[0]+'</i>':''}${c[0]?esc(c[1]):c[1]}</span>`).join(''),
   sx=(F.ox+F.cx*F.k)*CPW,sy=F.oy*CPW,sw=F.cw*F.k*CPW,shh=sh*CPW,key=[h.t,h.side,stats,h.h,overP&&overP.join('|'),sx|0,sy|0,sw|0,shh|0].join('#');
  if(h.logo&&!mgLogo&&IMG['fanatics-live.png']){$('mglogo').getContext('2d').drawImage(IMG['fanatics-live.png'],48,105,305,58,0,0,305,58);mgLogo=1;mgLast=''}
- if(key===mgLast)return;mgLast=key;const mg=$('mg');mg.dataset.side=h.side;$('mgt').textContent=h.t;$('mgs').innerHTML=stats;$('mgf').textContent=h.h;$('mglogo').hidden=!h.logo;
+ if(key===mgLast)return;mgLast=key;const mg=$('mg');mg.dataset.side=h.side;$('mgt').textContent=h.t;$('mgs').innerHTML=stats;pzMgFit();$('mgf').textContent=h.h;$('mglogo').hidden=!h.logo;
  const r=$('mgr');r.hidden=!overP;mg.classList.toggle('over',!!overP);Object.assign(r.style,{left:sx+'px',top:sy+'px',width:sw+'px',height:shh+'px'});
- if(overP){r.querySelector('.v').textContent=overP[0];r.querySelector('.v').classList.toggle('win',!!overP[3]);r.querySelector('.sc').textContent=overP[1];r.querySelector('.tg').textContent=overP[2]}}
+ if(overP&&!mgOver(s,overP)){r.querySelector('.v').textContent=overP[0];r.querySelector('.v').classList.toggle('win',!!overP[3]);r.querySelector('.sc').textContent=overP[1];r.querySelector('.tg').textContent=overP[2]}}
 const SCN={break:[breakUpdate,breakDraw],rush:[rushUpdate,rushDraw],putt:[puttUpdate,puttDraw],hoop:[hoopUpdate,hoopDraw],bowl:[bowlUpdate,bowlDraw],...SCN_L};
 
 /* ---------- loop ---------- */
