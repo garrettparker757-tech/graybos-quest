@@ -274,10 +274,10 @@ const PXC=mk(48,48);function pixelate(cv){const g=PXC.getContext('2d',{willReadF
  const c=cv.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.clearRect(0,0,cv.width,cv.height);c.drawImage(PXC,0,0,cv.width,cv.height);c.restore()}
 function talk(lines,done,por){D.q=lines.slice();D.done=done||null;D.por=por||null;mode='dlg';const pc=$('dlg').querySelector('.por');if(por){pc.style.display='';drawPortrait(pc.getContext('2d'),por);const p=PORT[por];if(p&&p.img&&p.fit!=='logo')pixelate(pc)}else pc.style.display='none';nextLine()}
 function nextLine(){const l=D.q.shift();const d=$('dlg');if(!l){d.classList.remove('on');D.menu=0;mode='world';const f=D.done;D.done=null;f&&f();if(mode==='world'&&revQ.length)showReveal();return}
- D.cur=Array.isArray(l)?{who:l[0],text:l[1]}:l;D.shown=0;D.tFor=null;D.sel=0;hit.up=hit.down=hit.left=hit.right=false;D.menu=!!D.cur.menu;d.classList.add('on');d.classList.toggle('menu',D.menu);d.dataset.team=D.menu?'m':teamOf(D.por);
- d.querySelector('.who').textContent=D.cur.who||'';d.querySelector('.who').style.display=D.cur.who?'':'none';d.querySelector('.st').textContent=D.cur.st||'';d.querySelector('.txt').style.display=D.cur.text?'':'none';d.querySelector('.ch').innerHTML='';d.querySelector('.txt').textContent='';d.querySelector('.more').style.display='none';if(!D.cur.text)renderChoices()}
+ D.cur=Array.isArray(l)?{who:l[0],text:l[1]}:l;D.shown=0;D.tFor=null;D.sel=0;hit.up=hit.down=hit.left=hit.right=false;D.menu=!!D.cur.menu;d.classList.add('on');d.classList.toggle('menu',D.menu);d.classList.remove('tight');d.dataset.team=D.menu?'m':teamOf(D.por);
+ d.querySelector('.who').textContent=D.cur.who||'';d.querySelector('.who').style.display=D.cur.who?'':'none';d.querySelector('.st').textContent=D.cur.st||'';d.querySelector('.txt').style.display=D.cur.text?'':'none';{const pc=d.querySelector('.por');if(D.por)pc.style.display=(D.cur.who===''&&!D.menu)?'none':''}d.querySelector('.ch').innerHTML='';d.querySelector('.txt').textContent='';d.querySelector('.more').style.display='none';if(!D.cur.text)renderChoices()}
 function renderChoices(){const ch=$('dlg').querySelector('.ch');if(!D.cur.choices){$('dlg').querySelector('.more').style.display='';return}
- ch.innerHTML='';D.cur.choices.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[0];if(i===D.sel)b.className='sel';b.onclick=()=>{D.sel=i;pick()};ch.appendChild(b);if(i===D.sel)try{b.scrollIntoView({block:'nearest'})}catch(e){}})}
+ ch.innerHTML='';D.cur.choices.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[0];if(i===D.sel)b.className='sel';b.onclick=()=>{D.sel=i;pick()};ch.appendChild(b)});const dl=$('dlg');dl.classList.remove('tight');if(D.menu&&dl.scrollHeight>dl.clientHeight+2)dl.classList.add('tight');const sb=ch.children[D.sel];if(sb)try{sb.scrollIntoView({block:'nearest'})}catch(e){}}
 function pick(){const c=D.cur.choices[D.sel];D.q=[];D.menu=0;$('dlg').classList.remove('on');mode='world';D.done=null;sfx.ok();c[1]&&c[1]()}
 $('dlg').addEventListener('pointerdown',e=>{if(e.target.tagName!=='BUTTON')hit.a=true});
 /* dialogue types on at a reading pace (about 36 letters a second) and breathes after sentences and commas.
@@ -535,7 +535,7 @@ function worldDraw(){objT-=fdt;if(objT<=0||!OB){OB=objective();objT=.35}
  /* after the binder is done: Glitch is home in the old arcade cabinet, and the screen glows */
  if(GLITCHY&&S.flags.doneShown&&!hasChase('C3')){const ac=OBJ.find(o=>o.id==='arcade');X.globalCompositeOperation='lighter';glowW(ac.x+8,ac.y-6,16+Math.sin(tm*3)*3,'126,240,255',.35);X.globalCompositeOperation='source-over'}
  coinsDraw();
- momentsDraw(cx,cy); /* moments.js: props for the five moments, under the people */
+ floorLife(cx,cy); momentsDraw(cx,cy); /* moments.js: props for the five moments, under the people */
  const all=AMB.map(a=>({...a,amb:1})).concat(SEATOV,WALK.map(w=>({L:w.L,x:w.x,y:w.y,dir:w.dir,f:w.stop?0:1+(w.an|0)})),SERVERS.map(s=>({L:s.L,x:s.x,y:s.y,dir:s.dir,f:s.stop?0:1+(s.an|0)})),STAND.map(s=>({L:s.L,x:s.x,y:s.y,dir:s.dir,f:0})),NPC.map(n=>({L:LOOK[n.id],x:n.x,y:n.y-(n.hop||0),dir:n.dir,f:n.cf||0,npc:n})),[{L:LOOK.player,x:P.x,y:P.y-(P.hop||0),dir:P.dir,f:P.moving?P.f+1:0}],LEVELS?lv3People():[]).sort((a,b)=>a.y-b.y);
  for(const n of NPC)npcFx(n);
  sparks();
@@ -896,7 +896,7 @@ function drawBinder(x,y,w,h,k,big){const P=pockets(x,y,w,h),ids=binderIds(),ord=
  return P}
 /* the full-screen panel: where it sits while it is open, and the big screen's spot it shrinks into */
 function finPanel(){const tw=TRON.w,th=TRON.h,cx=cam.x,cy=cam.y,small=[TRON.x+2-cx,TRON.y+2-cy,tw-4,th-4];
- const top=UPRIGHT?30:22,full=UPRIGHT?[8,top,GW-16,GH-top-48]:[GW*.04,top,GW*.92,GH-top-30];
+ const top=UPRIGHT?30:22,full=UPRIGHT?[8,top,GW-16,GH-top-48]:[GW*.04,top+8,GW*.92,GH-top-22];
  return {full,small}}
 const lerpR=(A,B,u)=>A.map((v,i)=>v+(B[i]-v)*u),ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
 function startFinale(){document.body.classList.add('fin');if(S.t!=null&&S.sec==null){S.sec=Math.max(1,Math.round(S.t))}save();mode='cut';near=null;
@@ -1029,7 +1029,7 @@ function finaleText(cx,cy){const fs=UPRIGHT?7:5,u=SC/CPW;
  if(FIN)finaleOverlay();}
 function finaleOverlay(){const ph=FIN.ph,R0=finPanel(),u=SC,o=2/CPW;
  const panel=(r,a,title,sub)=>{X.globalAlpha=a;plate(0,0,GW,GH,'#04060acc');X.globalAlpha=1;const[x,y,w,h]=r;
-  if(title){txt(title,GW/2,y-8,'#F2C334','center',UPRIGHT?9:7);if(sub)txt(sub,GW/2,y+h+(UPRIGHT?14:11),'#F4F1E8','center',UPRIGHT?7:6)}
+  if(title){if(UPRIGHT){txt(title,GW/2,y-8,'#F2C334','center',9);if(sub)txt(sub,GW/2,y+h+14,'#F4F1E8','center',7)}else{txt(title,GW/2,y-16,'#F2C334','center',7);if(sub)txt(sub,GW/2,y-6,'#F4F1E8','center',6)}}
   X.save();X.setTransform(SC*DPR,0,0,SC*DPR,0,0);plate(x-o*2,y-o*2,w+o*4,h+o*4,'#0B1418');X.fillStyle='#0b0d12';X.fillRect(x-o,y-o,w+o*2,h+o*2);
   const P=drawBinder(x,y,w,h,SC,1);X.restore();return P};
  if(ph==='fill'||ph==='shrink'){const k=ph==='fill'?0:ease(Math.min(1,FIN.s/.7)),r=lerpR(R0.full,R0.small,k),a=1-k;

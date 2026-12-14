@@ -140,3 +140,24 @@ function pzFrame(dt){
  /* leaving the title: back to the screen's real sharpness before the first frame of the world */
  if(PZ_QCAP&&mode!=='title'){PZ_QCAP=0;fitQ()}
  pzMusic();pzBedTick(dt);pzLesson(dt)}
+
+/* ---- a livelier Parlay floor: drinks on the bar, TV light on the floor, a room that reacts to big plays, and pairs that glance up at the screens.
+   Drawn in world space under the people (called just before momentsDraw). AMB 2, 3 and 12 belong to the moments and are left alone. */
+const FL={next:6,bay:-1,t:0,glance:{},hop:[[0,1],[4],[5],[6,7,13,14],[15],[16],[10]],bayTV:[0,3,4,2,4,3,4],
+ glass:[[11.4,9.45],[13.4,9.45],[15.4,9.45],[17.4,9.45],[12.6,13.3],[16.7,13.3],[22.6,9.25],[23.7,14.25],[21.4,17.25]]};
+function flGlass(x,y,full){R(X,x,y,4,6,'#cfe4ea');R(X,x+1,y+1,2,5,full?'#e0a43a':'#9bb7bf');if(full)R(X,x+1,y+1,2,1,'#fff6e0');R(X,x,y+6,4,1,'rgba(0,0,0,.25)')}
+function floorLife(cx,cy){if(typeof AMB==='undefined')return;const dt=Math.max(0,Math.min(.05,tm-(FL.lt??tm)));FL.lt=tm;const vis=(x,y)=>x>cx-40&&x<cx+GW+40&&y>cy-40&&y<cy+GH+40;
+ /* a big play: one bay (or the bar) hops in their seats for a moment */
+ if(!CALM&&mode==='world'){FL.next-=dt;if(FL.next<=0){FL.bay=Math.floor(Math.random()*FL.hop.length);FL.t=0;FL.next=9+Math.random()*7}}
+ if(FL.bay>=0){FL.t+=dt;if(FL.t>.9)FL.bay=-1}
+ FL.hop.forEach((g,k)=>g.forEach(i=>{const a=AMB[i];if(!a)return;if(a.y0==null)a.y0=a.y;a.y=a.y0-(k===FL.bay?Math.round(Math.max(0,Math.sin(FL.t*Math.PI*2.2))*2):0)}));
+ /* TV light on the floor under each screen: a soft flicker, brighter on a big play */
+ X.globalCompositeOperation='lighter';
+ TVS.forEach((tv,i)=>{const x=tv.x+tv.w/2,y=3*16+8;if(!vis(x,y))return;const n=CALM?.5:.5+.5*Math.sin(tm*1.7+i*2.1)*Math.sin(tm*.63+i),hot=FL.bay>=0&&FL.bayTV[FL.bay]===i?.12:0;
+  glowW(x,y,34,(i+Math.floor(tm*.25))%2?'110,170,255':'120,235,170',.05+.05*n+hot)});
+ X.globalCompositeOperation='source-over';
+ /* drinks on the bar and the tables */
+ FL.glass.forEach(([gx,gy],i)=>{const x=gx*16,y=gy*16;if(vis(x,y))flGlass(x,y,i%3!==2)});
+ /* the pairs at the high-tops glance up at a screen now and then, then go back to arguing */
+ if(mode==='world')STAND.forEach((s,i)=>{if(!s.pair)return;if(s.d0==null){s.d0=s.dir;s.gt=3+i*2.3}s.gt-=dt;if(s.gt<=0){if(s.dir===s.d0){s.dir='up';s.gt=1.6+Math.random()}else{s.dir=s.d0;s.gt=5+Math.random()*6}}});
+}

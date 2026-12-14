@@ -1,7 +1,7 @@
 """App icon masters for Graybo's Quest. Three original pixel-art candidates on a 30x30 grid (30 cells = 180px at 6x, 60px at 2x,
 so the pixels land exactly on an iPhone home screen).
   python3 tools/make-icons.py            draw the masters and every size for all three into assets/icons/<key>/
-  python3 tools/make-icons.py use a|b|c  also copy that candidate into the game as assets/app-icon-*.png (the one-step swap)
+  python3 tools/make-icons.py use a|b|c  also copy that candidate into the game as assets/quest-icon-*.png (the one-step swap)
   python3 tools/make-icons.py sheet      also build the contact sheet (path in the SHEET environment variable)
 Needs Pillow. The game itself never runs this: it only loads the PNG files.
 """
@@ -167,7 +167,7 @@ def bgfill(k,x,y,im):
 def use(k):
     nm=ICONS[k][0];d=f'{OUT}{k}-{nm}/'
     for f in os.listdir(d):
-        if f.startswith('app-icon-'):shutil.copy(d+f,REPO+'assets/'+f)
+        if f.startswith('app-icon-'):shutil.copy(d+f,REPO+'assets/'+f.replace('app-icon-','quest-icon-'))
     print('wired',k,nm)
 def squircle(im,n):
     """iOS-style rounded icon"""

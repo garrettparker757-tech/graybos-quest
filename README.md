@@ -14,7 +14,7 @@ The home-screen icon is original pixel art, drawn on a 30 by 30 grid so the pixe
 - `b-slab`: a graded card case with a pixel Q
 - `c-pull`: the player holding a new card up
 
-The game loads `assets/app-icon-*.png`. To swap, copy another candidate's `app-icon-*.png` files over them, or run `python3 tools/make-icons.py use b` (needs Pillow). The script also redraws the masters if the art is edited.
+The game loads `assets/quest-icon-*.png`. To swap, copy another candidate's `quest-icon-*.png` files over them, or run `python3 tools/make-icons.py use b` (needs Pillow). The script also redraws the masters if the art is edited.
 
 ## The old cabinet
 
