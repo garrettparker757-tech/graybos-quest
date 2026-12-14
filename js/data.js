@@ -116,15 +116,15 @@ const CARDS=[
  {id:13,n:'Trade Night',r:'base',icon:'trade',bg:'#1D8EBE',t:"Once a month at Graybo's. Bring a binder, leave with a different one.",how:"Hidden in Graybo's."},
  {id:14,n:'Ripping Richmond',r:'base',icon:'rip',bg:'#231F20',t:'Gray and a special guest on the couch, ripping cards and talking about them, camera rolling. That is Ripping Richmond.',how:"Hidden by the couch in Graybo's."},
  {id:15,n:'Same-Day Handoff',r:'base',img:'dcsports.png',fit:'logo',bg:'#17282D',t:'Richmond grading and consignment at DC Sports, with same-day drop-off.',how:'Hidden on W Leigh St.'},
- {id:16,n:'Wing Sauce of the Month',r:'base',img:'wings.jpg',t:'A new wing sauce every month at Parlay.',how:'Hidden in Parlay.'},
- {id:17,n:'Parlay Pregame',r:'ref',img:'pizza.jpg',t:'Fridays, 7 to 9PM. $5 rails, $10 pizza and $15 beer buckets.',how:'Hidden by the bar in Parlay.'},
+ {id:16,n:'Wing Sauce of the Month',r:'base',img:'wings.jpg',t:'A new wing sauce every month at Parlay.',how:"Run Andrew's wings to the bays while they are hot."},
+ {id:17,n:'Parlay Pregame',r:'ref',img:'pizza.jpg',t:'Fridays, 7 to 9PM. $5 rails, $10 pizza and $15 beer buckets.',how:'Settle the centering debate at a high-top in Parlay.'},
  {id:18,n:'From the Kitchen',r:'base',img:'dog.jpg',t:'Game-day food from the Parlay kitchen. Order before kickoff. Learn from everyone else.',how:'Talk to the cook.'},
- {id:19,n:'Happy Hour',r:'base',icon:'cal',bg:'#F36F21',t:'Mon 4 to 9PM. Tue and Wed 4 to 7PM. Thu and Fri 2 to 7PM. Half off appetizers.',how:'Hidden in Parlay.'},
- {id:20,n:'Four Games, One Screen',r:'base',icon:'quad',bg:'#17282D',t:'Every bay TV can show four games at once.',how:'Hidden in one of the bays.'},
+ {id:19,n:'Happy Hour',r:'base',icon:'cal',bg:'#F36F21',t:'Mon 4 to 9PM. Tue and Wed 4 to 7PM. Thu and Fri 2 to 7PM. Half off appetizers.',how:"Take the lost card from the host stand to its owner in Graybo's."},
+ {id:20,n:'Four Games, One Screen',r:'base',icon:'quad',bg:'#17282D',t:'Every bay TV can show four games at once.',how:'Help a guest in the bays find the TV remote.'},
  {id:21,n:'Monday Night',r:'base',icon:'mon',bg:'#17282D',t:'Mondays at Parlay: happy hour runs long, 4 to 9PM.',how:'Hidden in one of the bays.'},
  {id:22,n:'The Arcade Returns',r:'one',icon:'arcade',bg:'#0d1b2a',t:"Before Graybo's and Parlay moved in, this building was The Circuit, the arcade bar.",how:'Find the hidden arcade cabinet.'},
  {id:23,n:'Richmond Original',r:'vin',icon:'vintage',bg:'#6b5326',t:'Allen & Ginter, a Richmond tobacco company, printed some of the first baseball cards back in the 1880s.',how:'Hidden somewhere outside.'},
- {id:24,n:'The Patio',r:'base',img:'exterior.jpg',fx:.3,t:'Turf, string lights and the sign out front.',how:'Hidden on the patio.'},
+ {id:24,n:'The Patio',r:'base',img:'exterior.jpg',fx:.3,t:'Turf, string lights and the sign out front.',how:'Get the patio string lights back on.'},
  {id:25,n:'Mac',r:'ref',look:'mac',c1:'#58C7D8',c2:'#1D8EBE',t:'Mac Card Collection. Makes videos about the hobby. Collects 90s basketball.',how:"Win Nate's break, Tee's Gameday Rush and the putting green, then find Mac."},
  {id:26,n:'Behind the Lens',r:'ref',img:'garrett.jpg',fy:.25,t:"Garrett shoots the content for Graybo's and Parlay. If you see a camera, smile.",how:'Find 12 cards, then find Garrett.'},
  {id:27,n:'Tee',r:'ref',look:'bart',c1:'#F36F21',c2:'#D9432E',t:'Behind the bar at Parlay. Keeps a full bar moving on game day without breaking a sweat.',how:()=>`Serve ${need('rush')} orders in Gameday Rush with Tee at the bar.`},
@@ -164,7 +164,8 @@ const CHASE=[
  {id:'C4',n:'Certified Giblet',r:'gold',serial:29,art:'giblet',side:'g',role:'Every giblet found',t:'You found every little bit on the side. That is the most Graybo\'s thing a person can do.',how:'Find every giblet. The binder has a GIBLETS tab.'},
  {id:'C3',n:'Glitch',r:'one',art:'glitch',side:'b',role:'House ghost',t:'Left over from The Circuit. Borrows cards, keeps high scores, very polite about it.',how:'Glitch lives in the old arcade cabinet. Once your binder is done, listen for the humming.'}];
 for(const c of CHASE){c.chase=1;CARD[c.id]=c}
-const PICK=[[11,52,4],[12,44,9],[13,43,18],[14,51,14],[15,42,28],[16,12,15],[19,25,16],[20,12,4],[21,23,4],[23,1,25],[24,17,27],[17,21,11]].map(([id,x,y])=>({id,...T(x,y)}));
+/* loose cards on the floor. 16, 17, 19, 20 and 24 used to be here too: each of those is a moment now (moments.js) */
+const PICK=[[11,52,4],[12,44,9],[13,43,18],[14,51,14],[15,42,28],[21,23,4],[23,1,25]].map(([id,x,y])=>({id,...T(x,y)}));
 /* guests and servers you can talk to. They carry no cards (except the Floor Crew), just what regulars would say. Roles only, no made-up names.
    Each fact has one owner: bays = Host, Sunday Ticket = the Fan, League Pass = a Regular, happy hour = Tee, weekday food = the Cook,
    Pregame = a Server, Tuesdays = a Server, Barlay = a Regular, Trade Night = Fitz and the sign, releases and socials = the New Drops board. */
@@ -282,6 +283,7 @@ const crewTip=skip=>{if(GLITCHY||count()>=TOTAL-1)return null;const ids=Object.k
 const glitchLine=who=>({gray:"That was Glitch. Harmless. It just misses having players.",duke:"Glitch was here before any of us. I figure it gets a vote.",fitz:"Glitch tried to trade me a quarter for a refractor once. A quarter from 1998.",evan:"The lights over the slab case just flickered. That's Glitch saying hi.",garrett:"I got Glitch on camera once. It's all scanlines and a little wave.",bart:"Glitch stays on the card side. Gray says it thinks the bar is too loud.",mac:"Glitch would be great content. It doesn't show up on camera."})[who];
 const replay=(who,k,label)=>({who,text:S.best&&S.best[k]>0?`${label} again? Your best is ${S.best[k]}.`:`${label} again?`,choices:[["Let's go",()=>startScene(k)],['Maybe later',null]]});
 function interact(t){if(t.lines){chat(t);return}if(t.back&&!S.flags.backOpen)return;const id=t.id,gl=GLITCHY&&(S.flags.glitchBeat||0)>=1;
+ if(momentInteract(t))return; /* moments.js: the five moments answer first (talkers go through chat(), which moments.js wraps) */
  /* Levels 2 and 3 get the first say once the house set is done (level2.js, level3.js) */
  if(LEVELS&&count()>=TOTAL&&(lv3Interact(t)||lv2Interact(t)))return;
  if(LEVELS&&id==='shopper'){lv2Interact(t);return}
