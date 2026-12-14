@@ -40,7 +40,7 @@ const vary=f=>f*(1+rnd(-.04,.04));
 const sfx={pick:()=>{beep(660,.08);setTimeout(()=>beep(990,.12),80);setTimeout(()=>beep(1320,.16),170)},blip:()=>beep(vary(520),.03,'square',.025),bad:()=>beep(vary(160),.25,'sawtooth',.05,-60),ok:()=>beep(vary(880),.06),swoosh:()=>beep(vary(300),.15,'triangle',.05,500),step:()=>{const ch=map[(P.y+13)/16|0]&&map[(P.y+13)/16|0][(P.x+8)/16|0];if(ch==='g'||ch==='G')beep(vary(70),.035,'triangle',.012);else if(ch==='s'||ch==='a')beep(vary(140),.025,'square',.01);else if(ch==='k'||ch==='h')beep(vary(220),.02,'square',.012);else beep(vary(90),.03,'triangle',.012)}};
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 /* ---------- music: original chiptune themes, one per part of the building ---------- */
-const CH={C:[48,52,55],Am:[45,48,52],F:[41,45,48],G:[43,47,50],Em:[40,43,47],Am7:[45,48,52,55],D7:[38,42,45,48],E7:[40,44,47,50],Dm:[38,41,45],Bb:[34,38,41],C2:[36,40,43],D:[38,42,45]};
+const CH={C:[48,52,55],Am:[45,48,52],F:[41,45,48],G:[43,47,50],Em:[40,43,47],Am7:[45,48,52,55],D7:[38,42,45,48],E7:[40,44,47,50],Dm:[38,41,45],Bb:[34,38,41],C2:[36,40,43],D:[38,42,45],G2:[43,47,50],Bm:[47,50,54]};
 const SONGS={
  shop:{bpm:116,bass:[1,0,1,0,3,0,1,0,1,0,1,0,2,0,3,0],arp:2,kick:'x...x...x...x.x.',snare:'....x.......x...',hat:'x.x.x.x.x.x.x.xx',bars:[
   ['C',[76,0,79,0,84,0,79,0,76,0,72,0,74,76,0,0]],['Am',[72,0,76,0,81,0,76,0,72,0,69,0,71,72,0,0]],['F',[69,0,72,0,77,0,72,0,81,0,79,77,76,0,72,0]],['G',[74,0,79,0,83,0,79,0,74,0,71,0,74,0,79,0]],
@@ -50,7 +50,12 @@ const SONGS={
  out:{bpm:92,bass:[1,0,0,0,0,0,2,0,1,0,0,0,0,0,3,0],arp:4,kick:'x.......x.......',snare:'....x.......x...',hat:'..x...x...x...x.',bars:[
   ['F',[77,0,0,0,81,0,0,0,84,0,81,0,0,0,79,0]],['Dm',[77,0,0,0,74,0,0,0,77,0,81,0,0,0,0,0]],['Bb',[74,0,0,0,77,0,0,0,82,0,81,0,77,0,0,0]],['C2',[76,0,0,0,79,0,0,0,84,0,0,0,79,0,76,0]]]},
  game:{bpm:150,bass:[1,0,3,0,1,0,3,0,1,0,3,0,1,0,3,2],arp:2,kick:'x...x...x...x...',snare:'....x.......x.x.',hat:'x.x.x.x.x.x.x.x.',bars:[
-  ['G',[79,0,83,86,0,83,79,0,83,0,86,0,91,0,86,0]],['Em',[76,0,79,83,0,79,76,0,79,0,83,0,88,0,83,0]],['C2',[72,0,76,79,0,76,72,0,76,0,79,0,84,0,79,0]],['D',[74,0,78,81,0,78,74,0,81,0,86,0,90,0,86,81]]]}};
+  ['G',[79,0,83,86,0,83,79,0,83,0,86,0,91,0,86,0]],['Em',[76,0,79,83,0,79,76,0,79,0,83,0,88,0,83,0]],['C2',[72,0,76,79,0,76,72,0,76,0,79,0,84,0,79,0]],['D',[74,0,78,81,0,78,74,0,81,0,86,0,90,0,86,81]]]},
+ /* the house theme: the title screen and the credits. Twelve bars in G, played quietly (vol), written for this game. */
+ title:{bpm:104,vol:.6,bass:[1,0,0,0,0,0,2,0,1,0,0,0,3,0,0,0],arp:4,kick:'x.......x.......',snare:'....x.......x...',hat:'..x...x...x...x.',bars:[
+  ['G2',[74,0,0,71,74,0,79,0,0,0,78,0,76,0,74,0]],['Em',[76,0,0,71,76,0,79,0,0,0,0,0,71,0,0,0]],['C',[72,0,0,76,79,0,76,0,72,0,0,74,76,0,0,0]],['D',[78,0,0,74,81,0,0,78,0,0,76,0,74,0,0,0]],
+  ['G2',[74,0,0,71,74,0,79,0,0,0,81,0,83,0,0,0]],['Em',[79,0,0,76,83,0,0,79,0,0,76,0,0,0,0,0]],['C',[76,0,0,79,0,0,76,0,74,0,0,72,0,0,71,0]],['D7',[69,0,0,74,0,0,78,0,81,0,0,0,0,0,0,0]],
+  ['Am',[72,0,76,0,81,0,0,0,79,0,76,0,72,0,0,0]],['D',[74,0,78,0,81,0,0,0,78,0,74,0,69,0,0,0]],['Bm',[71,0,74,0,78,0,0,0,76,0,74,0,71,0,0,0]],['D7',[69,0,0,0,74,0,0,0,78,0,0,81,0,0,0,0]]]}};
 const MUS={cur:null,want:null,step:0,next:0,timer:null,gain:null,noise:null,vol:.75};
 let sound=2; // 2 = everything, 1 = effects only, 0 = silent
 try{const v=localStorage.getItem('gq-sound');if(v!=null)sound=+v}catch(e){}
@@ -290,7 +295,7 @@ function dlgUpdate(dt){const full=D.cur.text,el=$('dlg').querySelector('.txt');
   if(D.shown>=full.length)renderChoices();return}
  /* a short beat after a line finishes, so a quick double tap can't skip the next one unread */
  if(D.lock>0){D.lock-=dt;take('a');return}
- if(D.cur.choices){const n=D.cur.choices.length;if(take('up')){D.sel=(D.sel+n-1)%n;renderChoices()}if(take('down')){D.sel=(D.sel+1)%n;renderChoices()}if(take('a'))pick();return}
+ if(D.cur.choices){const n=D.cur.choices.length;if(take('up')){D.sel=(D.sel+n-1)%n;renderChoices();pzUi('move')}if(take('down')){D.sel=(D.sel+1)%n;renderChoices();pzUi('move')}if(take('a'))pick();return}
  if(take('a'))nextLine()}
 
 let revQ=[],revT=0;
@@ -363,14 +368,14 @@ function showDone(){S.flags.doneShown=1;if(S.t!=null&&S.sec==null)S.sec=Math.max
  const ids=S.owned.filter(i=>i!==COMPLETE&&CARD[i]),fan=[ids[ids.length-1]||1,COMPLETE,ids[0]||2];document.querySelectorAll('#done .dn-fan canvas').forEach((cv,i)=>drawCard(cv.getContext('2d'),CARD[fan[i]],.5));
  $('done').classList.add('on')}
 $('doneOk').onclick=()=>{$('done').classList.remove('on');mode='world'};
-function openBinder(){mode='binder';hit.left=hit.right=false;ovEnd();$('binder').classList.add('on');binderTab(binderTabG);{const[,n,tot]=levelCount();$('bcount').textContent=`${n}/${tot}`}$('gcount').textContent=`${gibN()}/${gibShown().length}`;renderGiblets();$('detail').textContent=count()<TOTAL?'Pick a card to read it. Tap an empty slot for a hint.':'Every card in the house set. Pick one to read it.';const g=$('grid');g.innerHTML='';
+function openBinder(){pzUi('open');mode='binder';hit.left=hit.right=false;ovEnd();$('binder').classList.add('on');binderTab(binderTabG);{const[,n,tot]=levelCount();$('bcount').textContent=`${n}/${tot}`}$('gcount').textContent=`${gibN()}/${gibShown().length}`;renderGiblets();$('detail').textContent=count()<TOTAL?'Pick a card to read it. Tap an empty slot for a hint.':'Every card in the house set. Pick one to read it.';const g=$('grid');g.innerHTML='';
  /* once Level 2 is open, each level gets a header and its own count; a locked level is not shown at all */
  const f=S.flags,secs=[[CARDS,'LEVEL 1 · THE HOUSE SET',1]];if(LEVELS&&f.lv2)secs.push([CARDS2,'LEVEL 2 · BEHIND THE COUNTER',2]);if(LEVELS&&f.lv3)secs.push([CARDS3,'LEVEL 3 · PARLAY NIGHTS',3]);let cur=null;
  for(const[list,title,lv]of secs){if(secs.length>1){const h=document.createElement('div');h.className='chaseh lvh';h.innerHTML=`<b>${title} <i>${countL(lv)}/${list.length}</i></b>`;g.appendChild(h);if(countL(lv)<list.length&&!cur)cur=h}
  list.forEach(card=>{const b=document.createElement('button');b.className='slot'+(has(card.id)?' have':'');b.setAttribute('aria-label',has(card.id)?card.n:'Empty slot '+card.id);
   /* shiny cards get a CSS sheen in the grid (cheap); the big card view still animates the real foil */
   if(has(card.id)){const cv=mk(240,336);b.appendChild(cv);drawCard(cv.getContext('2d'),card,.6);if(card.r!=='base')b.classList.add('shiny','r-'+card.r);b.onclick=()=>openBig(card)}
-  else{b.classList.add('empty');const s=document.createElement('span');s.textContent=String(card.id).padStart(2,'0');b.appendChild(s);b.onclick=()=>{const p=allPicks().find(q=>q.id===card.id);$('detail').textContent='Not found yet. Hint: '+howOf(card)+(p?' '+radar(p):'')}}
+  else{b.classList.add('empty');const s=document.createElement('span');s.textContent=String(card.id).padStart(2,'0');b.appendChild(s);b.onclick=()=>{pzUi('empty');const p=allPicks().find(q=>q.id===card.id);$('detail').textContent='Not found yet. Hint: '+howOf(card)+(p?' '+radar(p):'')}}
   g.appendChild(b)})}
  if(cur)setTimeout(()=>{try{g.scrollTop=Math.max(0,cur.offsetTop-g.offsetTop-4)}catch(e){}},0);
  /* after the binder is complete, a short row of secret chase cards appears under it */
@@ -385,7 +390,7 @@ const howOf=c=>typeof c.how==='function'?c.how():c.how;
 
 /* the binder's GIBLETS tab: found ones read in full, locked ones show ??? and a hint of where */
 let binderTabG=false;
-function binderTab(g){binderTabG=!!g;$('binder').classList.toggle('gtab',binderTabG);$('tabC').classList.toggle('on',!binderTabG);$('tabG').classList.toggle('on',binderTabG);$('tabC').setAttribute('aria-selected',!binderTabG);$('tabG').setAttribute('aria-selected',binderTabG);
+function binderTab(g){if(binderTabG!==!!g)pzUi('tab');binderTabG=!!g;$('binder').classList.toggle('gtab',binderTabG);$('tabC').classList.toggle('on',!binderTabG);$('tabG').classList.toggle('on',binderTabG);$('tabC').setAttribute('aria-selected',!binderTabG);$('tabG').setAttribute('aria-selected',binderTabG);
  if(binderTabG){closeBig();$('detail').textContent=gibN()<gibShown().length?(LEVELS?'Giblets are the good stuff on the side. They don\'t count toward any level or your time.':'Giblets are the good stuff on the side. They don\'t count toward the 33 or your time.'):'Every giblet found. Certified.'}else $('detail').textContent=count()<TOTAL?'Pick a card to read it. Tap an empty slot for a hint.':'Every card in the house set. Pick one to read it.'}
 /* found giblets first (keeping their numbers), then the locked ones */
 /* later levels' giblets and chase cards only show once that level is open */
@@ -393,11 +398,11 @@ const lvOpen=l=>!l||l===1||(LEVELS&&(l===2?S.flags.lv2:l===3?S.flags.lv3:has(45)
 function renderGiblets(){const L=$('glist');L.innerHTML='';GIBLETS.map((g,i)=>[g,i]).filter(([g])=>lvOpen(g.lv)).sort((a,b)=>(a[0].lv||1)-(b[0].lv||1)||hasGib(b[0].id)-hasGib(a[0].id)||a[1]-b[1]).forEach(([g,i],k,arr)=>{if(S.flags.lv2&&LEVELS&&(!k||(arr[k-1][0].lv||1)!==(g.lv||1))){const h=document.createElement('li');h.className='lvh';h.textContent='LEVEL '+(g.lv||1);L.appendChild(h)}const li=document.createElement('li'),got=hasGib(g.id);li.className=got?'got':'';const n=document.createElement('span');n.className='gn';n.innerHTML=`<i class="snip">${snipSVG(!got)}</i>`+String(i+1).padStart(2,'0');const b=document.createElement('b');b.textContent=got?g.t:'? ? ?';const p=document.createElement('p');p.textContent=got?g.x:'Where: '+g.w+'.';li.append(n,b,p);L.appendChild(li)})}
 document.querySelectorAll('.snip').forEach(e=>e.innerHTML=snipSVG());
 $('tabC').onclick=()=>binderTab(false);$('tabG').onclick=()=>binderTab(true);
-function closeBinder(){closeBig();$('binder').classList.remove('on');mode='world'}
+function closeBinder(){pzUi('close');closeBig(1);$('binder').classList.remove('on');mode='world'}
 $('bclose').onclick=closeBinder;
 let bigCard=null,bigT=0;function openBig(card){bigCard=card;bigT=0;const el=$('big');el.classList.add('on');$('binder').classList.add('bigon');const p=el.querySelector('p');p.innerHTML='';const s=document.createElement('b');s.textContent=card.n.toUpperCase()+'  ·  '+rarLine(card);const t=document.createElement('span');t.textContent=card.t;p.append(s,t);p.style.setProperty('--rc',RCOL[card.r]||'#58C7D8');sfx.ok()}
-function closeBig(){bigCard=null;$('big').classList.remove('on');$('binder').classList.remove('bigon');$('big').querySelector('canvas').style.transform=''}
-$('big').onclick=closeBig;$('big').addEventListener('pointermove',e=>{const cv=$('big').querySelector('canvas'),r=cv.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;cv.style.transform=`rotateY(${(dx*18).toFixed(1)}deg) rotateX(${(-dy*14).toFixed(1)}deg)`;bigT=dx*2+dy});
+function closeBig(quiet){if(bigCard&&quiet!==1)pzUi('big');bigCard=null;$('big').classList.remove('on');$('binder').classList.remove('bigon');$('big').querySelector('canvas').style.transform=''}
+$('big').onclick=()=>closeBig();$('big').addEventListener('pointermove',e=>{const cv=$('big').querySelector('canvas'),r=cv.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;cv.style.transform=`rotateY(${(dx*18).toFixed(1)}deg) rotateX(${(-dy*14).toFixed(1)}deg)`;bigT=dx*2+dy});
 
 /* ---------- world ---------- */
 let cam={x:0,y:0,lx:0,ly:0,snap:true},near=null,lastArea='',fdt=.016;

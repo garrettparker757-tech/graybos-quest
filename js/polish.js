@@ -38,7 +38,42 @@ function pzTitleDraw(dt){if(!pzTitleShown())return;
 function pzStrings(cx,cy,night){for(let s=0;s<3;s++){const x0=(8+s*160-cx)*SC,x1=(8+(s+1)*160-cx)*SC,y0=(23*16+6-cy)*SC;if(x1<0||x0>SWd()||y0>SHd()+20||y0<-80)continue;X.strokeStyle='#17131a';X.lineWidth=2;X.beginPath();for(let i=0;i<=20;i++){const u=i/20,px=x0+(x1-x0)*u,py=y0+Math.sin(u*Math.PI)*34;i?X.lineTo(px,py):X.moveTo(px,py)}X.stroke();
   for(let i=1;i<10;i++){const u=i/10,px=x0+(x1-x0)*u,py=y0+Math.sin(u*Math.PI)*34+5,tw=.6+.4*Math.sin(tm*2.5+i*1.7+s);X.globalCompositeOperation='lighter';glow(px,py,22,'255,220,130',.35*tw*(1+night));X.globalCompositeOperation='source-over';X.fillStyle='#17131a';X.fillRect(px-1.5,py-7,3,4);X.fillStyle='#fff3c4';X.beginPath();X.ellipse(px,py,3.4,4.4,0,0,7);X.fill()}}}
 
+/* ---------- sound between the songs ----------
+   All of it is made with the game's own synth (no audio files), obeys the SOUND button (the bed and the title theme count as music:
+   they play only on SOUND: ALL), never starts before the first tap, and goes quiet when the page is hidden. */
+/* small sounds for the binder and the menus */
+function pzUi(k){if(k==='open')beep(vary(420),.09,'triangle',.035,420);else if(k==='close')beep(vary(700),.08,'triangle',.03,-380);else if(k==='big')beep(vary(620),.05,'triangle',.03,-220);
+ else if(k==='empty')beep(vary(240),.05,'square',.02);else sfx.blip()}
+/* which part of the building the music should follow: the camera during a cutscene, otherwise where you are standing */
+const pzArea=()=>CUT.on&&CUT.cam?areaAt(CUT.cam.x+8,CUT.cam.y+4):lastArea||areaAt(P.x+8,P.y+13);
+let pzVol=-1;
+function pzMusic(){
+ if(mode==='title'){MUS.want=booting?null:'title';/* the theme starts on the first tap or key, once the browser allows sound */if(!booting&&!MUS.timer&&AC&&AC.state==='running')musicOn()}
+ else if(CRED)MUS.want='title';
+ else if(mode!=='scene'&&(CUT.on||!lastArea)){const a=pzArea();MUS.want=/PARLAY|BAYS|PUTTING/.test(a)?'bar':/PATIO|LEIGH/.test(a)?'out':'shop'}
+ /* each song has its own level; the title theme sits under everything */
+ if(MUS.gain&&AC){const v=MUS.vol*((SONGS[MUS.cur]||{}).vol||1);if(v!==pzVol){pzVol=v;try{MUS.gain.gain.setTargetAtTime(v,AC.currentTime,.2)}catch(e){}}}}
+/* the room tone inside Parlay: a soft crowd murmur made from noise. Three bands of filtered noise, each swelling and fluttering
+   at its own pace, so it never sounds like a loop. pzBedGraph builds it on any audio context (the test page measures it offline). */
+const PZ_BED=.025;
+function pzBedGraph(ac,dest){const len=ac.sampleRate*2|0,nb=ac.createBuffer(1,len,ac.sampleRate),d=nb.getChannelData(0);let b=0;for(let i=0;i<len;i++){b=(b+.05*(Math.random()*2-1))/1.05;d[i]=b*6}
+ /* the last tenth fades into the first, so the two-second loop has no click */
+ for(let i=0,n=len/10|0;i<n;i++){const u=i/n;d[len-n+i]=d[len-n+i]*(1-u)+d[i]*u}
+ const src=ac.createBufferSource(),out=ac.createGain();src.buffer=nb;src.loop=true;out.gain.value=0;out.connect(dest);
+ for(const[f,q,slow,fast]of[[340,1.2,.19,3.1],[610,1.5,.31,4.3],[980,1.9,.13,5.2]]){const bp=ac.createBiquadFilter(),g=ac.createGain();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;g.gain.value=.55;
+  for(const[r,dep]of[[slow,.3],[fast,.13]]){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=r;lg.gain.value=dep;l.connect(lg).connect(g.gain);l.start()}
+  src.connect(bp).connect(g).connect(out)}
+ src.start();return{src,out}}
+let pzBed=null,pzBedV=0,pzClink=6;
+function pzBedTick(dt){const a=pzArea(),on=sound===2&&mode!=='title'&&mode!=='scene'&&!CRED&&/PARLAY|BAYS/.test(a)?PZ_BED:0;
+ try{if(on&&!pzBed&&AC&&AC.state==='running')pzBed=pzBedGraph(AC,AC.destination);
+  if(pzBed&&on!==pzBedV){pzBedV=on;pzBed.out.gain.setTargetAtTime(on,AC.currentTime,on?.6:.25)}}catch(e){}
+ /* now and then, glasses touch somewhere in the room */
+ if(on&&mode==='world'&&(pzClink-=dt)<0){pzClink=rnd(7,16);const f=vary(2400);beep(f,.07,'triangle',.012);setTimeout(()=>beep(f*1.26,.11,'triangle',.01),70)}}
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden&&pzBed){pzBedV=0;pzBed.out.gain.setTargetAtTime(0,AC.currentTime,.03)}}catch(e){}});
+
 /* ---------- once a frame, before anything is drawn (game.js: step) ---------- */
 function pzFrame(dt){
  /* leaving the title: back to the screen's real sharpness before the first frame of the world */
- if(PZ_QCAP&&mode!=='title'){PZ_QCAP=0;fitQ()}}
+ if(PZ_QCAP&&mode!=='title'){PZ_QCAP=0;fitQ()}
+ pzMusic();pzBedTick(dt)}
