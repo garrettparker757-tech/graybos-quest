@@ -9,7 +9,7 @@
 
 /*HC-RULES-BEGIN  (the rules, with no drawing and no sound: tools/hot-corner-sim.js runs this part on its own to tune the targets) */
 const HC=(()=>{
- const CW=16,CH=13,TIME=45,LAST=4,FUSES=3,GRACE=.13,BANKT=.34,DEADT=.9,READYT=.45,BURN=4,GOLDLIFE=3.6;
+ const WAITT=.34;const CW=16,CH=13,TIME=45,LAST=4,FUSES=3,GRACE=.13,BANKT=.34,DEADT=.9,READYT=.45,BURN=4,GOLDLIFE=3.6;
  /* cells a second: a base pace, plus half a cell for every chip on the wire, plus a little as the clock runs down */
  const V0=5.2,VA=.5,VT=1,VMAX=12;
  const START=[7,6],D4=[[1,0],[-1,0],[0,1],[0,-1]];
@@ -34,7 +34,7 @@ const HC=(()=>{
  function end(r,why){r.over=1;r.why=why;r.ev.push({k:'over',why})}
  /* a turn you ask for waits for the next cell. Two can wait in line, so a quick up-then-left around a corner is never lost. */
  function input(r,dx,dy){if(r.over||r.dead>0)return false;const l=r.q.length?r.q[r.q.length-1]:[r.dx,r.dy];if((l[0]===dx&&l[1]===dy)||(l[0]===-dx&&l[1]===-dy))return false;
-  if(r.q.length<2)r.q.push([dx,dy]);else r.q[1]=[dx,dy];return true}
+  if(r.q.length<2)r.q.push([dx,dy,0]);else r.q[1]=[dx,dy,0];return true}
  function trim(r){const n=wireLen(r);while(r.wire.length>n){const[x,y]=r.wire.shift();r.grid[y*CW+x]=0}}
  function crash(r){const w=r.wire,n=w.length,burn=[];r.crashes++;r.lost+=r.charge;
   for(let i=n-1;i>=Math.max(0,n-BURN);i--){const[x,y]=w[i];if(!keep(x,y))burn.push([x,y])}
@@ -54,10 +54,12 @@ const HC=(()=>{
   if(r.last<=0&&(r.goldT-=dt)<=0){r.goldT=8+r.rnd()*4;if(!r.chips.some(c=>c.gold)&&r.dead<=0)addChip(r,1)}
   if(r.dead>0){if((r.dead-=dt)<=0){r.dead=0;spawn(r);r.ev.push({k:'spawn'})}return}
   if(r.pause>0){r.pause-=dt;return}
+  /* a turn asked for early waits a moment for the opening, then lapses */
+  for(const q of r.q)q[2]=(q[2]||0)+dt;while(r.q.length&&r.q[0][2]>WAITT)r.q.shift();
   let m=speed(r)*dt;
   while(m>1e-9&&!r.over&&r.dead<=0&&r.pause<=0){
    if(!r.go){/* at the middle of a cell: take the turn that is waiting, then look at the cell ahead */
-    while(r.q.length){const[qx,qy]=r.q.shift();if(qx===-r.dx&&qy===-r.dy)continue;if(qx!==r.dx||qy!==r.dy){r.dx=qx;r.dy=qy;r.ev.push({k:'turn'})}break}
+    while(r.q.length){const[qx,qy]=r.q[0];if((qx===-r.dx&&qy===-r.dy)||(qx===r.dx&&qy===r.dy)){r.q.shift();continue}if(blocked(r,r.hx+qx,r.hy+qy))break;r.q.shift();r.dx=qx;r.dy=qy;r.ev.push({k:'turn'});break}
     if(blocked(r,r.hx+r.dx,r.hy+r.dy)){
      /* the corners are curved traces: the spark follows the one way out by itself */
      if(isCorner(r.hx,r.hy)){const a=D4.find(([ax,ay])=>!blocked(r,r.hx+ax,r.hy+ay));if(a){r.dx=a[0];r.dy=a[1];r.q.length=0;continue}}
@@ -212,7 +214,7 @@ const CIRCUIT=(()=>{
   tx(g,'HI',14,111,P.m);tx(g,table()[0].n,32,111,P.w);tx(g,pad5(hiScore()),114,111,P.w,1,2)}
  function tableDraw(s,foot){g.fillStyle=P.k;g.fillRect(0,0,W,H);txb(g,'TOP SCORES',64,3,2);scoresDraw(s,24,12);if(foot)tx(g,foot[0],64,110,foot[1],1,1)}
  function howDraw(s){g.fillStyle=P.k;g.fillRect(0,0,W,H);const t=s.at;tx(g,'HOW TO PLAY',64,3,P.y,1,1);px(8,12,112,1,P.t2);
-  sparkArt(8,24,t,P.w);tx(g,'STEER THE SPARK',18,16,P.w);tx(g,TOUCH?'WITH THE D-PAD':'USE THE ARROW KEYS',18,26,P.e);
+  sparkArt(8,24,t,P.w);tx(g,'STEER THE SPARK',18,16,P.w);tx(g,TOUCH?'HOLD THE D-PAD':'HOLD AN ARROW KEY',18,26,P.e);
   chipArt(.5,3.25,0,t);tx(g,'CHIPS ADD CHARGE',18,42,P.w);tx(g,'AND SPEED',18,52,P.e);
   padArt(.5,6.5,t,0);tx(g,'BANK IT AT ANY',18,68,P.w);tx(g,'CORNER FOR POINTS',18,78,P.e);
   px(4,FY+78,8,8,P.d);px(5,FY+81,6,2,'#1a0c08');px(7,FY+79,2,6,'#1a0c08');px(6,FY+80,1,1,P.o);tx(g,"DON'T HIT THE WIRE",18,94,P.w);
@@ -251,7 +253,12 @@ const CIRCUIT=(()=>{
   else if(e.k==='last'&&!demo)SND.last()
   else if(e.k==='off'&&!demo){s.big={a:'POWER OFF',b:e.lost?'-'+e.lost:'',col:P.r,t:0,d:.9,box:1}}}
  const DIRS=[['up',0,-1],['down',0,1],['left',-1,0],['right',1,0]];
- function playStep(s,dt){const r=s.run;for(const[k,dx,dy]of DIRS)if(take(k)&&HC.input(r,dx,dy)&&s.ph==='play')beep(1320,.015,'square',.015);
+ function playStep(s,dt){const r=s.run;
+  /* the D-pad works like a joystick: hold a way and the spark takes the next opening that way. A thumb on a diagonal means the turn
+     (the side that isn't the way you're already going). Quick taps count too. */
+  const held=DIRS.filter(([k])=>keys[k]),tapped=DIRS.filter(([k])=>take(k)),pool=held.length?held:tapped;
+  const turn=pool.find(([,dx,dy])=>dx?!r.dx:!r.dy)||pool[0];
+  if(turn){const[,dx,dy]=turn,q=r.q[0];if(!(dx===r.dx&&dy===r.dy)&&!(dx===-r.dx&&dy===-r.dy)){if(q&&q[0]===dx&&q[1]===dy)q[2]=0;else{r.q.length=0;if(HC.input(r,dx,dy)&&s.ph==='play')beep(1320,.015,'square',.015)}}}
   if(s.ph!=='play')return;HC.step(r,dt);for(const e of r.ev)onEv(s,r,e,0);
   s.shown+=Math.max(1,(r.score-s.shown)*dt*9);if(s.shown>r.score)s.shown=r.score;
   const sec=Math.ceil(r.last>0?r.last*2:r.t);if(sec!==s.sec){s.sec=sec;if(r.last>0)SND.alarm();else if(r.t<=5&&r.t>0)SND.tick()}

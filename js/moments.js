@@ -321,14 +321,19 @@ function moSimonDraw(hb,ts){const s=MO.simon,f=S.flags,w=62+Math.ceil(ts*10)+7,h
  for(let i=0;i<s.seq.length;i++){const done=s.ph==='in'?i<s.i:s.ph==='ok'?true:s.ph==='show'?i<=s.i:false;circ(X,tx+3+i*8,py+27,2.6,'#0B1418');circ(X,tx+3+i*8,py+27,1.8,done?(s.ph==='show'?'#F2C334':'#7ef0a0'):'#5a646e')}
  moTxt('STRAND '+(s.r+1)+'/3',tx,py+h-8,'#c9d2da','left',6);
  moTxt(s.ph==='bad'?'SAME ORDER AGAIN. WATCH.':'B: STEP BACK',GW/2,py+h+ts+5,'#FFF4E8','center',6,1)}
-/* one of the two cards on the table: a plain stand-in player, white borders, so the borders are the whole story */
+/* one of the two cards on the table: a house-set card with white borders, so the borders are the whole story */
 function moBigCard(x,y,w,h,o,sel,show,c1,axis){const b=w*.125,ax=x+b+o.dx*b,ay=y+b+o.dy*b,aw=w-2*b,ah=h-2*b,A=o.hue?['#F36F21','#FAAB77','#7a2f0a']:['#1D8EBE','#58C7D8','#0c4660'];
  if(sel){rrect(X,x-4.5,y-4.5,w+9,h+9,4,'#F2C334')}
  rrect(X,x-2.6,y-2.6,w+5.2,h+5.2,3,'#0B1418');rrect(X,x-1.6,y-1.6,w+3.2,h+3.2,2.2,'#cfe6ec');rrect(X,x,y,w,h,1.2,'#fbf8f0');
+ /* the two regulars pulled house-set cards: real faces, a Graybo's Quest nameplate, a foil corner */
+ const cid=[[1,3],[2,25]][Math.min(1,(MO.judge&&MO.judge.r)||0)][o.hue?1:0],cd=CARD[cid];
  X.fillStyle=lin(X,ax,ay,ax+aw,ay+ah,A[1],A[0]);X.fillRect(ax,ay,aw,ah);X.save();X.beginPath();X.rect(ax,ay,aw,ah);X.clip();
- X.globalAlpha=.25;X.fillStyle='#fff';for(let i=-2;i<6;i++){X.beginPath();X.moveTo(ax+i*aw*.28,ay);X.lineTo(ax+i*aw*.28+aw*.12,ay);X.lineTo(ax+i*aw*.28-aw*.3,ay+ah);X.lineTo(ax+i*aw*.28-aw*.42,ay+ah);X.fill()}X.globalAlpha=1;
- circ(X,ax+aw/2,ay+ah*.36,aw*.17,A[2]);X.fillStyle=A[2];X.beginPath();X.moveTo(ax+aw*.14,ay+ah*.86);X.quadraticCurveTo(ax+aw/2,ay+ah*.36,ax+aw*.86,ay+ah*.86);X.fill();X.restore();
- R(X,ax,ay+ah*.8,aw,ah*.2,'#17131a');R(X,ax+aw*.1,ay+ah*.86,aw*.55,ah*.035,'#fbf8f0');R(X,ax+aw*.1,ay+ah*.92,aw*.3,ah*.025,'#9a968c');
+ try{cardArt(X,cd,ax,ay,aw,ah*.82,tm)}catch(e){}
+ X.globalAlpha=.16;X.fillStyle='#fff';for(let i=-2;i<6;i++){const sx=ax+i*aw*.28+((tm*6)%(aw*.28));X.beginPath();X.moveTo(sx,ay);X.lineTo(sx+aw*.06,ay);X.lineTo(sx-aw*.24,ay+ah);X.lineTo(sx-aw*.3,ay+ah);X.fill()}X.globalAlpha=1;X.restore();
+ X.fillStyle=lin(X,ax,0,ax+aw,0,A[2],'#17131a');X.fillRect(ax,ay+ah*.8,aw,ah*.2);R(X,ax,ay+ah*.8,aw,.8,'#F2C334');
+ X.fillStyle='#F2C334';X.beginPath();X.moveTo(ax,ay);X.lineTo(ax+aw*.24,ay);X.lineTo(ax,ay+aw*.24);X.fill();
+ moTxt(cd.n.toUpperCase(),ax+aw*.08,ay+ah*.9,'#fbf8f0','left',Math.max(4,Math.round(aw*.075)));
+ moTxt('GQ',ax+aw*.92,ay+ah*.9,'#F2C334','right',Math.max(3,Math.round(aw*.055)));
  X.fillStyle='#ffffff55';X.beginPath();X.moveTo(x-1.6,y-1.6);X.lineTo(x+w*.42,y-1.6);X.lineTo(x-1.6,y+h*.4);X.fill();
  /* the centering tool: the two borders that matter, marked */
  if(show){X.fillStyle=c1;if(axis==='x'){X.fillRect(x,y+h*.5-1,ax-x,2);X.fillRect(ax+aw,y+h*.5-1,x+w-ax-aw,2);X.fillRect(ax-.5,y+h*.5-4,1,8);X.fillRect(ax+aw-.5,y+h*.5-4,1,8)}else{X.fillRect(x+w*.5-1,y,2,ay-y);X.fillRect(x+w*.5-1,ay+ah,2,y+h-ay-ah);X.fillRect(x+w*.5-4,ay-.5,8,1);X.fillRect(x+w*.5-4,ay+ah-.5,8,1)}}}

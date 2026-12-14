@@ -273,18 +273,21 @@ const PXC=mk(48,48);function pixelate(cv){const g=PXC.getContext('2d',{willReadF
  try{const d=g.getImageData(0,0,48,48),a=d.data;for(let i=0;i<a.length;i+=4){a[i]=Math.round(a[i]/43)*43;a[i+1]=Math.round(a[i+1]/43)*43;a[i+2]=Math.round(a[i+2]/43)*43}g.putImageData(d,0,0)}catch(e){}
  const c=cv.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=false;c.clearRect(0,0,cv.width,cv.height);c.drawImage(PXC,0,0,cv.width,cv.height);c.restore()}
 function talk(lines,done,por){D.q=lines.slice();D.done=done||null;D.por=por||null;mode='dlg';const pc=$('dlg').querySelector('.por');if(por){pc.style.display='';drawPortrait(pc.getContext('2d'),por);const p=PORT[por];if(p&&p.img&&p.fit!=='logo')pixelate(pc)}else pc.style.display='none';nextLine()}
-function nextLine(){const l=D.q.shift();const d=$('dlg');if(!l){d.classList.remove('on');D.menu=0;mode='world';const f=D.done;D.done=null;f&&f();if(mode==='world'&&revQ.length)showReveal();return}
+function nextLine(){const l=D.q.shift();const d=$('dlg');if(!l){d.classList.remove('on');d.style.minHeight='';D.hMax=0;D.menu=0;mode='world';const f=D.done;D.done=null;f&&f();if(mode==='world'&&revQ.length)showReveal();return}
  D.cur=Array.isArray(l)?{who:l[0],text:l[1]}:l;D.shown=0;D.tFor=null;D.sel=0;hit.up=hit.down=hit.left=hit.right=false;D.menu=!!D.cur.menu;d.classList.add('on');d.classList.toggle('menu',D.menu);d.classList.remove('tight');d.dataset.team=D.menu?'m':teamOf(D.por);
- d.querySelector('.who').textContent=D.cur.who||'';d.querySelector('.who').style.display=D.cur.who?'':'none';d.querySelector('.st').textContent=D.cur.st||'';d.querySelector('.txt').style.display=D.cur.text?'':'none';{const pc=d.querySelector('.por');if(D.por)pc.style.display=(D.cur.who===''&&!D.menu)?'none':''}d.querySelector('.ch').innerHTML='';d.querySelector('.txt').textContent='';d.querySelector('.more').style.display='none';if(!D.cur.text)renderChoices()}
+ d.querySelector('.who').textContent=D.cur.who||'';d.querySelector('.who').style.display=D.cur.who?'':'none';d.querySelector('.st').textContent=D.cur.st||'';d.querySelector('.txt').style.display=D.cur.text?'':'none';{const pc=d.querySelector('.por');if(D.por)pc.style.display='';pc.style.visibility=(D.cur.who===''&&!D.menu)?'hidden':''}d.querySelector('.ch').innerHTML='';d.querySelector('.more').style.display='none';if(D.cur.text)dlgLayout();else{d.querySelector('.txt').textContent='';renderChoices()}dlgHold()}
 function renderChoices(){const ch=$('dlg').querySelector('.ch');if(!D.cur.choices){$('dlg').querySelector('.more').style.display='';return}
  ch.innerHTML='';D.cur.choices.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[0];if(i===D.sel)b.className='sel';b.onclick=()=>{D.sel=i;pick()};ch.appendChild(b)});const dl=$('dlg');dl.classList.remove('tight');if(D.menu&&dl.scrollHeight>dl.clientHeight+2)dl.classList.add('tight');const sb=ch.children[D.sel];if(sb)try{sb.scrollIntoView({block:'nearest'})}catch(e){}}
-function pick(){const c=D.cur.choices[D.sel];D.q=[];D.menu=0;$('dlg').classList.remove('on');mode='world';D.done=null;sfx.ok();c[1]&&c[1]()}
+function pick(){const c=D.cur.choices[D.sel];D.q=[];D.menu=0;$('dlg').classList.remove('on');$('dlg').style.minHeight='';D.hMax=0;mode='world';D.done=null;sfx.ok();c[1]&&c[1]()}
 $('dlg').addEventListener('pointerdown',e=>{if(e.target.tagName!=='BUTTON')hit.a=true});
 /* dialogue types on at a reading pace (about 36 letters a second) and breathes after sentences and commas.
    The whole line is laid out from the start, with the untyped part invisible, so words never jump to the next line mid-word. */
 const TYPE_CPS=36;
+function dlgLayout(){const el=$('dlg').querySelector('.txt');D.tFor=D.cur;el.textContent='';D.ta=document.createElement('span');D.tb=document.createElement('span');D.tb.className='ty';D.tb.textContent=D.cur.text||'';el.append(D.ta,D.tb);D.acc=0;D.hold=0;D.lock=0;D.tn=0}
+/* within one conversation the box only grows, never shrinks, so it doesn't bounce up and down between short and long lines */
+function dlgHold(){const d=$('dlg');if(D.menu){d.style.minHeight='';return}d.style.minHeight='';const h=d.offsetHeight;D.hMax=Math.max(D.hMax||0,h);d.style.minHeight=D.hMax+'px'}
 function dlgUpdate(dt){const full=D.cur.text,el=$('dlg').querySelector('.txt');
- if(D.tFor!==D.cur){D.tFor=D.cur;el.textContent='';D.ta=document.createElement('span');D.tb=document.createElement('span');D.tb.className='ty';el.append(D.ta,D.tb);D.acc=0;D.hold=0;D.lock=0;D.tn=-1}
+ if(D.tFor!==D.cur)dlgLayout();
  if(D.shown<full.length){
   if(take('a')||CALM){D.shown=full.length;D.lock=.2}
   else if(D.hold>0){D.hold-=dt;D.acc=0}
@@ -590,7 +593,7 @@ function chevron(x,y,a,u){X.save();X.translate(Math.round(x),Math.round(y));X.ro
 /* ---------- mini-games ---------- */
 const best=(k,v,low)=>{S.best=S.best||{};const b=S.best[k];if(b==null||(low?v<b:v>b)){S.best[k]=v;save();return b!=null}return false};
 const retry=(who,k)=>({who,text:'Run it back?',choices:[['Try again',()=>startScene(k)],['Later',null]]});
-const NEED={break:[180,170,100],rush:[55,50,36],putt:[6,7,8],hoop:[17,16,11],bowl:[42,41,36],...NEED_L},SCN_T={break:'nate',rush:'bart',putt:'flag',hoop:'hoop',bowl:'lane',...SCN_T_L},cool={};
+const NEED={break:[180,170,100],rush:[55,50,36],putt:[9,10,12],hoop:[17,16,11],bowl:[42,41,36],...NEED_L},SCN_T={break:'nate',rush:'bart',putt:'flag',hoop:'hoop',bowl:'lane',...SCN_T_L},cool={};
 /* what it takes to win a mini-game. It eases a little after the first miss and again after the third, so a first-timer wins within two or three tries. */
 const need=k=>{const n=S.flags['miss_'+k]||0;return NEED[k][n>=3?2:n>=1?1:0]};
 /* results. Once a card is in the binder, a replay talks about the score instead of the card. L = {win, lose, again}, plus the new-best flag from best(). */
@@ -680,16 +683,40 @@ function rushDraw(){const s=scene;lowOn();
    sl: [x,y,w,h, ax,ay] pushes a moving ball (px/s^2). Every slope is gentler than the green's grip (PUTT_GRIP), so a ball at rest stays put.
    Each hole has clean two-stroke lines and a one-stroke line for a good read (checked with a physics sweep). */
 const PUTT_GRIP=42,PUTT_VMAX=380,PUTT_RAIL=.35,PUTT_LIP=100,HOLES=[
- {s:[60,90],h:[262,90],w:[],sl:[[104,19,124,142,0,34]]},
- {s:[60,150],h:[262,42],w:[[150,20,10,66]],sl:[[178,19,123,74,0,32],[164,93,137,68,0,32]]},
- {s:[60,40],h:[252,140],w:[[112,20,10,36],[202,126,10,34]],sl:[[126,58,72,103,34,0],[214,19,87,141,0,-32]]}];const PUTT_CAP=5;
-function puttHole(){const s=scene,H=HOLES[s.hole];Object.assign(s,{picked:0,bx:H.s[0],by:H.s[1],vx:0,vy:0,ang:Math.atan2(H.h[1]-H.s[1],H.h[0]-H.s[0]),pw:0,pd:1,charging:0,strokes:0,sunk:0,drag:null,rel:0})}
-function puttUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('putt',s.total,1);endScene(s.total<=need('putt'),9,'wonPutt',{win:`${s.total} strokes. Par is 6. Nice touch, the card's yours.`,again:`${s.total} strokes. Par is 6.`+(s.hio?' And a hole in one.':''),lose:has(9)?`${s.total} strokes. The green always wins eventually.`:`${s.total} strokes. Need ${need('putt')} or fewer for the card. The green will be here.`},'flag',nb)}return}
+ /* 1 THE GATE: a wall across the green with one gap, and a bumper sliding in the gap. Time it, then read the slope down to the cup. */
+ {n:'THE GATE',par:2,s:[48,90],h:[268,78],w:[[150,20,10,52],[150,108,10,52]],mv:[[150,82,10,16,0,13,2.4,0]],sl:[[166,19,135,142,0,30]],sd:[[282,98,17,30]],wt:[]},
+ /* 2 THE DOGLEG: the cup is behind a long wall. Bank it off the far rail and come back over the top, between the water and the rail. */
+ {n:'THE DOGLEG',par:3,s:[46,140],h:[52,44],w:[[19,88,206,10]],mv:[],sl:[[225,19,76,142,0,30]],sd:[[262,128,37,31]],wt:[[118,42,46,30]]},
+ /* 3 LAST CALL: water in the middle with slopes leaning into it, and a bumper sliding in front of the cup. */
+ {n:'LAST CALL',par:3,s:[46,40],h:[264,136],w:[[224,92,10,46]],mv:[[240,112,22,8,18,0,3,0]],sl:[[112,19,96,46,0,34],[112,112,96,49,0,-34]],sd:[[24,128,46,31]],wt:[[118,66,84,44]]}];
+const PUTT_CAP=5,PAR=HOLES.reduce((a,h)=>a+h.par,0);
+const puttMv=(H,t)=>(H.mv||[]).map(([x,y,w,h,dx,dy,p,ph])=>{const a=t*6.2832/p+ph,k=Math.sin(a),c=Math.cos(a)*6.2832/p;return[x+dx*k,y+dy*k,w,h,dx*c,dy*c]});
+const inR=(x,y,[a,b,w,h],m)=>x>a-m&&x<a+w+m&&y>b-m&&y<b+h+m;
+/* the rolling ball: rails and walls, sliding bumpers, slopes, sand, water, the cup. ev gets the sounds and words (a simulation passes none). */
+function puttPhys(s,H,dt,ev){ev=ev||{};const mv=puttMv(H,s.t),W=H.w.concat(mv);
+ for(let i=0;i<8;i++){const nx=s.bx+s.vx*dt/8,ny=s.by+s.vy*dt/8;
+  if(nx<22||nx>298||W.some(r=>inR(nx,s.by,r,2))){s.vx*=-PUTT_RAIL;ev.rail&&ev.rail()}else s.bx=nx;
+  if(ny<22||ny>158||W.some(r=>inR(s.bx,ny,r,2))){s.vy*=-PUTT_RAIL;ev.rail&&ev.rail()}else s.by=ny}
+ /* a bumper that slides into the ball shoves it out of the way */
+ for(const[a,b,w,h,vx,vy]of mv)if(inR(s.bx,s.by,[a,b,w,h],2.5)){const L=s.bx-(a-2.5),Rr=a+w+2.5-s.bx,T=s.by-(b-2.5),B=b+h+2.5-s.by,m=Math.min(L,Rr,T,B);
+  if(m===L){s.bx=a-2.6;s.vx=Math.min(s.vx,vx*1.2-8)}else if(m===Rr){s.bx=a+w+2.6;s.vx=Math.max(s.vx,vx*1.2+8)}else if(m===T){s.by=b-2.6;s.vy=Math.min(s.vy,vy*1.2-8)}else{s.by=b+h+2.6;s.vy=Math.max(s.vy,vy*1.2+8)}
+  s.bx=Math.max(22,Math.min(298,s.bx));s.by=Math.max(22,Math.min(158,s.by));ev.rail&&ev.rail()}
+ /* never leave the ball inside a wall (a bumper can push it against one): out the shortest way */
+ for(let k=0;k<3;k++)for(const r of W){const[a,b,w,h]=r;if(!inR(s.bx,s.by,r,2))continue;const o=[[s.bx-(a-2.2),-1,0],[a+w+2.2-s.bx,1,0],[s.by-(b-2.2),0,-1],[b+h+2.2-s.by,0,1]].sort((p,q)=>p[0]-q[0])[0];s.bx+=o[1]*o[0];s.by+=o[2]*o[0];s.bx=Math.max(22,Math.min(298,s.bx));s.by=Math.max(22,Math.min(158,s.by))}
+ for(const[a,b,w,h,ax,ay]of H.sl||[])if(s.bx>a&&s.bx<a+w&&s.by>b&&s.by<b+h){s.vx+=ax*dt;s.vy+=ay*dt}
+ const sand=(H.sd||[]).some(r=>inR(s.bx,s.by,r,0));
+ {const f=Math.pow(sand?.04:.5,dt);s.vx*=f;s.vy*=f;const sp=Math.hypot(s.vx,s.vy),d=(sand?320:PUTT_GRIP)*dt;if(sp<=d){s.vx=s.vy=0}else{s.vx*=(sp-d)/sp;s.vy*=(sp-d)/sp}}
+ if((H.wt||[]).some(r=>inR(s.bx,s.by,r,-1))){s.strokes++;ev.splash&&ev.splash(s.bx,s.by);s.bx=s.lx;s.by=s.ly;s.vx=s.vy=0;return}
+ if(Math.hypot(s.bx-H.h[0],s.by-H.h[1])<5&&Math.hypot(s.vx,s.vy)<PUTT_LIP){s.sunk=.001;if(s.strokes===1)s.hio=1;s.bx=H.h[0];s.by=H.h[1];s.vx=s.vy=0;ev.cup&&ev.cup()}}
+function puttHole(){const s=scene,H=HOLES[s.hole];Object.assign(s,{picked:0,bx:H.s[0],by:H.s[1],lx:H.s[0],ly:H.s[1],vx:0,vy:0,ang:Math.atan2(H.h[1]-H.s[1],H.h[0]-H.s[0]),pw:0,pd:1,charging:0,strokes:0,sunk:0,drag:null,rel:0});float('HOLE '+(s.hole+1)+': '+H.n+'  PAR '+H.par,160,40,'#FFF4E8')}
+const PUTT_EV={rail:()=>sfx.step(),splash:(x,y)=>{sfx.bad();burst(x,y,12,['#58C7D8','#bfeaf2','#fff'],60);float('WATER. +1 STROKE',x,y-14,'#FFF4E8')},
+ cup:()=>{const s=scene,H=HOLES[s.hole];sfx.pick();buzz(40);burst(H.h[0],H.h[1],14,['#F0C75E','#fff','#58C7D8'],70);float(s.strokes===1?'HOLE IN ONE':s.strokes<H.par?'BIRDIE':s.strokes===H.par?'PAR':'IN THE CUP',H.h[0],H.h[1]-22)}};
+function puttUpdate(dt){const s=scene;s.t=(s.t||0)+dt;if(s.over){if(take('a')){const nb=best('putt',s.total,1);endScene(s.total<=need('putt'),9,'wonPutt',{win:`${s.total} strokes. Par is ${PAR}. Nice touch, the card's yours.`,again:`${s.total} strokes. Par is ${PAR}.`+(s.hio?' And a hole in one.':''),lose:has(9)?`${s.total} strokes. The green always wins eventually.`:`${s.total} strokes. Need ${need('putt')} or fewer for the card. The green will be here.`},'flag',nb)}return}
  const H=HOLES[s.hole],moving=Math.hypot(s.vx,s.vy)>2;
  if(s.sunk){s.sunk+=dt;if(s.sunk>1){s.total+=s.strokes;s.hole++;if(s.hole>=3)s.over=1;else puttHole()}return}
- /* six strokes and you pick it up, so nobody is stuck on a hole */
+ /* five strokes and you pick it up, so nobody is stuck on a hole */
  if(!moving&&s.strokes>=PUTT_CAP&&!s.sunk){s.sunk=.001;s.picked=1;s.vx=s.vy=0;sfx.bad();float('PICK IT UP. '+PUTT_CAP+' STROKES',160,80,'#FFF4E8');return}
- const shoot=()=>{const v=30+s.pw*(PUTT_VMAX-30);s.vx=Math.cos(s.ang)*v;s.vy=Math.sin(s.ang)*v;s.strokes++;s.charging=0;s.pw=0;s.pd=1;sfx.blip();buzz(15)};
+ const shoot=()=>{const v=30+s.pw*(PUTT_VMAX-30);s.lx=s.bx;s.ly=s.by;s.vx=Math.cos(s.ang)*v;s.vy=Math.sin(s.ang)*v;s.strokes++;s.charging=0;s.pw=0;s.pd=1;sfx.blip();buzz(15)};
  if(!moving){s.vx=s.vy=0;
   if(s.drag){const dx=s.drag.sx-s.drag.x,dy=s.drag.sy-s.drag.y,len=Math.hypot(dx,dy);if(len>3){s.ang=Math.atan2(dy,dx);s.pw=Math.min(1,len/80)}else s.pw=0;if(s.rel){if(s.pw>.06)shoot();else s.pw=0;s.drag=null;s.rel=0}}
   else{s.ang+=((keys.right?1:0)-(keys.left?1:0))*1.8*dt;
@@ -697,14 +724,8 @@ function puttUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('pu
    else if(s.charging)shoot()}}
  else if(s.rel){s.drag=null;s.rel=0}
  hit.a=false;
- for(let i=0;i<4;i++){const nx=s.bx+s.vx*dt/4,ny=s.by+s.vy*dt/4,inW=(x,y)=>H.w.some(([a,b,w,h])=>x>a-2&&x<a+w+2&&y>b-2&&y<b+h+2);
-  if(nx<22||nx>298||inW(nx,s.by)){s.vx*=-PUTT_RAIL;sfx.step()}else s.bx=nx;
-  if(ny<22||ny>158||inW(s.bx,ny)){s.vy*=-PUTT_RAIL;sfx.step()}else s.by=ny}
- /* slopes bend a rolling ball; then the grass slows it (a little drag, a steady grip) */
- for(const[a,b,w,h,ax,ay]of H.sl||[])if(s.bx>a&&s.bx<a+w&&s.by>b&&s.by<b+h){s.vx+=ax*dt;s.vy+=ay*dt}
- {const f=Math.pow(.5,dt);s.vx*=f;s.vy*=f;const sp=Math.hypot(s.vx,s.vy),d=PUTT_GRIP*dt;if(sp<=d){s.vx=s.vy=0}else{s.vx*=(sp-d)/sp;s.vy*=(sp-d)/sp}}
- /* too fast and it lips out */
- if(Math.hypot(s.bx-H.h[0],s.by-H.h[1])<5&&Math.hypot(s.vx,s.vy)<PUTT_LIP){s.sunk=.001;if(s.strokes===1&&s.hole>0)s.hio=1;s.bx=H.h[0];s.by=H.h[1];s.vx=s.vy=0;sfx.pick();buzz(40);burst(H.h[0],H.h[1],14,['#F0C75E','#fff','#58C7D8'],70);float(s.strokes===1?'HOLE IN ONE':'IN THE CUP',H.h[0],H.h[1]-22)}}
+ /* a ball at rest still gets shoved by a bumper sliding into it */
+ puttPhys(s,H,dt,PUTT_EV)}
 function golfFlag(x,y,h,col){R(X,x-.35,y-h,.7,h,'#f4f4f0');circ(X,x,y-h,.8,'#f4f4f0');const w=Math.sin(tm*3+x)*1.2;X.fillStyle=col||'#D9432E';X.beginPath();X.moveTo(x+.35,y-h+.6);X.quadraticCurveTo(x+5,y-h+1.2+w*.6,x+9,y-h+3.4+w);X.quadraticCurveTo(x+5,y-h+4.8+w*.4,x+.35,y-h+6.4);X.fill()}
 function puttDraw(){const s=scene,H=HOLES[Math.min(s.hole,2)];lowOn();
  R(X,0,0,VW,VH,'#d5672f');X.fillStyle=lin(X,0,0,0,18,'#17181b','#222327');X.fillRect(0,0,VW,18);R(X,0,162,VW,18,'#a39e96');R(X,0,162,VW,.7,'#8d8881');
@@ -717,8 +738,16 @@ function puttDraw(){const s=scene,H=HOLES[Math.min(s.hole,2)];lowOn();
   for(let i=0;i*14<along+14;i++)for(let j=0;j*18<across;j++){const d=(i*14+off)%(along+14)-7,e=9+j*18+(i%2)*9,
    x0=ux?(ux>0?a+d:a+w-d):a+e,y0=uy?(uy>0?b+d:b+h-d):b+e;
    X.beginPath();X.moveTo(x0-ux*2.6+px*2.6,y0-uy*2.6+py*2.6);X.lineTo(x0+ux*1.4,y0+uy*1.4);X.lineTo(x0-ux*2.6-px*2.6,y0-uy*2.6-py*2.6);X.stroke()}X.restore()}
+ /* sand: soft and slow */
+ for(const[a,b,w,h]of H.sd||[]){X.fillStyle='#e8d29a';X.beginPath();X.roundRect(a,b,w,h,4);X.fill();X.strokeStyle='#c9ae6c';X.lineWidth=.8;X.stroke();X.fillStyle='#c9ae6c';for(let i=0;i<w*h/40;i++)X.fillRect(a+2+hash(i,a)*(w-4),b+2+hash(i,b+7)*(h-4),.7,.7)}
+ /* water: costs a stroke, and the ball comes back to where you hit it */
+ for(const[a,b,w,h]of H.wt||[]){X.fillStyle='#2f7fa8';X.beginPath();X.roundRect(a,b,w,h,7);X.fill();X.strokeStyle='#bfeaf2';X.lineWidth=1;X.stroke();
+  X.save();X.beginPath();X.roundRect(a,b,w,h,7);X.clip();X.strokeStyle='rgba(220,248,255,.45)';X.lineWidth=.7;for(let i=0;i<5;i++){const yy=b+6+i*(h-10)/4,o=(tm*8+i*13)%(w+20)-10;X.beginPath();X.moveTo(a+o-6,yy);X.quadraticCurveTo(a+o,yy-1.6,a+o+6,yy);X.stroke()}X.restore()}
  const g=X.createRadialGradient(H.h[0],H.h[1],4,H.h[0],H.h[1],70);g.addColorStop(0,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=g;X.fillRect(19,19,282,142);X.restore();
  for(const[a,b,w,h]of H.w){rrect(X,a+1.4,b+1.6,w,h,1.5,'rgba(0,0,0,.22)');rrect(X,a-.5,b-.5,w+1,h+1,1.8,'#3d2616');X.fillStyle=lin(X,a,0,a+w,0,'#9a6a44','#7a4e31','#5f3b24');X.beginPath();X.roundRect(a,b,w,h,1.4);X.fill();R(X,a+1,b+1,w-2,1,'#c9a26b')}
+ for(const[x,y,w,h,dx,dy]of H.mv||[]){X.strokeStyle='rgba(20,40,22,.45)';X.lineWidth=1.2;X.setLineDash([2,2]);X.beginPath();X.moveTo(x+w/2-dx,y+h/2-dy);X.lineTo(x+w/2+dx,y+h/2+dy);X.stroke();X.setLineDash([])}
+ for(const[a,b,w,h]of puttMv(H,s.t||0)){rrect(X,a+1.2,b+1.6,w,h,1.5,'rgba(0,0,0,.25)');rrect(X,a-.5,b-.5,w+1,h+1,2,'#17131a');X.fillStyle=lin(X,a,b,a+w,b+h,'#F0C75E','#d9a63a');X.beginPath();X.roundRect(a,b,w,h,1.6);X.fill();
+  X.fillStyle='#17131a';const st=w>h;for(let i=2;i<(st?w:h)-1;i+=4)st?X.fillRect(a+i,b+1,1.6,h-2):X.fillRect(a+1,b+i,w-2,1.6)}
  /* cup */ell(X,H.h[0],H.h[1]+.3,5.6,5.2,'#3b7f3a');ell(X,H.h[0],H.h[1],4.8,4.4,'#0d0f0c');X.save();X.beginPath();X.ellipse(H.h[0],H.h[1],4.8,4.4,0,0,7);X.clip();ell(X,H.h[0],H.h[1]+3.4,4.6,3.2,'#2a2d27');X.restore();
  if(!s.over&&!s.sunk&&Math.hypot(s.vx,s.vy)<2){const n=s.drag||s.charging?10+s.pw*40:36;for(let i=6;i<n;i+=5)circ(X,s.bx+Math.cos(s.ang)*i,s.by+Math.sin(s.ang)*i,1.25-i/n*.5,'#ffffffdd');
   if(s.drag&&s.pw>0){const bx=s.bx-Math.cos(s.ang)*s.pw*26,by=s.by-Math.sin(s.ang)*s.pw*26;X.strokeStyle='#17131acc';X.lineWidth=.9;X.lineCap='round';X.setLineDash([1.6,1.6]);X.beginPath();X.moveTo(s.bx,s.by);X.lineTo(bx,by);X.stroke();X.setLineDash([]);circ(X,bx,by,1.6,'#17131a');circ(X,bx,by,.9,'#F0C75E')}}
@@ -788,7 +817,7 @@ const hearts=n=>n>0?heartSVG.repeat(n):'OUT';
 const SHUD={
  break:s=>({t:'BREAK NIGHT',side:'g',logo:1,l:[['TIME',Math.ceil(s.t)+'s'],['SCORE',s.score+'/'+need('break')],['',hearts(s.lives)]],h:TOUCH?'Drag to move. Catch hits, dodge creases.':'Left and right to move. Catch hits, dodge creases.'}),
  rush:s=>({t:'GAMEDAY RUSH',side:'p',l:[['TIME',Math.ceil(s.t)+'s'],['SERVED',s.served+'/'+need('rush')],['',hearts(s.lives)]],h:TOUCH?'Tap a bay to slide an order down it.':'Up and down picks a bay. Space slides the order.'}),
- putt:s=>({t:'PUTTING GREEN',side:'p',l:[['HOLE',Math.min(s.hole+1,3)+'/3'],['STROKES',s.strokes+'/'+PUTT_CAP],['TOTAL',s.total+'/'+need('putt')]],h:TOUCH?'Pull back, aim, let go. Arrows show the slope.':'Left/right to aim. Hold Space for power. Arrows show the slope.'}),
+ putt:s=>({t:'PUTTING GREEN',side:'p',l:[['HOLE',Math.min(s.hole+1,3)+'/3 PAR '+HOLES[Math.min(s.hole,2)].par],['STROKES',s.strokes+'/'+PUTT_CAP],['TOTAL',s.total+'/'+need('putt')]],h:TOUCH?'Pull back, aim, let go. Water costs a stroke. Time the gold bumpers.':'Left/right to aim. Hold Space for power. Water costs a stroke.'}),
  hoop:s=>({t:'BUZZER BEATER',side:'p',l:[['TIME',Math.ceil(s.t)+'s'],['BALLS',s.left??20],['POINTS',s.score+'/'+need('hoop')]],h:TOUCH?'Tap to shoot, a beat early. Lead the rim.':'Space to shoot, a beat early. Lead the rim.'}),
  bowl:s=>({t:'TRIBUTE LANE',side:'p',l:[['FRAME',Math.min(s.frame+1,5)+'/5'],['BALL',s.ball],['PINS',s.total+'/'+need('bowl')]],h:TOUCH?'Tap to roll.':'Space to roll.'}),...SHUD_L};
 const wrapTo=(s,per)=>{const out=[];let cur='';for(const w of s.split(' ')){if(cur&&(cur+' '+w).length>per){out.push(cur);cur=w}else cur=cur?cur+' '+w:w}if(cur)out.push(cur);return out};

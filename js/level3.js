@@ -205,7 +205,14 @@ function photoStrip(c,w,y){c.fillStyle='#0B1418';c.fillRect(0,y,w,PH_STRIP);c.fi
  const done=count()>=TOTAL;c.fillStyle='#F2C334';c.font='22px "Press Start 2P",monospace';
  c.fillText(done?`HOUSE SET ${TOTAL}/${TOTAL}`+(S.sec!=null?'  '+clock(S.sec):''):'3117 W LEIGH ST',R,y+86);
  c.fillStyle='#9fb3b8';c.font='18px "Press Start 2P",monospace';c.fillText('graybos-quest.vercel.app',R,y+124);c.textAlign='left';c.textBaseline='alphabetic'}
-function showPhoto(url){if(!url){CUT.photo=2;return}const r=$('scr').getBoundingClientRect(),wide=!UPRIGHT;$('ph3card').style.width=Math.round(Math.min(r.width*(wide?.6:.86),(r.height-(wide?118:134))*(wide?16/9:4/3)))+'px';$('ph3img').src=url;$('ph3save').href=url;$('photo3').classList.add('on');CUT.photo=1}
+function showPhoto(url){if(!url){CUT.photo=2;return}const r=$('scr').getBoundingClientRect(),wide=!UPRIGHT;$('ph3card').style.width=Math.round(Math.min(r.width*(wide?.6:.86),(r.height-(wide?118:134))*(wide?16/9:4/3)))+'px';$('ph3img').onload=fitPhoto;$('ph3img').src=url;$('ph3save').href=url;$('photo3').classList.add('on');CUT.photo=1;fitPhoto()}
+/* measured, not guessed: shrink the photo until the caption and both buttons sit inside the screen */
+function fitPhoto(){const o=$('photo3'),c=$('ph3card'),im=$('ph3img'),row=o.querySelector('.ph-row');if(!o.classList.contains('on'))return;const ro=o.getBoundingClientRect(),rs=$('scr').getBoundingClientRect(),r={top:Math.max(ro.top,rs.top)+4,bottom:Math.min(ro.bottom,rs.bottom)-4,width:Math.min(ro.width,rs.width)};
+ /* the card keeps a readable width; only the photo gets shorter, so the caption never squeezes into a column */
+ c.style.width=Math.round(r.width*(UPRIGHT?.9:.62))+'px';c.classList.remove('tight');Object.assign(im.style,{width:'100%',maxHeight:'',margin:''});
+ for(let i=0;i<6;i++){const cb=c.getBoundingClientRect(),rb=row.getBoundingClientRect(),over=Math.max(0,rb.bottom-(r.bottom-4))+Math.max(0,(r.top+4)-Math.min(cb.top,im.getBoundingClientRect().top));if(over<1)break;
+  if(i===3)c.classList.add('tight');const h=im.getBoundingClientRect().height;Object.assign(im.style,{width:'auto',maxWidth:'100%',margin:'0 auto',maxHeight:Math.max(60,Math.floor(h-over-2))+'px'})}}
+addEventListener('resize',()=>setTimeout(fitPhoto,60));
 function closePhoto(quiet){$('photo3').classList.remove('on');if(!quiet)sfx.ok();CUT.photo=2}
 
 /* ---------- overlay drawn last in the world view: countdown, confetti, emotes, banner, bars, fades, the day card ---------- */
