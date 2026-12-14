@@ -147,14 +147,14 @@ function mark(id){const f=S.flags;if(LEVELS&&count()>=TOTAL){const m=mark3(id);i
  if(finalePhase()&&(id==='gray'||id==='fitz'||id==='duke'))return id==='fitz'?'!':'';switch(id){
  case 'gray':return!f.metGray||(!has(1)&&hiddenFound()>=3)?'!':has(1)?'':'.';
  case 'nate':return has(4)?'':'!';case 'evan':return has(5)?'':'!';
- case 'duke':return has(2)?'':(!f.duke||f.arcade)?'!':'.';
+ case 'duke':return circuitMark('duke');
  case 'fitz':return has(3)?'':count()>=8?'!':'.';
  case 'garrett':return has(26)?'':count()>=12?'!':'.';
  case 'bart':return has(27)?'':'!';case 'cook':return has(18)?'':'!';case 'jacob':return has(6)?'':'!';
  case 'mac':return has(25)?'':(!f.metMac||legs()===3)?'!':'.';
  case 'duffy':return has(7)?'':'!';case 'host':return has(8)?'':'!';
  case 'sign':return f.pete?'':'!';case 'hoop':return has(28)?'':count()>=20?'!':'';case 'tron':return has(31)?'':'!';case 'lane':return f.pete&&pinsFound()===3&&!has(29)?'!':'';
- case 'drops':return has(33)?'':'!';case 'arcade':return f.arcade?'':'!';case 'flag':return has(9)?'':'!';case 'wheel':return has(10)?'':'!';
+ case 'drops':return has(33)?'':'!';case 'arcade':return circuitMark('arcade');case 'flag':return has(9)?'':'!';case 'wheel':return has(10)?'':'!';
  case 'zig':return f.backOpen&&!hasChase('C1')?'!':''}return ''}
 /* what to do next: the nearest thing the player can act on right now */
 /* objectives are short enough (about 26 characters) to sit on one line of the LCD window */
@@ -173,7 +173,7 @@ function objective(){if(hold&&OB)return OB;const f=S.flags,by=id=>NPC.find(n=>n.
  if(count()>=TOTAL){if(f.backOpen&&!hasChase('C1'))return{t:by('zig'),s:OBJT.zig};const n=CHASE.filter(c=>hasChase(c.id)).length;
   if(n<CHASE.length-1||(n<CHASE.length&&hasChase('C4')))return{t:null,s:`CHASE CARDS ${n}/${CHASE.length}: SEE BINDER`};if(!hasChase('C4'))return{t:null,s:`FIND ALL GIBLETS ${gibN()}/${GIBLETS.length}`};return{t:null,s:'YOU KNOW THIS PLACE NOW'}}
  const c=[];
- for(const t of NPC.concat(OBJ))if(mark(t.id)==='!'){let s=OBJT[t.id]||('GO SEE '+t.n.toUpperCase());if(t.id==='duke')s=f.duke&&f.arcade?'BACK TO DUKE FOR HIS CARD':"TALK TO DUKE IN GRAYBO'S";if(t.id==='mac')s=f.metMac?'BACK TO MAC FOR HIS CARD':"MEET MAC IN GRAYBO'S";if(t.id==='gray'&&f.metGray)s='BACK TO GRAY FOR HIS CARD';c.push({t,s,w:d(t)+((cool[t.id]||0)>tm?3000:0)})}
+ for(const t of NPC.concat(OBJ))if(mark(t.id)==='!'){let s=OBJT[t.id]||('GO SEE '+t.n.toUpperCase());if(t.id==='duke'||t.id==='arcade')s=circuitNext(t.id);if(t.id==='mac')s=f.metMac?'BACK TO MAC FOR HIS CARD':"MEET MAC IN GRAYBO'S";if(t.id==='gray'&&f.metGray)s='BACK TO GRAY FOR HIS CARD';c.push({t,s,w:d(t)+((cool[t.id]||0)>tm?3000:0)-circuitPull(t.id)})}
  if(f.pete&&!has(29))for(const p of PINS)if(!f['pin'+p.i])c.push({t:p,s:`TRIBUTE LANE PINS ${pinsFound()}/3`,w:d(p),soft:1});
  if(!has(32)){const n=[0,1,2].filter(i=>f['srv'+i]).length;for(const sv of SERVERS)if(!f['srv'+sv.i])c.push({t:sv,s:`SAY HI TO SERVERS ${n}/3`,w:d(sv)+120,soft:1})}
  /* loose cards mix in with the crew goals instead of piling up at the end, and the line says where to look */
@@ -298,6 +298,8 @@ function give(id,after){if(has(id)){after&&after();return}S.owned.push(id);save(
 const WON={wonBreak:4,wonRush:27,wonPutt:9,wonHoop:28,wonBowl:29};
 function settle(){const f=S.flags;
  for(const k in WON)if(f[k]&&!has(WON[k])){give(WON[k]);return true}
+ /* the old cabinet (js/circuit.js): its card is in WON as wonArcade, and a token handed over while the page was closing is held up here */
+ if(circuitSettle())return true;
  /* the third server you meet hands over the Floor Crew card, so it never just appears */
  if(!has(32)&&[0,1,2].every(i=>f['srv'+i])){const sv=SERVERS.slice().sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];LOOK._t=sv.L;talk([['Server',"Hold on. The floor crew signed one of these for you. Don't spill on it."]],()=>give(32),'_t');return true}
  if(gibN1()>=GIBLETS.filter(g=>!g.lv).length&&!hasChase('C4')&&CARD.C4){giveChase('C4');return true}
@@ -584,7 +586,7 @@ function endScene(win,award,flag,L,por,nb){const sc=scene,who=sc.who,k=sc.k;scen
  if(win){S.flags[flag]=1;save();talk([[who,L.win]],()=>give(award),por);return}
  const n0=need(k);S.flags['miss_'+k]=(S.flags['miss_'+k]||0)+1;save();cool[SCN_T[k]]=tm+50;const n1=need(k);
  talk([[who,L.lose],...(n1!==n0?[[who,k==='putt'?`Next round, ${n1} strokes or fewer is enough for the card.`:`Next try, ${n1} is enough for the card.`]]:[]),retry(who,k)],null,por)}
-function quitScene(){if(mode!=='scene'||!scene)return;if(scene.k==='week'){scene=null;mode='world';return}cool[SCN_T[scene.k]]=tm+50;scene=null;mode='world';floats=[];toast('LEFT THE MINI-GAME. NO CARD THIS TIME.')}
+function quitScene(){if(mode!=='scene'||!scene)return;if(scene.k==='arcade'){circuitQuit();return}if(scene.k==='week'){scene=null;mode='world';return}cool[SCN_T[scene.k]]=tm+50;scene=null;mode='world';floats=[];toast('LEFT THE MINI-GAME. NO CARD THIS TIME.')}
 $('quit').onclick=quitScene;
 function startScene(k){mode='scene';ovClear();startArm=0;$('dlg').classList.remove('on');for(const kk in hit)hit[kk]=false;floats=[];parts=[];
  if(k==='break')scene={k,who:'Nate',t:30,score:0,lives:3,x:160,tx:null,items:[],sp:0,over:0,streak:0};
@@ -812,7 +814,8 @@ function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(document.h
  else if(mode==='done'){if(take('a')){$('done').classList.remove('on');mode='world'}}
  else if(mode==='title'){if(take('a'))($('cont').hidden?$('start'):$('cont')).click();if(take('left'))setShell(shell-1,1);if(take('right'))setShell(shell+1,1)}
  if(mode==='scene'&&scene){if(stopT>0)stopT-=dt;else SCN[scene.k][0](dt)}
- if(mode==='scene'&&scene)drawScene();else if(mode!=='title'&&mode!=='binder'&&mode!=='done'){TMIN=TMINW;worldDraw();TMIN=0}
+ /* the old cabinet fills the whole screen with its own picture (js/circuit.js); every other mini-game uses the shared frame */
+ if(mode==='scene'&&scene)(scene.k==='arcade'?circuitDraw:drawScene)();else if(mode!=='title'&&mode!=='binder'&&mode!=='done'){TMIN=TMINW;worldDraw();TMIN=0}
  hit.esc=false;if(mode!=='world'&&mode!=='binder')hit.b=false;statusUpdate(dt);setChip(chipWant);{const B=document.body;B.classList.toggle('mdim',mode==='dlg'&&!!D.menu);B.classList.toggle('hudon',mode==='world'||mode==='dlg'||mode==='cs')}
  if(!UPRIGHT&&(tm*4|0)!==((tm-dt)*4|0))$('scr').style.setProperty('--toolw',($('tools').offsetWidth+16)+'px');
  if(mode==='binder'){if(bigCard){drawCard($('big').querySelector('canvas').getContext('2d'),bigCard,tm*.8+bigT)}}}
@@ -1023,7 +1026,7 @@ function finaleOverlay(){const ph=FIN.ph,R0=finPanel(),u=SC,o=2/CPW;
   X.imageSmoothingEnabled=true;plate(x-o,y-o,w+o*2,h+o*2,'#F0C75E');X.drawImage(bigThumb(COMPLETE),x*u,y*u,w*u,h*u);return}
  if(ph==='stats'||ph==='unstat'){const k=ph==='stats'?ease(Math.min(1,FIN.s/.45)):1-ease(Math.min(1,FIN.s/.5)),fs=UPRIGHT?7:6,lh=Math.max(fs,TMIN)+(UPRIGHT?6:4);
   X.globalAlpha=k;plate(0,0,GW,GH,'#04060ae6');X.globalAlpha=1;if(k<.35)return;
-  const B=S.best||{},rows=[["NATE'S BREAK",B.break,'PTS'],['GAMEDAY RUSH',B.rush,'SERVED'],['PUTTING GREEN',B.putt,'STROKES'],['HOOPS',B.hoop,'PTS'],['BOWLING',B.bowl,'PINS']],
+  const B=S.best||{},rows=[["NATE'S BREAK",B.break,'PTS'],['GAMEDAY RUSH',B.rush,'SERVED'],['PUTTING GREEN',B.putt,'STROKES'],['HOOPS',B.hoop,'PTS'],['BOWLING',B.bowl,'PINS'],['HOT CORNER',B.arcade,'PTS']],
    gtot=GIBLETS.filter(g=>!g.lv).length,pw=Math.min(GW-24,UPRIGHT?GW-24:250),px=(GW-pw)/2,top=UPRIGHT?Math.max(16,GH*.12):12,ph2=lh*(rows.filter(r=>r[1]!=null).length+6)+18;
   plate(px-o*2,top-o*2,pw+o*4,ph2+o*4,'#F0C75E');plate(px-o,top-o,pw+o*2,ph2+o*2,'#0B1418');plate(px,top,pw,ph2,'#101a1f');
   let yy=top+lh+2;txt('HOUSE SET COMPLETE',GW/2,yy,'#F2C334','center',UPRIGHT?9:8);yy+=lh+2;txt(`${TOTAL} OF ${TOTAL}`,GW/2,yy,'#F4F1E8','center',UPRIGHT?9:8);yy+=lh+4;

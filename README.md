@@ -15,3 +15,9 @@ The home-screen icon is original pixel art, drawn on a 30 by 30 grid so the pixe
 - `c-pull`: the player holding a new card up
 
 The game loads `assets/app-icon-*.png`. To swap, copy another candidate's `app-icon-*.png` files over them, or run `python3 tools/make-icons.py use b` (needs Pillow). The script also redraws the masters if the art is edited.
+
+## The old cabinet
+
+The arcade cabinet in the corner of Graybo's is playable. Everything about it is in `js/circuit.js`: the game on its screen (HOT CORNER), the tube it is drawn on, the coin door, the high score table and the token Duke hands over. `game.js` and `data.js` only hold small hooks and Duke's lines.
+
+The numbers that set how hard it is sit together near the top of that file: `NEED` (the score that opens the coin door, eased after one miss and again after three) and `HOUSE` (the high score table, GRAYBO on top). They were picked with `node tools/hot-corner-sim.js`, which plays the game's rules thousands of times with model players and prints what they score. Run it again after changing a rule or a number.
