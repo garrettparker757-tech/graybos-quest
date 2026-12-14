@@ -574,7 +574,7 @@ function chevron(x,y,a,u){X.save();X.translate(Math.round(x),Math.round(y));X.ro
 /* ---------- mini-games ---------- */
 const best=(k,v,low)=>{S.best=S.best||{};const b=S.best[k];if(b==null||(low?v<b:v>b)){S.best[k]=v;save();return b!=null}return false};
 const retry=(who,k)=>({who,text:'Run it back?',choices:[['Try again',()=>startScene(k)],['Later',null]]});
-const NEED={break:[180,170,100],rush:[55,50,36],putt:[6,6,8],hoop:[17,16,11],bowl:[42,41,36],...NEED_L},SCN_T={break:'nate',rush:'bart',putt:'flag',hoop:'hoop',bowl:'lane',...SCN_T_L},cool={};
+const NEED={break:[180,170,100],rush:[55,50,36],putt:[6,7,8],hoop:[17,16,11],bowl:[42,41,36],...NEED_L},SCN_T={break:'nate',rush:'bart',putt:'flag',hoop:'hoop',bowl:'lane',...SCN_T_L},cool={};
 /* what it takes to win a mini-game. It eases a little after the first miss and again after the third, so a first-timer wins within two or three tries. */
 const need=k=>{const n=S.flags['miss_'+k]||0;return NEED[k][n>=3?2:n>=1?1:0]};
 /* results. Once a card is in the binder, a replay talks about the score instead of the card. L = {win, lose, again}, plus the new-best flag from best(). */
@@ -662,9 +662,9 @@ function rushDraw(){const s=scene;lowOn();
 /* the green has slopes: the arrows show which way it breaks, and a rolling ball curves with them. Reading the green is the game.
    sl: [x,y,w,h, ax,ay] pushes a moving ball (px/s^2). Every slope is gentler than the green's grip (PUTT_GRIP), so a ball at rest stays put.
    Each hole has clean two-stroke lines and a one-stroke line for a good read (checked with a physics sweep). */
-const PUTT_GRIP=42,PUTT_VMAX=300,HOLES=[
+const PUTT_GRIP=42,PUTT_VMAX=380,PUTT_RAIL=.35,PUTT_LIP=100,HOLES=[
  {s:[60,90],h:[262,90],w:[],sl:[[104,19,124,142,0,34]]},
- {s:[60,150],h:[262,42],w:[[150,20,10,66]],sl:[[178,19,123,74,-32,0],[164,93,137,68,0,32]]},
+ {s:[60,150],h:[262,42],w:[[150,20,10,66]],sl:[[178,19,123,74,0,32],[164,93,137,68,0,32]]},
  {s:[60,40],h:[252,140],w:[[112,20,10,36],[202,126,10,34]],sl:[[126,58,72,103,34,0],[214,19,87,141,0,-32]]}];const PUTT_CAP=5;
 function puttHole(){const s=scene,H=HOLES[s.hole];Object.assign(s,{picked:0,bx:H.s[0],by:H.s[1],vx:0,vy:0,ang:Math.atan2(H.h[1]-H.s[1],H.h[0]-H.s[0]),pw:0,pd:1,charging:0,strokes:0,sunk:0,drag:null,rel:0})}
 function puttUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('putt',s.total,1);endScene(s.total<=need('putt'),9,'wonPutt',{win:`${s.total} strokes. Par is 6. Nice touch, the card's yours.`,again:`${s.total} strokes. Par is 6.`+(s.hio?' And a hole in one.':''),lose:has(9)?`${s.total} strokes. The green always wins eventually.`:`${s.total} strokes. Need ${need('putt')} or fewer for the card. The green will be here.`},'flag',nb)}return}
@@ -674,20 +674,20 @@ function puttUpdate(dt){const s=scene;if(s.over){if(take('a')){const nb=best('pu
  if(!moving&&s.strokes>=PUTT_CAP&&!s.sunk){s.sunk=.001;s.picked=1;s.vx=s.vy=0;sfx.bad();float('PICK IT UP. '+PUTT_CAP+' STROKES',160,80,'#FFF4E8');return}
  const shoot=()=>{const v=30+s.pw*(PUTT_VMAX-30);s.vx=Math.cos(s.ang)*v;s.vy=Math.sin(s.ang)*v;s.strokes++;s.charging=0;s.pw=0;s.pd=1;sfx.blip();buzz(15)};
  if(!moving){s.vx=s.vy=0;
-  if(s.drag){const dx=s.drag.sx-s.drag.x,dy=s.drag.sy-s.drag.y,len=Math.hypot(dx,dy);if(len>3){s.ang=Math.atan2(dy,dx);s.pw=Math.min(1,len/70)}else s.pw=0;if(s.rel){if(s.pw>.06)shoot();else s.pw=0;s.drag=null;s.rel=0}}
+  if(s.drag){const dx=s.drag.sx-s.drag.x,dy=s.drag.sy-s.drag.y,len=Math.hypot(dx,dy);if(len>3){s.ang=Math.atan2(dy,dx);s.pw=Math.min(1,len/80)}else s.pw=0;if(s.rel){if(s.pw>.06)shoot();else s.pw=0;s.drag=null;s.rel=0}}
   else{s.ang+=((keys.right?1:0)-(keys.left?1:0))*1.8*dt;
    if(keys.a){s.charging=1;s.pw+=s.pd*dt*1.3;if(s.pw>1){s.pw=1;s.pd=-1}if(s.pw<0){s.pw=0;s.pd=1}}
    else if(s.charging)shoot()}}
  else if(s.rel){s.drag=null;s.rel=0}
  hit.a=false;
  for(let i=0;i<4;i++){const nx=s.bx+s.vx*dt/4,ny=s.by+s.vy*dt/4,inW=(x,y)=>H.w.some(([a,b,w,h])=>x>a-2&&x<a+w+2&&y>b-2&&y<b+h+2);
-  if(nx<22||nx>298||inW(nx,s.by)){s.vx*=-.7;sfx.step()}else s.bx=nx;
-  if(ny<22||ny>158||inW(s.bx,ny)){s.vy*=-.7;sfx.step()}else s.by=ny}
+  if(nx<22||nx>298||inW(nx,s.by)){s.vx*=-PUTT_RAIL;sfx.step()}else s.bx=nx;
+  if(ny<22||ny>158||inW(s.bx,ny)){s.vy*=-PUTT_RAIL;sfx.step()}else s.by=ny}
  /* slopes bend a rolling ball; then the grass slows it (a little drag, a steady grip) */
  for(const[a,b,w,h,ax,ay]of H.sl||[])if(s.bx>a&&s.bx<a+w&&s.by>b&&s.by<b+h){s.vx+=ax*dt;s.vy+=ay*dt}
  {const f=Math.pow(.5,dt);s.vx*=f;s.vy*=f;const sp=Math.hypot(s.vx,s.vy),d=PUTT_GRIP*dt;if(sp<=d){s.vx=s.vy=0}else{s.vx*=(sp-d)/sp;s.vy*=(sp-d)/sp}}
  /* too fast and it lips out */
- if(Math.hypot(s.bx-H.h[0],s.by-H.h[1])<5&&Math.hypot(s.vx,s.vy)<130){s.sunk=.001;if(s.strokes===1&&s.hole>0)s.hio=1;s.bx=H.h[0];s.by=H.h[1];s.vx=s.vy=0;sfx.pick();buzz(40);burst(H.h[0],H.h[1],14,['#F0C75E','#fff','#58C7D8'],70);float(s.strokes===1?'HOLE IN ONE':'IN THE CUP',H.h[0],H.h[1]-22)}}
+ if(Math.hypot(s.bx-H.h[0],s.by-H.h[1])<5&&Math.hypot(s.vx,s.vy)<PUTT_LIP){s.sunk=.001;if(s.strokes===1&&s.hole>0)s.hio=1;s.bx=H.h[0];s.by=H.h[1];s.vx=s.vy=0;sfx.pick();buzz(40);burst(H.h[0],H.h[1],14,['#F0C75E','#fff','#58C7D8'],70);float(s.strokes===1?'HOLE IN ONE':'IN THE CUP',H.h[0],H.h[1]-22)}}
 function golfFlag(x,y,h,col){R(X,x-.35,y-h,.7,h,'#f4f4f0');circ(X,x,y-h,.8,'#f4f4f0');const w=Math.sin(tm*3+x)*1.2;X.fillStyle=col||'#D9432E';X.beginPath();X.moveTo(x+.35,y-h+.6);X.quadraticCurveTo(x+5,y-h+1.2+w*.6,x+9,y-h+3.4+w);X.quadraticCurveTo(x+5,y-h+4.8+w*.4,x+.35,y-h+6.4);X.fill()}
 function puttDraw(){const s=scene,H=HOLES[Math.min(s.hole,2)];lowOn();
  R(X,0,0,VW,VH,'#d5672f');X.fillStyle=lin(X,0,0,0,18,'#17181b','#222327');X.fillRect(0,0,VW,18);R(X,0,162,VW,18,'#a39e96');R(X,0,162,VW,.7,'#8d8881');
