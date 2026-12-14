@@ -1158,7 +1158,7 @@ function shareCard(){const W=1080,H=1920,c=mk(W,H),x=c.getContext('2d');const g=
  const ids=CARDS.map(c=>c.id).filter(i=>i!==COMPLETE&&has(i)),n=Math.min(8,ids.length),tw=104,gap=12,x0=W/2-(n*tw+(n-1)*gap)/2;for(let i=0;i<n;i++){x.drawImage(cardThumb(ids[i*4%ids.length]),x0+i*(tw+gap),1386,tw,tw*1.4)}
  x.fillStyle='#F4F1E8';x.font='44px VT323,monospace';x.fillText("graybos-quest.vercel.app  ·  3117 W Leigh St",W/2,1576);
  c.toBlob(b=>{if(!b)return;const f=new File([b],'graybos-quest-binder.png',{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Graybo's Quest",text:`I finished the Graybo's Quest binder${S.sec!=null?' in '+clock(S.sec):''}.`}).catch(()=>{})}
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"Graybo's Quest",text:`${S.name?S.name+' finished':'I finished'} the Graybo's Quest binder${S.sec!=null?' in '+clock(S.sec):''}. Can you beat it? https://graybos-quest.vercel.app`}).catch(()=>{})}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='graybos-quest-binder.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('IMAGE SAVED')}},'image/png')}
 $('doneShare').onclick=shareCard;$('ph3go').onclick=()=>closePhoto();
 /* ---------- layout: upright phones get the handheld console ----------

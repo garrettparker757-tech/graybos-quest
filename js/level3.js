@@ -194,6 +194,17 @@ function csFinish(){for(const ac of Object.values(CUT.acts)){const o=ac.o;if(o==
 function csSkip(){if(!CUT.on)return;if(mode==='dlg'){$('dlg').classList.remove('on');D.q=[];D.done=null}csFinish()}
 
 /* ---------- the group photo at the Big Game (the #photo3 overlay in index.html) ---------- */
+/* the strip under the saved photo: both real logos, the game's name, the result, and where to play */
+const PH_STRIP=150;
+function photoStrip(c,w,y){c.fillStyle='#0B1418';c.fillRect(0,y,w,PH_STRIP);c.fillStyle='#54BECE';c.fillRect(0,y,w,5);
+ const lg=IMG['graybos-logo-white.png'],pl=IMG['parlay-logo-white.png'];let x=34;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ if(lg){const h=112,ww=h*lg.width/lg.height;c.drawImage(lg,x,y+20,ww,h);x+=ww+14}
+ c.fillStyle='#58C7D8';c.font='22px "Press Start 2P",monospace';c.textBaseline='middle';c.fillText('x',x,y+78);x+=36;
+ if(pl){const h=70,ww=h*pl.width/pl.height;c.drawImage(pl,x,y+42,ww,h);x+=ww}
+ const R=w-34;c.textAlign='right';c.fillStyle='#F4F1E8';c.font='30px "Press Start 2P",monospace';c.fillText("GRAYBO'S QUEST",R,y+42);
+ const done=count()>=TOTAL;c.fillStyle='#F2C334';c.font='22px "Press Start 2P",monospace';
+ c.fillText(done?`HOUSE SET ${TOTAL}/${TOTAL}`+(S.sec!=null?'  '+clock(S.sec):''):'3117 W LEIGH ST',R,y+86);
+ c.fillStyle='#9fb3b8';c.font='18px "Press Start 2P",monospace';c.fillText('graybos-quest.vercel.app',R,y+124);c.textAlign='left';c.textBaseline='alphabetic'}
 function showPhoto(url){if(!url){CUT.photo=2;return}const r=$('scr').getBoundingClientRect(),wide=!UPRIGHT;$('ph3card').style.width=Math.round(Math.min(r.width*(wide?.6:.86),(r.height-(wide?118:134))*(wide?16/9:4/3)))+'px';$('ph3img').src=url;$('ph3save').href=url;$('photo3').classList.add('on');CUT.photo=1}
 function closePhoto(quiet){$('photo3').classList.remove('on');if(!quiet)sfx.ok();CUT.photo=2}
 
@@ -217,7 +228,7 @@ function lv3Overlay(cx,cy){const dt=fdt,W=SWd(),H=SHd(),u=SC/CPW;if(CUT.on)TQ=[]
  // confetti
  if(CONF.length){for(const p of CONF){p.vy+=260*dt;p.vx*=1-1.2*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;p.life-=dt}CONF=CONF.filter(p=>p.life>0&&p.y<H+60);for(const p of CONF){X.save();X.translate(p.x,p.y);X.rotate(p.r);X.fillStyle=p.col;X.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*1.7)));X.restore()}}
  // the group photo is taken here, before the bubbles and bars are drawn. Glitch slips into the corner.
- if(CUT.snap){CUT.snap=0;let url=null;try{const tall=CV.height/CV.width>.75,sw=CV.width,sh=tall?sw*.75:CV.height,sy=tall?clamp((TRON.y-22-cy)*Q,0,CV.height-sh):0,pw=1080,ph=Math.round(pw*sh/sw),t=mk(pw,ph),c=t.getContext('2d');c.drawImage(CV,0,sy,sw,sh,0,0,pw,ph);if(GLITCHY)drawGlitch(c,pw-70,ph-24,'left',tm,0,5);url=t.toDataURL('image/jpeg',.85)}catch(e){url=null}CUT.flash=CALM?.3:1;[1568,2093].forEach((f,i)=>setTimeout(()=>beep(f,.07,'square',.04),i*60));setTimeout(()=>showPhoto(url),650)}
+ if(CUT.snap){CUT.snap=0;let url=null;try{const tall=CV.height/CV.width>.75,sw=CV.width,sh=tall?sw*.75:CV.height,sy=tall?clamp((TRON.y-22-cy)*Q,0,CV.height-sh):0,pw=1080,ph=Math.round(pw*sh/sw),t=mk(pw,ph+PH_STRIP),c=t.getContext('2d');c.drawImage(CV,0,sy,sw,sh,0,0,pw,ph);if(GLITCHY)drawGlitch(c,pw-70,ph-24,'left',tm,0,5);photoStrip(c,pw,ph);url=t.toDataURL('image/jpeg',.88)}catch(e){url=null}CUT.flash=CALM?.3:1;[1568,2093].forEach((f,i)=>setTimeout(()=>beep(f,.07,'square',.04),i*60));setTimeout(()=>showPhoto(url),650)}
  if(CUT.on){for(const ac of Object.values(CUT.acts))if(ac.emo){const o=ac.o;drawEmo((o.x+8-cx)*SC,(o.y-18-(o.hop||0)-cy)*SC,ac.emo.k,ac.emo.t)}}
  const bh=CUT.bt*H*(UPRIGHT?.07:.09);
  // the level sign: a framed panel in the game's own UI style
