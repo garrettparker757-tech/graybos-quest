@@ -72,8 +72,17 @@ function pzBedTick(dt){const a=pzArea(),on=sound===2&&mode!=='title'&&mode!=='sc
  if(on&&mode==='world'&&(pzClink-=dt)<0){pzClink=rnd(7,16);const f=vary(2400);beep(f,.07,'triangle',.012);setTimeout(()=>beep(f*1.26,.11,'triangle',.01),70)}}
 document.addEventListener('visibilitychange',()=>{try{if(document.hidden&&pzBed){pzBedV=0;pzBed.out.gain.setTargetAtTime(0,AC.currentTime,.03)}}catch(e){}});
 
+/* ---------- the two lessons the opening scene no longer stops to give ----------
+   A strip along the bottom of the screen once you can walk (the usual toast sits top left, where it would cover the gold arrow it is talking about).
+   It waits its turn in the overlay queue like a toast. */
+let pzWalked=0;
+function pzTip(s,d){ovPush({k:'tip',d,show(){let el=$('tip');if(!el){el=document.createElement('div');el.id='tip';$('scr').appendChild(el)}el.textContent=s;return el}})}
+function pzLesson(dt){const f=S.flags;if(GLITCHY||f.tipNext>=2||!f.intro||f.metGray||mode!=='world'||CUT.on||hold)return;
+ if(!f.tipNext){f.tipNext=1;save();pzWalked=0;pzTip('FOLLOW THE GOLD ARROW TO GRAY.',3.2);return}
+ if(P.moving)pzWalked+=dt;if(pzWalked>2.4&&!ovCur){f.tipNext=2;save();pzTip('LOST? THE NEXT LINE UP TOP SAYS WHERE TO GO.',4.5)}}
+
 /* ---------- once a frame, before anything is drawn (game.js: step) ---------- */
 function pzFrame(dt){
  /* leaving the title: back to the screen's real sharpness before the first frame of the world */
  if(PZ_QCAP&&mode!=='title'){PZ_QCAP=0;fitQ()}
- pzMusic();pzBedTick(dt)}
+ pzMusic();pzBedTick(dt);pzLesson(dt)}

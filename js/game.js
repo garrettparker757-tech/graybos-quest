@@ -913,18 +913,16 @@ function finaleTalk(){if(!FIN||FIN.ph!=='shrink')return;FIN.ph='talk';
    word spreads through both sides of the building; the crew is holding the last card on the patio. Lines react to what you have done. */
 const SETN=()=>count()+' OF '+TOTAL;
 const STORY_INTRO=()=>[['fx',()=>{CUT.fade=1;CUT.fadeTo=1}],['bars',1],['cam',6,23.6,1],
- ['put','duke',8.4,24.2,'up'],['put','fitz',10.2,24.3,'left'],['wait',.3],
- ['banner','THE HOUSE SET','3117 W LEIGH ST'],['fade','in',.9],['wait',.6],
+ ['put','duke',8.4,24.2,'up'],['put','fitz',10.2,24.3,'left'],['wait',.15],
+ ['banner','THE HOUSE SET','3117 W LEIGH ST'],['fade','in',.5],['wait',.2],
  ['say','duke','Tonight the house set goes up on the ParlayTron. One binder, both sides of the building.'],
  ['face','fitz','duke'],['say','fitz',"About that. The binder's empty."],
- ['face','duke','fitz'],['emote','duke','!'],['say','duke','Empty?'],
- ['say','fitz','It got passed around. The bar, the shop, the kitchen, the studio.'],
- ['say','fitz','Everybody took out a card to show somebody. Nobody put theirs back.'],
- ['face','duke','up'],['say','duke',`${TOTAL} cards, all over the building. And the screen's already counting.`],
- ['face','duke','down'],['say','duke','We need somebody who can walk both sides of this place.'],
- ['fade','out',.4],['cam',36,23,1],['wait',.2],['fade','in',.5],['emote','player','!'],
- ['say',"","That's you. Gray is at the Graybo's counter, straight through the door in front of you."],
- ['say','',(UPRIGHT||LANDF?'The NEXT line above the screen':'The NEXT line at the top')+' always says what to do next. The gold arrow and the gold ! show you who to see.']];
+ /* Duke's "!" pops while Fitz explains: five boxes, and hands on the D-pad in about 12 seconds. The gold arrow and the NEXT line are taught by two toasts once you can walk (polish.js). */
+ ['face','duke','fitz'],['emote','duke','!',0],
+ ['say','fitz','It got passed around. Everybody borrowed a card. Nobody put theirs back.'],
+ ['face','duke','down'],['say','duke',`${TOTAL} cards, all over the building. We need somebody who can walk both sides.`],
+ ['fade','out',.22],['cam',36,23,1],['wait',.06],['fade','in',.26],['emote','player','!',0],
+ ['say',"","That's you. Gray's at the Graybo's counter: through the door, right, then up."]];
 const STORY_CH=[null,
  /* 8 cards: afternoon. The bar side has heard about you, and Duke and Fitz are watching the count */
  ()=>[['bars',1],['fade','out',.35],['cam',15,13,1],['wait',.15],['banner','CHAPTER 2','THE AFTERNOON CROWD'],['fade','in',.5],['wait',1.1],

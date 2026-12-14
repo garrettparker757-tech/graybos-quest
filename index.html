@@ -642,6 +642,10 @@ body.short #title .logos{height:34px;margin-bottom:4px}body.short .tl-tag{margin
 body.short.port #title.save .tl-sub{display:none}body.short.port #title.save .tl-tag{margin-bottom:6px}
 /* on a computer the name is sized to the column it sits in, not left at phone size under big logos */
 body.desk #title h1{font-size:clamp(18px,calc((50cqw - 56px)/15),34px);margin-bottom:12px}body.desk .tl-tag{font-size:clamp(10px,calc((50cqw - 56px)/31),16px);margin-bottom:8px}body.desk .tl-sub{font-size:26px}
+/* ---------- the lesson strip: bottom of the screen, clear of the gold arrow and the A prompt ---------- */
+#tip{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);z-index:7;width:max-content;max-width:calc(100% - 20px);padding:6px 10px;text-align:center;background:var(--pan);border:2px solid var(--gold);box-shadow:var(--fr);
+ font:calc(10px*var(--k))/1.6 'Press Start 2P',monospace;color:var(--crm);opacity:0;pointer-events:none;transition:opacity .15s}
+#tip.on{opacity:1}body.ovl #tip{visibility:hidden}
 </style>
 </head>
 <body data-shell="graybos">
