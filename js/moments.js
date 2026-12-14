@@ -48,6 +48,8 @@ moGet(OBJT,'host',()=>has(8)&&!moDone('lost')?"THE HOST'S LOST AND FOUND":'THE H
 Object.assign(HINT,{mo_tv:"A guest in the bays lost the TV remote. He could use fresh eyes.",mo_patio:"The patio lights are out. Somebody's out there fighting the switch box.",mo_judge:"Two regulars at a high-top in Parlay are arguing about centering.",
  cook:()=>has(18)?"Andrew has wings up and nobody to run them.":"Andrew found one on the kitchen pass.",host:()=>has(8)?"The host has a lost card that belongs on the card side.":"The host has one, up at the front stand."});
 
+/* the lost and found giblet knows when the base card has gone home */
+{const x0=GIB.lost.x;moGet(GIB.lost,'x',()=>moDone('lost')?'The lost and found by the host stand: three phone chargers and one glove. The base card nobody would claim finally went home.':x0)}
 /* a save from before the moments: three loose cards used to be enough for Gray, whichever three they were */
 const MO_OLD=[16,17,19,20,24];
 const moGrayOwed=()=>!has(1)&&!!S.flags.metGray&&hiddenFound()<3&&hiddenFound()+MO_OLD.filter(has).length>=3;
@@ -188,9 +190,10 @@ function moJudgeTalk(){const f=S.flags;
  const ask={who:'Regular',text:'Take a look?',choices:[['Show me the cards',moJudgeStart],['Not now',null]]};
  if(!f.moJ){f.moJ=1;save();say([()=>{LOOK._t=MO_L.j1},['_t','Regular',"Settle something. We each pulled a card next door."],['_t','Regular',"We both say ours is better centered."],()=>{LOOK._t=MO_L.j2},['_t','Friend',"Loser buys the pizza. So this matters."],()=>{LOOK._t=MO_L.j1},['_t','Regular',"Centering is the borders. Left against right, top against bottom."],['_t','Regular',"Closer to even wins."]],()=>moSay(MO_L.j1,'Regular',[ask]));return}
  moSay(MO_L.j1,'Regular',[(f.moJm||0)>=2?"Take the centering tool this time. It marks the borders for you.":"Borders. Left against right, top against bottom. Closer to even wins.",ask])}
-/* a pair: one card close to dead center, one clearly off. Round 1 is off side to side, round 2 top to bottom and a little closer. */
-function moPair(r){const good=(Math.random()*2)|0,sg=()=>Math.random()<.5?-1:1,axis=r?'y':'x',off=(r?2.1:2.7)*sg(),ok=rnd(.15,.45)*sg(),c=[{},{}];
- c.forEach((o,i)=>{const d=i===good?ok:off;o.dx=axis==='x'?d:rnd(-.3,.3);o.dy=axis==='y'?d:rnd(-.3,.3);o.hue=i});return{good,axis,c}}
+/* a pair: one card close to dead center, one clearly off. Round 1 is off side to side, round 2 top to bottom and a little closer.
+   dx and dy are how far the picture sits off center, as a share of the border (0 = 50/50, .42 = about 70/30). */
+function moPair(r){const good=(Math.random()*2)|0,sg=()=>Math.random()<.5?-1:1,axis=r?'y':'x',off=(r?.3:.42)*sg(),ok=rnd(.015,.045)*sg(),c=[{},{}];
+ c.forEach((o,i)=>{const d=i===good?ok:off;o.dx=axis==='x'?d:rnd(-.04,.04);o.dy=axis==='y'?d:rnd(-.04,.04);o.hue=i});return{good,axis,c}}
 function moJudgeStart(){MO.judge={r:0,pair:moPair(0),sel:-1,ph:'pick',t:0,ok:0};for(const k in hit)hit[k]=false;P.moving=false;P.f=0}
 function moJudge(dt){const j=MO.judge,f=S.flags;tapT=null;take('up');take('down');j.t+=dt;
  if(take('b')||take('esc')){MO.judge=null;sfx.blip();return}
@@ -319,7 +322,7 @@ function moSimonDraw(hb,ts){const s=MO.simon,f=S.flags,w=62+Math.ceil(ts*10)+7,h
  moTxt('STRAND '+(s.r+1)+'/3',tx,py+h-8,'#c9d2da','left',6);
  moTxt(s.ph==='bad'?'SAME ORDER AGAIN. WATCH.':'B: STEP BACK',GW/2,py+h+ts+5,'#FFF4E8','center',6,1)}
 /* one of the two cards on the table: a plain stand-in player, white borders, so the borders are the whole story */
-function moBigCard(x,y,w,h,o,sel,show,c1,axis){const b=w*.125,ax=x+b+o.dx,ay=y+b+o.dy,aw=w-2*b,ah=h-2*b,A=o.hue?['#F36F21','#FAAB77','#7a2f0a']:['#1D8EBE','#58C7D8','#0c4660'];
+function moBigCard(x,y,w,h,o,sel,show,c1,axis){const b=w*.125,ax=x+b+o.dx*b,ay=y+b+o.dy*b,aw=w-2*b,ah=h-2*b,A=o.hue?['#F36F21','#FAAB77','#7a2f0a']:['#1D8EBE','#58C7D8','#0c4660'];
  if(sel){rrect(X,x-4.5,y-4.5,w+9,h+9,4,'#F2C334')}
  rrect(X,x-2.6,y-2.6,w+5.2,h+5.2,3,'#0B1418');rrect(X,x-1.6,y-1.6,w+3.2,h+3.2,2.2,'#cfe6ec');rrect(X,x,y,w,h,1.2,'#fbf8f0');
  X.fillStyle=lin(X,ax,ay,ax+aw,ay+ah,A[1],A[0]);X.fillRect(ax,ay,aw,ah);X.save();X.beginPath();X.rect(ax,ay,aw,ah);X.clip();
@@ -336,7 +339,7 @@ function moJudgeDraw(hb,ts){const j=MO.judge,f=S.flags,chipH=44/CPW,avail=GH-hb-
  X.fillStyle=lin(X,0,y+h*.72,0,GH,'#6a4430','#3a2418');X.fillRect(0,y+h*.72,GW,GH);R(X,0,y+h*.72,GW,1.2,'#8a5a40');
  moTxt(show?(j.ok?'GOOD EYE':'NOT THAT ONE'):j.r?'ONE MORE. TOP AND BOTTOM.':'WHICH IS BETTER CENTERED?',GW/2,top+ts,show?(j.ok?'#7ef0a0':'#E5629E'):'#F2C334','center',6,1);
  [x0,x1].forEach((x,i)=>{moBigCard(x,y,w,h,j.pair.c[i],!show&&j.sel===i,tool,show?(i===j.pair.good?'#7ef0a0':'#E5629E'):'#F2C334',j.pair.axis);
-  if(show){const o=j.pair.c[i],b=w*.125,d=j.pair.axis==='x'?o.dx:o.dy,a=Math.round((b+d)/(2*b)*20)*5;moTxt(Math.max(a,100-a)+'/'+Math.min(a,100-a),x+w/2,y+h+ts+5,i===j.pair.good?'#7ef0a0':'#E5629E','center',6,1)}
+  if(show){const o=j.pair.c[i],d=j.pair.axis==='x'?o.dx:o.dy,a=Math.round((1+d)/2*20)*5;moTxt(Math.max(a,100-a)+'/'+Math.min(a,100-a),x+w/2,y+h+ts+5,i===j.pair.good?'#7ef0a0':'#E5629E','center',6,1)}
   else moTxt(i?'RIGHT':'LEFT',x+w/2,y+h+ts+5,j.sel===i?'#F2C334':'#c9d2da','center',6,1)});
  const l2=y+h+ts*2+9;
  if(show)moTxt(j.ok?(j.r?'THAT IS CENTERING.':'EVEN BORDERS WIN. ONE MORE.'):(j.pair.axis==='x'?'COMPARE LEFT AND RIGHT BORDERS':'COMPARE TOP AND BOTTOM BORDERS'),GW/2,l2,'#FFF4E8','center',6,1);
