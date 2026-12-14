@@ -144,6 +144,7 @@ let wheelSpin=0,humStep=-1;
 const legs=()=>['wonBreak','wonRush','wonPutt'].filter(k=>S.flags[k]).length;
 /* what each character has for you right now: '!' = go talk, '.' = come back later, '' = done */
 function mark(id){const f=S.flags;if(LEVELS&&count()>=TOTAL){const m=mark3(id);if(m!=null)return m;const m2=mark2(id);if(m2!=null)return m2}
+ {const m=momentMark(id);if(m!=null)return m} /* moments.js */
  if(finalePhase()&&(id==='gray'||id==='fitz'||id==='duke'))return id==='fitz'?'!':'';switch(id){
  case 'gray':return!f.metGray||(!has(1)&&hiddenFound()>=3)?'!':has(1)?'':'.';
  case 'nate':return has(4)?'':'!';case 'evan':return has(5)?'':'!';
@@ -164,6 +165,7 @@ const finalePhase=()=>count()===TOTAL-1&&!has(COMPLETE);
 const FIN_SPOT={x:11*16,y:24.4*16};
 function objective(){if(hold&&OB)return OB;const f=S.flags,by=id=>NPC.find(n=>n.id===id),d=t=>Math.hypot(t.x-P.x,t.y-P.y);
  if(GLITCH&&GLITCH.show&&!GLITCH.fin)return{t:GLITCH,s:'GLITCH!'};
+ {const o=momentObjective();if(o)return o} /* moments.js: a moment in your hands keeps the helper */
  if(!f.metGray)return{t:by('gray'),s:'GRAY, AT THE COUNTER'};
  const left=PICK.filter(p=>!has(p.id)&&!(hold&&hold.id===p.id));
  if(!has(1)){if(hiddenFound()>=3||!left.length)return{t:by('gray'),s:'BACK TO GRAY FOR HIS CARD'};return{t:left.sort((a,b)=>d(a)-d(b))[0],s:`FIND 3 LOOSE CARDS: ${hiddenFound()}/3`,soft:1}}
@@ -403,6 +405,7 @@ let hold=null,finPlaced=false;
 const allPicks=()=>LEVELS&&S.flags.lv2?PICK.concat(PICK2):PICK;
 const THUMB={};const BIGT={},bigThumb=id=>{if(!BIGT[id]){const cv=mk(300,420);drawCard(cv.getContext('2d'),CARD[id],.6);BIGT[id]=cv}return BIGT[id]};const cardThumb=id=>{if(!THUMB[id]){const cv=mk(120,168);drawCard(cv.getContext('2d'),CARD[id],.6);THUMB[id]=cv}return THUMB[id]};
 function worldUpdate(dt){
+ if(momentsUpdate(dt))return; /* moments.js */
  if(hold){hold.t-=dt;P.dir='down';P.moving=false;P.f=0;if(hold.t<=0){const id=hold.id;hold=null;give(id)}return}
  /* story beats: Glitch flickers past at 8, 16 and 24 cards; at 32 the crew moves out to the patio */
  glitchUpdate(dt);if(mode!=='world')return;
@@ -522,6 +525,7 @@ function worldDraw(){objT-=fdt;if(objT<=0||!OB){OB=objective();objT=.35}
  /* after the binder is done: Glitch is home in the old arcade cabinet, and the screen glows */
  if(GLITCHY&&S.flags.doneShown&&!hasChase('C3')){const ac=OBJ.find(o=>o.id==='arcade');X.globalCompositeOperation='lighter';glowW(ac.x+8,ac.y-6,16+Math.sin(tm*3)*3,'126,240,255',.35);X.globalCompositeOperation='source-over'}
  coinsDraw();
+ momentsDraw(cx,cy); /* moments.js: props for the five moments, under the people */
  const all=AMB.map(a=>({...a,amb:1})).concat(SEATOV,WALK.map(w=>({L:w.L,x:w.x,y:w.y,dir:w.dir,f:w.stop?0:1+(w.an|0)})),SERVERS.map(s=>({L:s.L,x:s.x,y:s.y,dir:s.dir,f:s.stop?0:1+(s.an|0)})),STAND.map(s=>({L:s.L,x:s.x,y:s.y,dir:s.dir,f:0})),NPC.map(n=>({L:LOOK[n.id],x:n.x,y:n.y-(n.hop||0),dir:n.dir,f:n.cf||0,npc:n})),[{L:LOOK.player,x:P.x,y:P.y-(P.hop||0),dir:P.dir,f:P.moving?P.f+1:0}],LEVELS?lv3People():[]).sort((a,b)=>a.y-b.y);
  for(const n of NPC)npcFx(n);
  sparks();
@@ -547,6 +551,7 @@ function worldDraw(){objT-=fdt;if(objT<=0||!OB){OB=objective();objT=.35}
  {const g=NPC.find(n=>n.id==='garrett');if(g&&(tm%4)<.14)glow((g.x+8-cx)*SC,(g.y+4-cy)*SC,70,'255,255,255',.9)}
  X.globalCompositeOperation='source-over';
  // patio string lights
+ if(momentLights(cx,cy)) /* moments.js draws them itself until every strand is back on */
  for(let s=0;s<3;s++){const x0=(8+s*160-cx)*SC,x1=(8+(s+1)*160-cx)*SC,y0=(23*16+6-cy)*SC;if(x1<0||x0>SWd()||y0>SHd()+20||y0<-80)continue;X.strokeStyle='#17131a';X.lineWidth=2;X.beginPath();for(let i=0;i<=20;i++){const u=i/20,px=x0+(x1-x0)*u,py=y0+Math.sin(u*Math.PI)*34;i?X.lineTo(px,py):X.moveTo(px,py)}X.stroke();
   for(let i=1;i<10;i++){const u=i/10,px=x0+(x1-x0)*u,py=y0+Math.sin(u*Math.PI)*34+5,tw=.6+.4*Math.sin(tm*2.5+i*1.7+s);X.globalCompositeOperation='lighter';glow(px,py,22,'255,220,130',.35*tw*(1+night));X.globalCompositeOperation='source-over';X.fillStyle='#17131a';X.fillRect(px-1.5,py-7,3,4);X.fillStyle='#fff3c4';X.beginPath();X.ellipse(px,py,3.4,4.4,0,0,7);X.fill();X.fillStyle='#ffffffaa';X.beginPath();X.arc(px-1,py-1.4,1.1,0,7);X.fill()}}
  /* ON AIR light, on the studio wall */
@@ -567,6 +572,7 @@ function worldDraw(){objT-=fdt;if(objT<=0||!OB){OB=objective();objT=.35}
   else if(OB.soft)chevron(tx,ty-(OB.t.lines?96:62)-bob,Math.PI/2,u)}
 if(LEVELS||CUT.on||CONF.length){flushText();lv3Overlay(cx,cy)}
  if(near&&mode==='world')chipWant=near.lines?'TALK TO THE '+near.role.toUpperCase():NPC.includes(near)?'TALK TO '+near.n.toUpperCase():near.n.toUpperCase();
+ momentsHud(cx,cy); /* moments.js: what you carry, and the two close-ups */
  flushText()}
 /* the gold objective arrow: a chunky dart with a dark outline */
 function chevron(x,y,a,u){X.save();X.translate(Math.round(x),Math.round(y));X.rotate(a);X.beginPath();X.moveTo(9*u,0);X.lineTo(-6*u,-9*u);X.lineTo(-2*u,0);X.lineTo(-6*u,9*u);X.closePath();X.lineJoin='miter';X.lineWidth=4*u;X.strokeStyle='#0B1418';X.stroke();X.fillStyle='#F2C334';X.fill();X.restore()}
