@@ -359,7 +359,7 @@ function showDone(){S.flags.doneShown=1;if(S.t!=null&&S.sec==null)S.sec=Math.max
  const ids=S.owned.filter(i=>i!==COMPLETE&&CARD[i]),fan=[ids[ids.length-1]||1,COMPLETE,ids[0]||2];document.querySelectorAll('#done .dn-fan canvas').forEach((cv,i)=>drawCard(cv.getContext('2d'),CARD[fan[i]],.5));
  $('done').classList.add('on')}
 $('doneOk').onclick=()=>{$('done').classList.remove('on');mode='world'};
-function openBinder(){mode='binder';ovEnd();$('binder').classList.add('on');binderTab(binderTabG);{const[,n,tot]=levelCount();$('bcount').textContent=`${n}/${tot}`}$('gcount').textContent=`${gibN()}/${gibShown().length}`;renderGiblets();$('detail').textContent=count()<TOTAL?'Pick a card to read it. Tap an empty slot for a hint.':'Every card in the house set. Pick one to read it.';const g=$('grid');g.innerHTML='';
+function openBinder(){mode='binder';hit.left=hit.right=false;ovEnd();$('binder').classList.add('on');binderTab(binderTabG);{const[,n,tot]=levelCount();$('bcount').textContent=`${n}/${tot}`}$('gcount').textContent=`${gibN()}/${gibShown().length}`;renderGiblets();$('detail').textContent=count()<TOTAL?'Pick a card to read it. Tap an empty slot for a hint.':'Every card in the house set. Pick one to read it.';const g=$('grid');g.innerHTML='';
  /* once Level 2 is open, each level gets a header and its own count; a locked level is not shown at all */
  const f=S.flags,secs=[[CARDS,'LEVEL 1 · THE HOUSE SET',1]];if(LEVELS&&f.lv2)secs.push([CARDS2,'LEVEL 2 · BEHIND THE COUNTER',2]);if(LEVELS&&f.lv3)secs.push([CARDS3,'LEVEL 3 · PARLAY NIGHTS',3]);let cur=null;
  for(const[list,title,lv]of secs){if(secs.length>1){const h=document.createElement('div');h.className='chaseh lvh';h.innerHTML=`<b>${title} <i>${countL(lv)}/${list.length}</i></b>`;g.appendChild(h);if(countL(lv)<list.length&&!cur)cur=h}
@@ -1012,7 +1012,7 @@ function finaleText(cx,cy){const fs=UPRIGHT?7:5,u=SC/CPW;
 function finaleOverlay(){const ph=FIN.ph,R0=finPanel(),u=SC,o=2/CPW;
  const panel=(r,a,title,sub)=>{X.globalAlpha=a;plate(0,0,GW,GH,'#04060acc');X.globalAlpha=1;const[x,y,w,h]=r;
   if(title){txt(title,GW/2,y-8,'#F2C334','center',UPRIGHT?9:7);if(sub)txt(sub,GW/2,y+h+(UPRIGHT?14:11),'#F4F1E8','center',UPRIGHT?7:6)}
-  X.save();X.setTransform(SC,0,0,SC,0,0);plate(x-o*2,y-o*2,w+o*4,h+o*4,'#0B1418');X.fillStyle='#0b0d12';X.fillRect(x-o,y-o,w+o*2,h+o*2);
+  X.save();X.setTransform(SC*DPR,0,0,SC*DPR,0,0);plate(x-o*2,y-o*2,w+o*4,h+o*4,'#0B1418');X.fillStyle='#0b0d12';X.fillRect(x-o,y-o,w+o*2,h+o*2);
   const P=drawBinder(x,y,w,h,SC,1);X.restore();return P};
  if(ph==='fill'||ph==='shrink'){const k=ph==='fill'?0:ease(Math.min(1,FIN.s/.7)),r=lerpR(R0.full,R0.small,k),a=1-k;
   const n=S.owned.filter(i=>i!==COMPLETE).filter(id=>FIN.t>FILL0+(fillOrder()[id]??99)*FILLDT).length;
