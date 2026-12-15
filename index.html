@@ -545,7 +545,7 @@ body.port #abx{grid-row:2/4;align-self:start;margin:4px 10px 0 0}
    The dark lens runs the full height in the middle: one slim strip on top (power light, the LCD line), then the game screen,
    as big as the height allows. Left grip: badge, D-pad, SOUND. Right grip: A over B on the diagonal, MENU, speaker slots.
    layout() in game.js sizes the screen and sets --gut (the narrowest a grip may be). */
-body.land{--gut:124px;--dp:min(104px,calc(var(--gut) - 16px),30dvh);--ab:clamp(44px,calc(var(--gut)*.4),48px)}
+body.land{--gut:124px;--dp:min(118px,calc(var(--gut) - 6px),33dvh);--ab:clamp(44px,calc(var(--gut)*.4),48px)}
 body.land #cab{padding:0;background:#06070a}
 body.land #shell{display:grid;position:relative;width:100%;height:100%;border-radius:26px;
  grid-template-columns:minmax(var(--gut),1fr) auto minmax(var(--gut),1fr);grid-template-rows:1fr auto auto auto 1fr;align-items:center;justify-items:center;
@@ -717,6 +717,7 @@ body.tok .cd-slot.tk b{color:#f2c334;text-shadow:0 0 8px #f2c33499}
 @media (max-height:820px){body.land.desk #coindoor{padding:4px 16px;gap:18px;margin-top:0}body.land.desk .cd-slot i{width:17px;height:21px}body.land.desk .cd-slot i::after{top:4px;height:12px;width:3px;margin-left:-1.5px}body.land.desk .cd-slot b{font-size:8px}
  body.land.desk #keys span{margin:4px 0 4px}body.land.desk #dpad{margin-top:14px;--dp:84px}body.land.desk #abx{margin-top:12px;--ab:46px}body.land.desk #cSel,body.land.desk #cSta{margin-top:12px}body.land.desk #shell::after{margin-top:8px}body.land.desk #plate{height:74px}body.land.desk #shell::before{top:82px}body.land.desk #bezel{margin-top:10px}}
 @media (max-height:600px){body.port #ctl{--dp:calc(130px*var(--u,1))}}
+body.land #dpad::after{inset:-8px}body.land.desk #dpad::after{inset:-12px}
 </style>
 </head>
 <body data-shell="graybos">
