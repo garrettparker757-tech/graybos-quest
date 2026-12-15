@@ -203,7 +203,7 @@ document.querySelectorAll('#ctl [data-k]').forEach(b=>{const k=b.dataset.k;
  const up=()=>{keys[k]=false;b.classList.remove('on')};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)});
 /* the console's D-pad: one touch area, 8 ways, so a thumb can roll from one arm to the next without lifting */
 {const dp=$('dpad');let id=null,last='';
- const set=(dx,dy)=>{const r=dp.clientWidth/2,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx),c=Math.cos(a),s=Math.sin(a),on=d>r*.14,want={right:on&&c>.42,left:on&&c<-.42,down:on&&s>.42,up:on&&s<-.42};
+ const set=(dx,dy)=>{const r=dp.clientWidth/2,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx),c=Math.cos(a),s=Math.sin(a),on=d>r*.14,want={right:on&&c>.64,left:on&&c<-.64,down:on&&s>.64,up:on&&s<-.64};
   for(const k in want){if(want[k])press(k);else keys[k]=false}
   const cls=Object.keys(want).filter(k=>want[k]).join(' ');if(cls!==last){if(cls)buzz(6);last=cls;dp.className=cls}};
  const mv=e=>{const b=dp.getBoundingClientRect();set(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)};
