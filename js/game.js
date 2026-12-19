@@ -85,7 +85,7 @@ const fsIn=()=>{try{const el=document.documentElement,p=(el.requestFullscreen||e
 let fsAuto=false,fsNo=false;const TILT=window.matchMedia?matchMedia('(orientation:landscape) and (max-height:600px)'):{matches:false,addEventListener(){}};
 if(!FS_OK)$('fs').hidden=true;
 $('fs').onclick=()=>{if(!FS_OK){toast('FULL SCREEN IS NOT AVAILABLE HERE');return}if(fsEl()){fsAuto=false;if(TILT.matches)fsNo=true;fsOut()}else{fsNo=false;fsIn()}};
-const fsLabel=()=>{$('fs').textContent=fsEl()?'EXIT':'FULL';if(!fsEl()&&fsAuto&&TILT.matches)fsNo=true;if(!fsEl())fsAuto=false};document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel);
+const fsLabel=()=>{$('fs').textContent=fsEl()?'EXIT':'FULL';/* in full screen the button would sit on the game's top-right corner; turning the phone upright or Esc leaves full screen */document.body.classList.toggle('fsin',!!fsEl());if(!fsEl()&&fsAuto&&TILT.matches)fsNo=true;if(!fsEl())fsAuto=false};document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel);
 if(TOUCH&&FS_OK){document.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'&&TILT.matches&&!fsEl()&&!fsNo&&!(e.target&&e.target.id==='fs')){fsAuto=true;fsIn()}},true);
  const turned=()=>{if(TILT.matches){if(!fsEl()&&!fsNo&&mode!=='scene')toast('TAP THE SCREEN FOR FULL SCREEN')}else{fsNo=false;if(fsEl()&&fsAuto)fsOut()}};try{TILT.addEventListener('change',turned)}catch(e){TILT.addListener&&TILT.addListener(turned)}}
 /* keep the phone from dimming mid-game where the browser allows it */
@@ -212,8 +212,8 @@ document.querySelectorAll('#ctl [data-k]').forEach(b=>{const k=b.dataset.k;
  const end=e=>{if(e.pointerId===id){id=null;set(0,0)}};['pointerup','pointercancel','lostpointercapture'].forEach(t=>dp.addEventListener(t,end))}
 const take=k=>{const v=hit[k];hit[k]=false;return v};
 /* pointer on the game screen: tap to talk, and direct control in the mini-games */
-/* in a mini-game on the upright console, the 320x180 stage sits inside the taller screen, so taps are mapped back onto the stage */
-const gpos=e=>{const r=CV.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*GW,y=(e.clientY-r.top)/r.height*GH;if(mode==='scene'&&UPRIGHT){const f=stageFit();return[(x-f.ox)/f.k,(y-f.oy)/f.k]}return[x,y]};
+/* in a mini-game the 320x180 stage is scaled and centred between the HUD bars in every layout (upright, sideways, the cabinet), so taps are mapped back onto the stage */
+const gpos=e=>{const r=CV.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*GW,y=(e.clientY-r.top)/r.height*GH;if(mode==='scene'&&scene&&scene.k!=='arcade'){const f=stageFit();return[(x-f.ox)/f.k,(y-f.oy)/f.k]}return[x,y]};
 CV.addEventListener('pointerdown',e=>{e.preventDefault();unlock();const[x,y]=gpos(e);try{CV.setPointerCapture(e.pointerId)}catch(_){}
  if(mode==='scene'&&scene){const s=scene;if(s.over){hit.a=true;return}
   if(s.k==='break')s.tx=x;
@@ -368,7 +368,8 @@ function revealUpdate(dt){revT+=dt;const r0=revQ[0],card=CARD[r0.id],el=$('revea
   if(revQ.length)showReveal();else{r.after&&r.after();if(mode==='world'&&count()===TOTAL&&!S.flags.doneShown)showDone()}}}
 $('reveal').addEventListener('pointerdown',()=>hit.a=true);
 const RCOL={gold:'#F2C334',one:'#F2C334',ref:'#E5629E',vin:'#c9a46a',base:'#54BECE'};
-function showDone(){S.flags.doneShown=1;if(S.t!=null&&S.sec==null)S.sec=Math.max(1,Math.round(S.t));save();sendFinish();mode='done';$('doneTime').textContent=S.sec!=null?clock(S.sec):'';$('done').classList.toggle('notime',S.sec==null);
+let doneAt=-9;
+function showDone(){S.flags.doneShown=1;doneAt=tm;if(S.t!=null&&S.sec==null)S.sec=Math.max(1,Math.round(S.t));save();sendFinish();mode='done';$('doneTime').textContent=S.sec!=null?clock(S.sec):'';$('done').classList.toggle('notime',S.sec==null);
  $('doneText').textContent=LEVELS?`All ${TOTAL}, back together. See the real thing: @graybos_cards and @parlayrva. Level 2 is open: play on now, or it will be waiting.`:`All ${TOTAL}, back together. The staff door past the studio just opened. See the real thing: @graybos_cards and @parlayrva.`;
  /* a fan of three cards: the 1 of 1 in the middle */
  const ids=S.owned.filter(i=>i!==COMPLETE&&CARD[i]),fan=[ids[ids.length-1]||1,COMPLETE,ids[0]||2];document.querySelectorAll('#done .dn-fan canvas').forEach((cv,i)=>drawCard(cv.getContext('2d'),CARD[fan[i]],.5));
@@ -492,7 +493,7 @@ function drawTron(cx,cy){const T=TRON,x=(T.x-cx)*SC,y=(T.y-cy)*SC,w=T.w*SC,h=T.h
  X.fillStyle='#e9f5e9';for(let i=1;i<11;i++)X.fillRect(x+i*w/11,y+4,2,h-8);X.fillRect(x+4,y+4,w-8,2);X.fillRect(x+4,y+h-6,w-8,2);
  const ball=.5+.4*Math.sin(tm*.35);for(let k=0;k<10;k++){const side=k<5,px=x+w*(ball+(side?-.05:.05)+.03*Math.sin(tm*1.3+k)+(k%5-2)*.012),py=y+h*(.2+(k%5)*.15+.03*Math.cos(tm*1.1+k));X.fillStyle='#0b0b0d';X.beginPath();X.arc(px,py,5,0,7);X.fill();X.fillStyle=side?'#D9432E':'#f6f6f3';X.beginPath();X.arc(px,py,3.8,0,7);X.fill();X.fillStyle='#ffffff66';X.beginPath();X.arc(px-1.2,py-1.4,1.2,0,7);X.fill()}
  X.fillStyle='#8a4b22';X.beginPath();X.ellipse(x+w*ball+17,y+h*.5+2,4.6,2.8,-.4,0,7);X.fill();
- if(UPRIGHT){X.fillStyle='#000c';X.fillRect(x+8,y+h-38,w*.55,30);X.fillStyle='#D9432E';X.fillRect(x+8,y+h-38,8,30);X.font='20px "Press Start 2P",monospace';X.fillStyle='#fff';X.fillText(LEVELS&&count()>=TOTAL?'14 - 10':'SET '+count()+'/'+TOTAL,x+24,y+h-14)}else{X.fillStyle='#000c';X.fillRect(x+8,y+h-34,w*.5,24);X.fillStyle='#D9432E';X.fillRect(x+8,y+h-34,8,24);X.font='12px "Press Start 2P",monospace';X.fillStyle='#fff';X.fillText(LEVELS&&count()>=TOTAL?'HOME 14  AWAY 10':'HOUSE SET '+count()+'/'+TOTAL,x+24,y+h-17)}
+ if(UPRIGHT){const lt=LEVELS&&count()>=TOTAL?'14 - 10':'SET '+count()+'/'+TOTAL;X.font='20px "Press Start 2P",monospace';const lw=Math.min(w-16,Math.max(w*.55,X.measureText(lt).width+26));X.fillStyle='#000c';X.fillRect(x+8,y+h-38,lw,30);X.fillStyle='#D9432E';X.fillRect(x+8,y+h-38,8,30);X.fillStyle='#fff';X.fillText(lt,x+24,y+h-14)}else{X.fillStyle='#000c';X.fillRect(x+8,y+h-34,w*.5,24);X.fillStyle='#D9432E';X.fillRect(x+8,y+h-34,8,24);X.font='12px "Press Start 2P",monospace';X.fillStyle='#fff';X.fillText(LEVELS&&count()>=TOTAL?'HOME 14  AWAY 10':'HOUSE SET '+count()+'/'+TOTAL,x+24,y+h-17)}
  /* finale: the big screen shows your binder as four 9-pocket pages, filled in the order you found the cards. One pocket waits for the 1 of 1. */
  if(FIN){X.fillStyle='#0b0d12';X.fillRect(x,y,w,h);drawBinder(x+2,y+2,w-4,h-4,1);
   if(FIN.hi&&GLITCHY){X.fillStyle='#000c';X.fillRect(x,y+h*.3,w,h*.4);X.font=(UPRIGHT?'18px':'14px')+' "Press Start 2P",monospace';X.textAlign='center';X.fillStyle=Math.sin(tm*10)>0?'#F0C75E':'#7ef0ff';X.fillText('NEW HIGH SCORE',x+w/2,y+h*.47);X.fillStyle='#fff';X.fillText('GLITCH',x+w/2,y+h*.64);X.textAlign='left'}}
@@ -539,7 +540,8 @@ function worldDraw(){objT-=fdt;if(objT<=0||!OB){OB=objective();objT=.35}
  if(GLITCHY&&S.flags.doneShown&&!hasChase('C3')){const ac=OBJ.find(o=>o.id==='arcade');X.globalCompositeOperation='lighter';glowW(ac.x+8,ac.y-6,16+Math.sin(tm*3)*3,'126,240,255',.35);X.globalCompositeOperation='source-over'}
  coinsDraw();
  floorLife(cx,cy); momentsDraw(cx,cy); /* moments.js: props for the five moments, under the people */
- const all=AMB.map(a=>({...a,amb:1})).concat(SEATOV,WALK.map(w=>({L:w.L,x:w.x,y:w.y,dir:w.dir,f:w.stop?0:1+(w.an|0)})),SERVERS.map(s=>({L:s.L,x:s.x,y:s.y,dir:s.dir,f:s.stop?0:1+(s.an|0)})),STAND.map(s=>({L:s.L,x:s.x,y:s.y,dir:s.dir,f:0})),NPC.map(n=>({L:LOOK[n.id],x:n.x,y:n.y-(n.hop||0),dir:n.dir,f:n.cf||0,npc:n})),[{L:LOOK.player,x:P.x,y:P.y-(P.hop||0),dir:P.dir,f:P.moving?P.f+1:0}],LEVELS?lv3People():[]).sort((a,b)=>a.y-b.y);
+ /* in the ending the crew and the crowd stand on the patio's west end, so the guests seated there step away for it */
+ const all=AMB.filter(a=>!(FIN&&a.y>=23*16&&a.x<12*16)).map(a=>({...a,amb:1})).concat(SEATOV,WALK.map(w=>({L:w.L,x:w.x,y:w.y,dir:w.dir,f:w.stop?0:1+(w.an|0)})),SERVERS.map(s=>({L:s.L,x:s.x,y:s.y,dir:s.dir,f:s.stop?0:1+(s.an|0)})),STAND.map(s=>({L:s.L,x:s.x,y:s.y,dir:s.dir,f:0})),NPC.map(n=>({L:LOOK[n.id],x:n.x,y:n.y-(n.hop||0),dir:n.dir,f:n.cf||0,npc:n})),[{L:LOOK.player,x:P.x,y:P.y-(P.hop||0),dir:P.dir,f:P.moving?P.f+1:0}],LEVELS?lv3People():[]).sort((a,b)=>a.y-b.y);
  for(const n of NPC)npcFx(n);
  sparks();
  /* a gold ! over the current NEXT target only; a small bubble over anyone close who has something new */
@@ -593,7 +595,7 @@ function chevron(x,y,a,u){X.save();X.translate(Math.round(x),Math.round(y));X.ro
 /* ---------- mini-games ---------- */
 const best=(k,v,low)=>{S.best=S.best||{};const b=S.best[k];if(b==null||(low?v<b:v>b)){S.best[k]=v;save();return b!=null}return false};
 const retry=(who,k)=>({who,text:'Run it back?',choices:[['Try again',()=>startScene(k)],['Later',null]]});
-const NEED={break:[180,170,100],rush:[55,50,36],putt:[9,10,12],hoop:[17,16,11],bowl:[42,41,36],...NEED_L},SCN_T={break:'nate',rush:'bart',putt:'flag',hoop:'hoop',bowl:'lane',...SCN_T_L},cool={};
+const NEED={break:[170,160,130],rush:[55,50,36],putt:[9,10,12],hoop:[17,16,11],bowl:[44,42,37],...NEED_L},SCN_T={break:'nate',rush:'bart',putt:'flag',hoop:'hoop',bowl:'lane',...SCN_T_L},cool={};
 /* what it takes to win a mini-game. It eases a little after the first miss and again after the third, so a first-timer wins within two or three tries. */
 const need=k=>{const n=S.flags['miss_'+k]||0;return NEED[k][n>=3?2:n>=1?1:0]};
 /* results. Once a card is in the binder, a replay talks about the score instead of the card. L = {win, lose, again}, plus the new-best flag from best(). */
@@ -842,7 +844,7 @@ function step(now){const raw=Math.max(0,(now-last)/1000),dt=Math.min(.05,raw);la
  if(S.t!=null&&S.sec==null&&!boardOpen&&mode!=='title'&&mode!=='done'&&mode!=='binder'&&!(mode==='dlg'&&D.menu)){S.t+=raw>.25?0:raw;if((clockSave+=dt)>12){clockSave=0;save()}}
  MUS.want=mode==='title'?null:mode==='scene'?(scene&&scene.k==='dj'?null:scene&&scene.k==='week'?'bar':'game'):/PARLAY|BAYS|PUTTING/.test(lastArea)?'bar':/PATIO|LEIGH/.test(lastArea)?'out':'shop';
  pzFrame(dt); /* polish.js: the title theme, the bar's murmur, the bar's regulars */
- {const sc=mode==='scene';$('quit').hidden=!sc;$('fs').style.display=sc&&TOUCH?'none':'';$('home').style.display=mode==='world'?'':'none';$('tools').style.display=mode==='binder'||mode==='reveal'||mode==='done'||mode==='title'||mode==='cut'||mode==='cs'||mode==='trans'||mode==='dlg'?'none':'';document.body.classList.toggle('scene',sc);document.body.classList.toggle('ovl',mode==='dlg'||mode==='reveal'||mode==='binder'||mode==='done'||mode==='title'||mode==='cut'||mode==='cs'||mode==='trans'||boardOpen)}fxUpdate(dt);ovStep(dt);chipWant='';
+ {const sc=mode==='scene';$('quit').hidden=!sc;$('fs').style.display=sc&&TOUCH?'none':'';$('home').style.display=mode==='world'?'':'none';$('tools').style.display=mode==='binder'||mode==='reveal'||mode==='done'||mode==='title'||mode==='cut'||mode==='cs'||mode==='trans'||mode==='dlg'?'none':'';document.body.classList.toggle('scene',sc);/* a cutscene out on the patio (the bottom of the map) puts its dialogue box at the top, so the box never covers the cast */document.body.classList.toggle('ctop',!!(CUT.on&&CUT.cam&&CUT.cam.y>21*16));document.body.classList.toggle('ovl',mode==='dlg'||mode==='reveal'||mode==='binder'||mode==='done'||mode==='title'||mode==='cut'||mode==='cs'||mode==='trans'||boardOpen)}fxUpdate(dt);ovStep(dt);chipWant='';
  if(take('select'))cycleSound();if(take('start'))startPress();
  if(wheelSpin>0){const a0=wheelAng;wheelSpin-=dt;wheelAng+=Math.max(0,wheelSpin)*9*dt;if((a0/(Math.PI/4)|0)!==(wheelAng/(Math.PI/4)|0))beep(1400,.015,'square',.02)}
  if(CUT.on){csAnim(dt);if(mode==='dlg'&&take('esc'))csSkip()}
@@ -857,7 +859,7 @@ function step(now){const raw=Math.max(0,(now-last)/1000),dt=Math.min(.05,raw);la
  else if(mode==='trans')trUpdate(dt);
  else if(mode==='reveal')revealUpdate(dt);
  else if(mode==='binder'){if(bigCard){if(take('b')||take('esc')||take('a'))closeBig()}else{if(take('left')||take('right'))binderTab(!binderTabG);if(take('b')||take('esc')||take('a'))closeBinder()}}
- else if(mode==='done'){if(take('a')){$('done').classList.remove('on');mode='world'}}
+ else if(mode==='done'){if(take('a')&&!boardOpen&&tm-doneAt>1.2){if(!TEST&&count()>=TOTAL&&S.sec!=null&&(!S.sub||runUnposted()))openBoard();else{$('done').classList.remove('on');mode='world'}}}
  else if(mode==='title'){if(take('a'))($('cont').hidden?$('start'):$('cont')).click();if(take('left'))setShell(shell-1,1);if(take('right'))setShell(shell+1,1)}
  if(mode==='scene'&&scene){if(stopT>0)stopT-=dt;else SCN[scene.k][0](dt)}
  /* the old cabinet fills the whole screen with its own picture (js/circuit.js); every other mini-game uses the shared frame */
@@ -949,7 +951,7 @@ function finaleTalk(){if(!FIN||FIN.ph!=='shrink')return;FIN.ph='talk';
 const SETN=()=>count()+' OF '+TOTAL;
 const STORY_INTRO=()=>[['fx',()=>{CUT.fade=1;CUT.fadeTo=1}],['bars',1],['cam',6,23.6,1],
  ['put','duke',8.4,24.2,'up'],['put','fitz',10.2,24.3,'left'],['wait',.15],
- ['banner','THE HOUSE SET','3117 W LEIGH ST'],['fade','in',.5],['wait',.2],
+ ['banner','CHAPTER 1','THE HOUSE SET'],['fade','in',.5],['wait',.2],
  ['say','duke','Tonight the house set goes up on the ParlayTron. One binder, both sides of the building.'],
  ['face','fitz','duke'],['say','fitz',"About that. The binder's empty."],
  /* Duke's "!" pops while Fitz explains: five boxes, and hands on the D-pad in about 12 seconds. The gold arrow and the NEXT line are taught by two toasts once you can walk (polish.js). */
@@ -1132,8 +1134,8 @@ for(const id of['bName','bEmail'])$(id).addEventListener('focus',()=>setTimeout(
 $('lbBtn').onclick=openBoard;$('doneBoard').onclick=openBoard;$('boardClose').onclick=closeBoard;
 $('boardForm').onsubmit=e=>{e.preventDefault();if(boardBusy)return;const email=$('bEmail').value.trim(),name=$('bName').value.trim(),m=$('boardMsg');
  const again=S.sub&&runUnposted();if(S.sub&&!again&&!email){m.textContent='Enter your email to get your code.';return}
- /* a sanity check before anything is sent: a full run takes well over 3 minutes, so a faster time can't be real */
- if((!S.sub||again)&&S.sec!=null&&S.sec<300){m.textContent="That time is too fast to be a real run, so it can't go on the board.";return}if((!S.sub||again)&&name.length<2){m.textContent=LBERR.name;return}
+ /* a sanity check before anything is sent: a full binder takes well over 8 minutes, so a faster time can't be real (the server checks the same) */
+ if((!S.sub||again)&&S.sec!=null&&S.sec<480){m.textContent="That time is too fast to be a real run, so it can't go on the board.";return}if((!S.sub||again)&&name.length<2){m.textContent=LBERR.name;return}
  boardBusy=true;m.textContent='Sending...';
  (S.sub&&!again?rpc('gq_add_email',{p_device:deviceId(),p_email:email,p_level:1}):rpc('gq_submit_run',{p_name:name,p_seconds:S.sec==null?null:S.sec,p_device:deviceId(),p_email:email||null,p_cards:count(),p_level:1,p_run:S.run||null}))
  .then(r=>{boardBusy=false;if(!r.ok){m.textContent=LBERR[r.error]||"That didn't go through. Try again.";return}

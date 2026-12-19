@@ -145,7 +145,7 @@ body.short #hint{display:none}
 #dlg{inset:auto 6px 6px 6px;display:none;gap:10px;align-items:flex-start;background:var(--pan);border:2px solid var(--crm);box-shadow:var(--fr);padding:10px;max-height:calc(100% - 12px);overflow-y:auto;touch-action:pan-y;z-index:9;--tc:var(--gold);--tt:var(--ink)}
 #dlg.on{display:flex}
 #dlg[data-team=p]{--tc:var(--tp);--tt:#fff}#dlg[data-team=g]{--tc:var(--tg);--tt:#fff}#dlg[data-team=x]{--tc:#7ef0ff}
-body.fin #dlg{inset:6px 6px auto 6px}
+body.fin #dlg,body.ctop #dlg{inset:6px 6px auto 6px}
 #dlg .por{flex:none;width:56px;height:56px;border:2px solid var(--tc);box-shadow:0 0 0 2px var(--ink);background:var(--ink);image-rendering:pixelated}
 #dlg .body{flex:1;display:flex;flex-direction:column;gap:6px;position:relative;min-height:56px}
 #dlg .who{align-self:flex-start;font:10px/1 'Press Start 2P',monospace;text-transform:uppercase;background:var(--tc);color:var(--tt);padding:5px 7px 4px}
@@ -273,7 +273,7 @@ body.hudon:not(.port):not(.land) #hud{display:flex;position:absolute;left:0;righ
 #hudT{font:17px/1 VT323,monospace;overflow:hidden;text-overflow:ellipsis}
 #tools{position:absolute;right:4px;top:3px;display:flex;gap:6px;z-index:7}
 #tools button{all:unset;cursor:pointer;height:20px;padding:0 7px;display:flex;align-items:center;font:10px/1 'Press Start 2P',monospace;color:var(--crm);background:var(--pan);box-shadow:inset 0 0 0 2px var(--line)}
-#tools button[hidden]{display:none!important}
+#tools button[hidden]{display:none!important}body.fsin #fs{display:none!important}
 body.port #tools{display:none!important}
 #tools #quit{background:var(--tp);color:#fff;box-shadow:none}
 #tools button:focus-visible{outline:2px solid var(--gold)}
@@ -682,7 +682,7 @@ body.land #reveal .beat.first{transform-origin:0 50%}
 .mg-box .big{font:14px/1.3 'Press Start 2P',monospace;color:var(--crm);font-weight:normal}
 .mg-box.won .big{color:var(--gold)}.mg-box.first .big{font-size:16px;animation:mgpop .45s steps(5,end) both}
 @keyframes mgpop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.18);opacity:1}100%{transform:none}}
-.mg-box .row2{display:flex;gap:8px;align-self:stretch}.mg-box .row2 span{flex:1;display:flex;flex-direction:column;gap:5px;padding:6px 6px 5px;background:var(--pan2);box-shadow:inset 0 0 0 2px var(--line);font:10px/1.2 'Press Start 2P',monospace;color:var(--crm);white-space:nowrap}
+.mg-box .row2{display:flex;gap:8px;align-self:stretch}.mg-box .row2 span{flex:1 0 auto;display:flex;flex-direction:column;gap:5px;padding:6px 6px 5px;background:var(--pan2);box-shadow:inset 0 0 0 2px var(--line);font:10px/1.2 'Press Start 2P',monospace;color:var(--crm);white-space:nowrap}
 .mg-box .row2 i{font-style:normal;color:#a9c9d0}.mg-box.won .row2 span:first-child{box-shadow:inset 0 0 0 2px var(--gold)}
 .mg-box .nb{font:10px/1 'Press Start 2P',monospace;color:#E5629E;font-weight:normal}.mg-box .nb[hidden]{display:none}
 .mg-box.pz .sc,.mg-box.pz .tg{display:none}.mg-box:not(.pz) .big,.mg-box:not(.pz) .row2,.mg-box:not(.pz) .nb{display:none}
