@@ -8,9 +8,9 @@
 const SCN_L={},SCN_INIT={},SHUD_L={},CROP_L={},NEED_L={},SCN_T_L={};
 
 const CARDS2=[
- {id:34,n:'Coal',r:'base',look:'coal',c1:'#58C7D8',c2:'#1D8EBE',side:'g',role:'Online orders',t:"Packs the online orders in the back at Graybo's. Photo coming soon.",how:()=>`Pack ${need('pack')} orders with Coal in the order room.`},
- {id:35,n:'Fishguts',r:'base',look:'fishguts',c1:'#F067A6',c2:'#EB1E90',side:'g',role:'Online orders',t:"In the stock room at Graybo's today, between the sealed cases and the wax wall. Photo coming soon.",how:'Help Fishguts restock the wax wall.'},
- {id:36,n:'Zig',r:'base',look:'zig',c1:'#F36F21',c2:'#DA4726',side:'g',role:'Online orders',t:"Works the back at Graybo's, where online orders go out. Photo coming soon.",how:"Help the shopper in Graybo's, then go back to Zig."},
+ {id:34,n:'Coal',r:'base',look:'coal',c1:'#58C7D8',c2:'#1D8EBE',side:'g',role:'Online orders',t:"Packs the online orders in the back at Graybo's.",how:()=>`Pack ${need('pack')} orders with Coal in the order room.`},
+ {id:35,n:'Fishguts',r:'base',look:'fishguts',c1:'#F067A6',c2:'#EB1E90',side:'g',role:'Online orders',t:"In the stock room at Graybo's today, between the sealed cases and the wax wall.",how:'Help Fishguts restock the wax wall.'},
+ {id:36,n:'Zig',r:'base',look:'zig',c1:'#F36F21',c2:'#DA4726',side:'g',role:'Online orders',t:"Works the back at Graybo's, where online orders go out.",how:"Help the shopper in Graybo's, then go back to Zig."},
  {id:37,n:'The Order Room',r:'base',icon:'box',bg:'#17282D',side:'g',role:"Graybo's",t:'Online orders get picked, packed and shipped from here, behind the STAFF ONLY door.',how:'Hidden in the order room.'},
  {id:38,n:'The Stock Room',r:'ref',icon:'rack',bg:'#17282D',side:'g',role:"Graybo's",t:'Sealed cases wait here until the wax wall has room.',how:'Hidden in the stock room.'},
  {id:39,n:'Behind the Counter',r:'one',crew:['coal','fishguts','zig'],c1:'#3a2a1c',c2:'#17131a',side:'g',role:'Level 2',t:'You packed orders, restocked the wax wall and helped a shopper.',how:'Find every other Level 2 card.'}];
@@ -95,9 +95,10 @@ function lv2Interact(t){const id=t.id,f=S.flags;
 /* Level 2's Glitch beat: the first time you walk into the order room, a bubble mailer wiggles */
 function lv2Step(){const f=S.flags;if(!f.lv2)return;
  if(!f.glitchL2&&mode==='world'&&!GLITCH&&areaAt(P.x+8,P.y+13)==='THE ORDER ROOM'&&P.x>61*16){f.glitchL2=1;save();[1568,1976,2349].forEach((q,i)=>setTimeout(()=>beep(q,.05,'square',.03),i*60));
-  say([['','','A bubble mailer on the packing table is wiggling.'],['','','Glitch pops out of it. The label says TO: PLAYER 2. FROM: THE CIRCUIT.'],['coal','Coal','It does that. We check every mailer twice now.'],
-   ()=>{GLITCH={x:63*16,y:7*16,vx:110,show:1,tier:0,card:0}},['','','Glitch flickers off toward the stock room, leaving a trail of coins.']],
-   ()=>{gotGiblet('sender');COINS=[[64.5,10],[66.3,11.6],[66.4,13.4]].map(([x,y])=>({...T(x,y),t:14}))});return}
+  say([['','','A bubble mailer on the packing table is wiggling.'],['','','Something pops out of it: a tiny pixel ghost, all scanlines. The label says TO: PLAYER 2. FROM: THE CIRCUIT.'],
+   ['coal','Coal',"You haven't met Glitch. It came with the building. It lived in the old arcade cabinet back when this was The Circuit."],['coal','Coal','Now it tries to mail itself out about once a week. We check every mailer twice.'],
+   ()=>{GLITCH={x:63*16,y:7*16,vx:110,show:1,tier:0,card:0}},['','','Glitch flickers off, leaving a trail of coins. Each one is stamped PLAYER 2?']],
+   ()=>{gotGiblet('sender');gotGiblet('player2');COINS=[[64.5,10],[66.3,11.6],[66.4,13.4]].map(([x,y])=>({...T(x,y),t:14}))});return}
  if(f.restock&&!f.restocked)for(const k of CRATES)if(!f['crate'+k.i]&&Math.abs(k.x-P.x)<12&&Math.abs(k.y+8-(P.y+12))<12){f['crate'+k.i]=1;save();sfx.pick();burst(k.x+8,k.y+8,10,['#b98a55','#F0C75E','#fff'],55);float(`CASE ${cratesFound()}/3`,k.x+8,k.y-2,'#fff')}}
 /* the sealed cases, bobbing where they wait (world layer) */
 function lv2Draw(){const f=S.flags;
@@ -145,5 +146,5 @@ function packDraw(){const s=scene;lowOn();
  for(let i=0;i<3;i++)txt(PBIN[i],PX[i],160,'#231F20','center',7);
  floatsDraw();
  if(s.over)overBox(s.score>=need('pack')?'ORDERS OUT THE DOOR':'PILED UP',`${s.score} PACKED`,`NEED ${need('pack')} · `+(s.lives<=0?'OUT OF HEARTS':'OUT OF TIME'),s.score>=need('pack'));flushText()}
-SCN_L.pack=[packUpdate,packDraw];SCN_INIT.pack=packInit;CROP_L.pack=[30,260];NEED_L.pack=[16,13,10];SCN_T_L.pack='coal';
+SCN_L.pack=[packUpdate,packDraw];SCN_INIT.pack=packInit;CROP_L.pack=[30,260];NEED_L.pack=[24,20,16];SCN_T_L.pack='coal';
 SHUD_L.pack=s=>({t:'PACK IT UP',side:'g',l:[['TIME',Math.ceil(s.t)+'s'],['PACKED',s.score+'/'+need('pack')],['',hearts(s.lives)]],h:TOUCH?'Tap the right package for each order.':'Left and right pick a package. Space packs it.'});

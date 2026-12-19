@@ -4,7 +4,9 @@
    A page that sets window.GQ_LEVELS=false is Level 1 only on any host. With it off, the game is Level 1 only: the first release. */
 const LEVELS=(()=>{if(window.GQ_LEVELS===false)return false;if(window.GQ_LEVELS===true)return true;if(!window.GQ_TEST)return false;try{if(new URLSearchParams(location.search).get('levels')==='0')return false}catch(e){}return true})();
 /* Glitch, the arcade ghost, belongs to the later levels. Level 1 on its own never shows or mentions it: no beats, no giblets, no chase card. */
-const GLITCHY=LEVELS;
+/* Glitch belongs to the later levels. Level 1 plays the same on the test build as on the live game (the crew, the chapters, the patio ending),
+   and Glitch turns up once Level 2 opens: its first appearance is the bubble mailer in the order room (level2.js). Read on every use, so it follows the save. */
+Object.defineProperty(window,'GLITCHY',{get(){return LEVELS&&typeof S!=='undefined'&&!!(S&&S.flags&&S.flags.lv2)},configurable:true});
 const TS=16,MW=75,MH=31,VW=320,VH=180,SC=3;
 const R=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
 const hash=(x,y)=>{let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};

@@ -30,22 +30,28 @@ const TRIV_HOUSE=[["What's $10 during Parlay Pregame?",['Pizza','A beer bucket',
  ['Which night is Parlay Pregame?',['Wednesday','Friday','Sunday'],1],
  ['How many people get a bay free for up to 3 hours?',['4 or more','6 or more','10 or more'],1],
  ['Where is the putting green?',['On the roof','In the back','Out on the patio'],1]];
-const TRIV_FINAL=[["What's the address of Graybo's and Parlay?",['3117 W Leigh St','3117 E Main St','100 Broad St'],0]];
+/* the final is always about the building; one of these, drawn each night */
+const TRIV_FINAL=[["What's the address of Graybo's and Parlay?",['3117 W Leigh St','3117 E Main St','100 Broad St'],0],
+ ['What was this building before Graybo\'s and Parlay?',['The Circuit, an arcade bar','A bowling alley','A post office'],0],
+ ["What's the big screen on Parlay's patio called?",['The ParlayTron','The Jumbotron','The Big Board'],0],
+ ['Which Richmond neighborhood is the building in?',["Scott's Addition",'Carytown','The Fan'],0],
+ ['Which tournament put Parlay on the map in Richmond?',['The World Cup','The Masters','The Stanley Cup Final'],0],
+ ['Which Richmond company printed some of the first baseball cards?',['Allen & Ginter','Topps','Fleer'],0]];
 const TRIVL=q=>q.fin?12:10,TRY=72,TRH=18;
 function triviaInit(){const sh=a=>a.slice().sort(()=>Math.random()-.5),mkq=([q,o,a],fin)=>{const idx=sh(o.map((_,i)=>i));return{q,o:idx.map(i=>o[i]),a:idx.indexOf(a),fin}};
- const qs=sh(sh(TRIV_SPORTS).slice(0,3).concat(sh(TRIV_HOUSE).slice(0,2))).map(q=>mkq(q)).concat([mkq(TRIV_FINAL[0],1)]),acc=need('trivia3')/100;
+ const qs=sh(sh(TRIV_SPORTS).slice(0,3).concat(sh(TRIV_HOUSE).slice(0,2))).map(q=>mkq(q)).concat([mkq(TRIV_FINAL[(Math.random()*TRIV_FINAL.length)|0],1)]),acc=need('trivia3')/100;
  const s={k:'trivia3',who:'Jacob',qs,qi:0,ph:'q',t:0,sel:0,pick:-1,pt:0,rt:0,over:0,ws:1,wager:0,
   teams:[{n:'YOU',full:'Your table',s:0,c:'#54BECE',me:1},{n:'WIZARDS',w:'WIZARDS',full:'The Wax Wall Wizards',s:0,c:'#F2C334',acc},{n:'BAY 4',w:'BOOSTERS',full:'The Bay 4 Boosters',s:0,c:P_SAGE,acc:acc-.16}]};trivStart(s);return s}
 function trivStart(s){const q=s.qs[s.qi];Object.assign(s,{t:0,pick:-1,sel:0,ph:'q'});for(const r of s.teams){r.got=null;r.pick=-1;if(r.me)continue;r.lockAt=rnd(2.4,7.6);r.locked=0;r.ans=Math.random()<r.acc?q.a:[0,1,2].filter(i=>i!==q.a)[(Math.random()*2)|0]}}
 function trivLock(s,i){if(s.ph!=='q'||s.pick>=0)return;s.sel=i;s.pick=i;s.pt=s.t;sfx.blip();for(const r of s.teams)if(!r.me&&!r.locked)r.lockAt=Math.min(r.lockAt,s.t+rnd(.3,1.1))}
-function trivReveal(s){const q=s.qs[s.qi],L=TRIVL(q);s.ph='reveal';s.rt=0;
+function trivReveal(s){const q=s.qs[s.qi],L=TRIVL(q);s.ph='reveal';s.rt=0;if(s.pick===q.a)s.right=(s.right||0)+1;
  for(const r of s.teams){const pick=r.me?s.pick:r.ans,pt=r.me?s.pt:r.lockT;let d=0;if(q.fin){const w=r.me?s.wager:r.wager;d=pick===q.a?w:-w}else if(pick===q.a)d=100+Math.round(100*Math.max(0,1-pt/L));r.s+=d;r.got=d;r.pick=pick}
  if(s.pick===q.a)sfx.ok();else sfx.bad()}
-function trivWager(s,i){const me=s.teams[0];s.ws=i;s.wager=[0,Math.floor(me.s/2),me.s][i];const top=Math.max(...s.teams.map(t=>t.s));for(const r of s.teams)if(!r.me)r.wager=r.s===top?Math.floor(r.s/2):r.s;sfx.ok();trivStart(s)}
+function trivWager(s,i){const me=s.teams[0];s.ws=i;s.wager=[0,Math.floor(me.s/2),me.s][i];const top=Math.max(...s.teams.map(t=>t.s));const sc=s.teams.map(t=>t.s).sort((a,b)=>b-a);for(const r of s.teams)if(!r.me)r.wager=r.s===top?clamp(2*sc[1]-r.s+1,0,r.s):Math.min(r.s,top-r.s+1);sfx.ok();trivStart(s)}
 function trivNext(s){s.qi++;if(s.qi===5){s.ph='wager';s.ws=1}else if(s.qi>5)s.over=1;else trivStart(s)}
 function triviaUpdate(dt){const s=scene;
- if(s.over){if(take('a')){const me=s.teams[0],top=Math.max(...s.teams.map(t=>t.s)),win=me.s>=top,w=s.teams.find(t=>t.s===top);best('trivia3',me.s);
-   end3(win,40,{win:`${me.s} points. Your table takes trivia night. Here's the card.`,again:`${me.s} points. Your table takes it again.`,lose:`${w.full} take it this week. One more round?`},'jacob',()=>gotGiblet('wager'))}return}
+ if(s.over){if(take('a')){const me=s.teams[0],top=Math.max(...s.teams.map(t=>t.s)),win=me.s>=top||s.right===6,w=s.teams.find(t=>t.s===top);best('trivia3',me.s);
+   end3(win,40,{win:me.s>=top?`${me.s} points. Your table takes trivia night. Here's the card.`:"Six for six. House rule: a perfect table can't lose. Here's the card.",again:`${me.s} points. Your table takes it again.`,lose:`${w.full} take it this week. One more round?`},'jacob',()=>gotGiblet('wager'))}return}
  if(s.ph==='wager'){if(take('up')){s.ws=(s.ws+2)%3;sfx.blip()}if(take('down')){s.ws=(s.ws+1)%3;sfx.blip()}if(take('a'))trivWager(s,s.ws);return}
  if(s.ph==='reveal'){s.rt+=dt;if(s.rt>2.6||(s.rt>.8&&take('a')))trivNext(s);return}
  s.t+=dt;const q=s.qs[s.qi];
@@ -128,7 +134,7 @@ SHUD_L.dj=s=>({t:'ON THE DECKS',side:'p',l:[['ON BEAT',(s.hits?Math.round(s.hits
 
 /* ---------- Friday: Pizza Tower with the cook ---------- */
 const SCOLS=9,SCW=16,SRH=10,SX0=160-SCOLS*SCW/2,stY=i=>158-(i+1)*SRH;
-function stackInit(){return{k:'stack',who:'Cook',rows:[],cur:{c:0,w:4,d:1,t:0},over:0,win:0,falls:[],goal:need('stack'),cheer:0,tap:0}}
+function stackInit(){return{k:'stack',who:'Andrew',rows:[],cur:{c:0,w:4,d:1,t:0},over:0,win:0,falls:[],goal:need('stack'),cheer:0,tap:0}}
 const stIv=s=>Math.max(.062,.165-s.rows.length*.0095);
 function stackDrop(s){const c=s.cur,prev=s.rows[s.rows.length-1],y=stY(s.rows.length);let lo=c.c,hi=c.c+c.w;if(prev){lo=Math.max(c.c,prev.c);hi=Math.min(c.c+c.w,prev.c+prev.w)}
  for(let k=c.c;k<c.c+c.w;k++)if(k<lo||k>=hi)s.falls.push({x:SX0+k*SCW,y,vy:-20,r:0,vr:rnd(-4,4)});

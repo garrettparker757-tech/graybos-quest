@@ -314,7 +314,14 @@ function settle(){const f=S.flags;
  if(!has(32)&&[0,1,2].every(i=>f['srv'+i])){const sv=SERVERS.slice().sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];LOOK._t=sv.L;talk([['Server',"Hold on. The floor crew signed one of these for you. Don't spill on it."]],()=>give(32),'_t');return true}
  if(gibN1()>=GIBLETS.filter(g=>!g.lv).length&&!hasChase('C4')&&CARD.C4){giveChase('C4');return true}
  if(LEVELS&&f.lv2){if(f.wonPack&&!has(34)){give(34);return true}if(countL(2)===TOTAL2-1&&!has(COMPLETE2)){give(COMPLETE2);return true}if(has(COMPLETE2)&&!f.done2){f.done2=1;save()}}
- /* TODO (Levels 2 and 3, same idea): the glow stick after card 41, and the giblets sender, casefresh, wager, lucky and photobomb, are still given at one moment only */
+ /* Levels 2 and 3, same idea: a reward whose moment was cut short by a closed page comes through here */
+ if(LEVELS&&f.lv2){
+  if(f.glitchL2&&!hasGib('sender'))gotGiblet('sender');if(f.glitchL2&&!hasGib('player2'))gotGiblet('player2');if(hasChase('C3')&&!hasGib('score'))gotGiblet('score');if(has(35)&&!hasGib('casefresh'))gotGiblet('casefresh');
+  if(f.lv3){if(has(40)&&!hasGib('wager'))gotGiblet('wager');if(hasChase('C6')&&!hasGib('lucky'))gotGiblet('lucky');
+   /* the Big Game card is in the binder, so the night is over even if the page closed during its reveal */
+   if(has(45)&&(!f.done3||f.night==='big')){f.done3=1;f.night=null;save();applyNight();gotGiblet('photobomb')}
+   /* Thursday's glow stick starts the trade; it comes with card 41 */
+   if(has(41)&&!f.tradeGiven&&!f.item&&!hasChase('C6')){djAfter();return true}}}
  return false}
 /* secret chase cards live in their own list: they never touch the 33 or the clock */
 function giveChase(id,after){if(hasChase(id)){after&&after();return}S.chase=S.chase||[];S.chase.push(id);save();revQ.push({id,after,chase:1});if(mode!=='reveal'&&mode!=='dlg')showReveal()}
@@ -426,11 +433,11 @@ function worldUpdate(dt){
  if(LEVELS&&lv3Tick())return;
  if(settle())return;
  if(!LEVELS)storyTick();
- if(GLITCHY&&!GLITCH&&!beatDue&&mode==='world'){const tier=[8,16,24].filter(n=>count()>=n).length;if(tier>(S.flags.glitchBeat||0)){S.flags.glitchBeat=tier;save();glitchBeat(tier)}}
+ if(GLITCHY&&count()<TOTAL&&!GLITCH&&!beatDue&&mode==='world'){const tier=[8,16,24].filter(n=>count()>=n).length;if(tier>(S.flags.glitchBeat||0)){S.flags.glitchBeat=tier;save();glitchBeat(tier)}}
  {const fp=finalePhase();if(fp||finPlaced){finPlaced=fp;for(const n of NPC){const sp=FIN_CREW[n.id];if(!sp)continue;if(fp){n.x=sp.x;n.y=sp.y;n.home='right'}else{n.x=n.hx;n.y=n.hy;n.home=n.id==='duke'?'left':'down'}}}
   if(fp&&!FIN&&mode==='world'&&Math.hypot(P.x-FIN_SPOT.x,P.y-FIN_SPOT.y)<64){startFinale();return}}
  /* after the binder: Glitch hums a little tune inside the old cabinet */
- if(GLITCHY&&S.flags.doneShown&&!hasChase('C3')){const ac=OBJ.find(o=>o.id==='arcade'),d=Math.hypot(ac.x-P.x,ac.y-P.y);if(d<90){const st=(tm*4|0);if(st!==humStep){humStep=st;const n=[72,76,79,84,79,76,74,0][st%8];if(n)beep(hz(n),.12,'triangle',.022*(1-d/90))}}}
+ if(GLITCHY&&S.flags.glitchL2&&S.flags.doneShown&&!hasChase('C3')){const ac=OBJ.find(o=>o.id==='arcade'),d=Math.hypot(ac.x-P.x,ac.y-P.y);if(d<90){const st=(tm*4|0);if(st!==humStep){humStep=st;const n=[72,76,79,84,79,76,74,0][st%8];if(n)beep(hz(n),.12,'triangle',.022*(1-d/90))}}}
  S.px=Math.round(P.x);S.py=Math.round(P.y);
  let vx=(keys.right?1:0)-(keys.left?1:0),vy=(keys.down?1:0)-(keys.up?1:0);
  P.moving=!!(vx||vy);if(vx&&vy){vx*=.707;vy*=.707}
@@ -537,7 +544,7 @@ function worldDraw(){objT-=fdt;if(objT<=0||!OB){OB=objective();objT=.35}
  /* the prize wheel spins for real */
  {const wx=57*16+9,wy=6*16+15;if(Math.abs(wx-cam.x-GW/2)<GW){ell(X,wx,wy,9,9,'#17181b');for(let k=0;k<8;k++){X.fillStyle=GB[k];X.beginPath();X.moveTo(wx,wy);X.arc(wx,wy,8,k*Math.PI/4+wheelAng,(k+1)*Math.PI/4+wheelAng);X.fill()}ell(X,wx,wy,1.5,1.5,'#fff');R(X,wx-1,wy-11,3,4,'#D9432E')}}
  /* after the binder is done: Glitch is home in the old arcade cabinet, and the screen glows */
- if(GLITCHY&&S.flags.doneShown&&!hasChase('C3')){const ac=OBJ.find(o=>o.id==='arcade');X.globalCompositeOperation='lighter';glowW(ac.x+8,ac.y-6,16+Math.sin(tm*3)*3,'126,240,255',.35);X.globalCompositeOperation='source-over'}
+ if(GLITCHY&&S.flags.glitchL2&&S.flags.doneShown&&!hasChase('C3')){const ac=OBJ.find(o=>o.id==='arcade');X.globalCompositeOperation='lighter';glowW(ac.x+8,ac.y-6,16+Math.sin(tm*3)*3,'126,240,255',.35);X.globalCompositeOperation='source-over'}
  coinsDraw();
  floorLife(cx,cy); momentsDraw(cx,cy); /* moments.js: props for the five moments, under the people */
  /* in the ending the crew and the crowd stand on the patio's west end, so the guests seated there step away for it */

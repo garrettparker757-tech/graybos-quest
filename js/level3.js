@@ -14,9 +14,9 @@ const NIGHTS={
  big:{key:'big',day:'THE BIG GAME',name:'EVERYBODY OUT TO THE PATIO',sub:'',extra:"GRAYBO'S AND PARLAY  ·  ONE BIG SCREEN",tint:'#6a72ae'}};
 const WEEK=[
  {k:'mon',d:'MON',n:'HAPPY HOUR',x:'Mondays, happy hour runs 4 to 9.'},
- {k:'tue',d:'TUE',n:'$2 GLIZZIES',x:'Mahjong one Tuesday, music bingo the next. Bingo Unplugged is free, 7 to 9.'},
+ {k:'tue',d:'TUE',n:'$2 GLIZZIES',x:'Mahjong one Tuesday, Bingo Unplugged the next. Free to play.'},
  {k:'wed',d:'WED',n:'TRIVIA NIGHT',x:'7 to 9 with Jacob and High Five Trivia. Buy one get one pizza.'},
- {k:'thu',d:'THU',n:'DJ DUFFY',x:'Thursdays: half off wings, and DJ Duffy on the decks.'},
+ {k:'thu',d:'THU',n:'DJ DUFFY',x:'Half off wings all day. Tonight, DJ Duffy has the decks.'},
  {k:'fri',d:'FRI',n:'PARLAY PREGAME',x:'7 to 9: $5 rails, $10 pizza, $15 beer buckets.'},
  {k:'sat',d:'SAT',n:'GAMEDAY',x:'6 or more get a bay free for up to 3 hours.'},
  {k:'sun',d:'SUN',n:'GAMEDAY',x:'NFL Sunday Ticket, and every bay TV runs four games.'},
@@ -29,8 +29,8 @@ const boardDue=()=>{const N=curNight();return !!S.flags.lv3&&!has(45)&&(!N||N.ke
 /* ---------- Level 3 cards, chase cards and giblets ---------- */
 const CARDS3=[
  {id:40,n:'Trivia Night',r:'ref',side:'p',role:'Wednesdays at Parlay',t:'Wednesdays, 7 to 9, with High Five Trivia. Buy one get one pizza while you play.',how:'Win trivia night on Wednesday.',draw:artTrivia},
- {id:41,n:'On the Decks',r:'ref',side:'p',role:'Thursdays at Parlay',t:'Thursdays at Parlay: half off wings, and DJ Duffy on the decks.',how:'Take the decks with DJ Duffy on Thursday.',draw:artDecks},
- {id:42,n:'Pizza Tower',r:'base',side:'p',role:'Parlay Pregame',t:'The $10 Pregame pizza, boxed and stacked on the pass. Fridays, 7 to 9.',how:'Stack the pizzas with the cook on Friday.',draw:artPizza},
+ {id:41,n:'On the Decks',r:'ref',side:'p',role:'Thursdays at Parlay',t:'Half off wings, a full room and DJ Duffy on the decks. You kept the beat.',how:'Take the decks with DJ Duffy on Thursday.',draw:artDecks},
+ {id:42,n:'Pizza Tower',r:'base',side:'p',role:'Parlay Pregame',t:'The $10 Pregame pizza, boxed and stacked on the pass. Fridays, 7 to 9.',how:'Stack the pizzas with Andrew on Friday.',draw:artPizza},
  {id:43,n:'Full House',r:'base',side:'p',role:'Gameday Saturday',t:'Gameday Saturday. Every party seated, every bay full.',how:'Seat the gameday crowd with the host on Saturday.',draw:artFull},
  {id:44,n:'Red Zone',r:'ref',side:'p',role:'Gameday Sunday',t:'Gameday Sunday with NFL Sunday Ticket. Four games on one bay TV, and one of them is always close.',how:'Catch the big plays on camera with Garrett on Sunday.',draw:artRed},
  {id:45,n:'The Big Game',r:'one',side:'b',role:'Level 3',t:'Both sides of the building, out on the patio, one big screen.',how:'Play all five nights, then the Big Game.',draw:artBig}];
@@ -203,7 +203,8 @@ function photoStrip(c,w,y){c.fillStyle='#0B1418';c.fillRect(0,y,w,PH_STRIP);c.fi
  if(pl){const h=70,ww=h*pl.width/pl.height;c.drawImage(pl,x,y+42,ww,h);x+=ww}
  const R=w-34;c.textAlign='right';c.fillStyle='#F4F1E8';c.font='30px "Press Start 2P",monospace';c.fillText("GRAYBO'S QUEST",R,y+42);
  const done=count()>=TOTAL;c.fillStyle='#F2C334';c.font='22px "Press Start 2P",monospace';
- c.fillText(done?`HOUSE SET ${TOTAL}/${TOTAL}`+(S.sec!=null?'  '+clock(S.sec):''):'3117 W LEIGH ST',R,y+86);
+ /* the Big Game photo is Level 3: it counts every card, with no Level 1 time on it */
+ const big=LEVELS&&S.flags.lv3,all=TOTAL+TOTAL2+TOTAL3;c.fillText(big?`ALL ${all} CARDS`:done?`HOUSE SET ${TOTAL}/${TOTAL}`+(S.sec!=null?'  '+clock(S.sec):''):'3117 W LEIGH ST',R,y+86);
  c.fillStyle='#9fb3b8';c.font='18px "Press Start 2P",monospace';c.fillText('graybos-quest.vercel.app',R,y+124);c.textAlign='left';c.textBaseline='alphabetic'}
 function showPhoto(url){if(!url){CUT.photo=2;return}const r=$('scr').getBoundingClientRect(),wide=!UPRIGHT;$('ph3card').style.width=Math.round(Math.min(r.width*(wide?.6:.86),(r.height-(wide?118:134))*(wide?16/9:4/3)))+'px';$('ph3img').onload=fitPhoto;$('ph3img').src=url;$('ph3save').href=url;$('photo3').classList.add('on');CUT.photo=1;fitPhoto()}
 /* measured, not guessed: shrink the photo until the caption and both buttons sit inside the screen */
@@ -276,7 +277,7 @@ function lvObjective(c,d,by){const f=S.flags;
  lv2Objective(c,d);lv3Objective(c,d);
  if(c.length){c.sort((a,b)=>a.w-b.w);const keep=OB&&OB.t&&c.find(o=>o.t===OB.t);return keep&&keep.w<c[0].w*1.5+48?keep:c[0]}
  if(!has(45))return{t:null,s:f.lv3?'KEEP EXPLORING':'LEVEL 2 COMPLETE'};
- if(storyN()<GLITCH_STORY.length)return{t:null,s:`GLITCH SIGHTINGS ${storyN()}/${GLITCH_STORY.length}`};
+ if(storyN()<GLITCH_STORY.length){const ac=OBJ.find(o=>o.id==='arcade');if(!hasGib('hideout')&&S.flags.glitchL2&&ac)return{t:ac,s:'THE OLD CABINET IS HUMMING'};return{t:null,s:`GLITCH SIGHTINGS ${storyN()}/${GLITCH_STORY.length}`}}
  const ch=CHASE.filter(x=>hasChase(x.id)).length;if(ch<CHASE.length)return{t:null,s:`CHASE CARDS ${ch}/${CHASE.length}: SEE BINDER`};
  if(gibN()<GIBLETS.length)return{t:null,s:`FIND ALL GIBLETS ${gibN()}/${GIBLETS.length}`};
  return{t:null,s:'ALL FOUND. SEE YOU AT 3117'}}
@@ -301,13 +302,13 @@ function lv3Interact(t){const id=t.id,f=S.flags;
  if(id==='host'&&!has(45)){talk([['Host',N&&N.key!=='big'&&has(N.card)?"That's tonight handled. Want to pick the next one?":"Here's the week at Parlay. Pick a night and I'll see you there."]],()=>startScene('week'),'host');return true}
  if(N&&N.lead===id&&has(N.card)){talk([[t.n,AFTER_LINES[N.key]],{who:t.n,text:'Run it again?',choices:[['Go again',()=>startScene(NIGHT_GAME[N.key])],['Not now',null]]}],null,id);return true}
  return false}
-const AFTER_LINES={wed:'Same time next Wednesday. 7 to 9.',thu:'That set was clean. Come back any Thursday.',fri:"Not one box on the floor. That's a Pregame.",sat:'Every party seated. That is a Saturday.',sun:'I got every reaction I needed. Thank you.'};
+const AFTER_LINES={wed:'Same time next Wednesday. 7 to 9.',thu:'That set was clean. Go get yourself some wings.',fri:"Not one box on the floor. That's a Pregame.",sat:'Every party seated. That is a Saturday.',sun:'I got every reaction I needed. Thank you.'};
 const NIGHT_GAME={wed:'trivia3',thu:'dj',fri:'stack',sat:'seat',sun:'redzone'};
 const play3=(who,por,lines,k,go)=>talk([...lines.map(l=>[who,l]),{who,text:'Ready?',choices:[[go,()=>startScene(k)],['Not yet',null]]}],null,por);
 const NIGHT_START={
  wed:()=>play3('Jacob','jacob',['Quick game tonight: five questions, then a final round where you wager your points.',"You're up against the Wax Wall Wizards, that's Fitz and Mac from Graybo's, and the Bay 4 Boosters. Faster right answers score more."],'trivia3',"Let's play"),
  thu:()=>play3('DJ Duffy','duffy',['Thursday at Parlay. Take the decks for a set while I work the room.','Hit each note as it lands: left deck, the fader, right deck. Stay on the beat and the room stays up.'].concat(AC&&AC.state==='running'?[]:["Sound's off on this phone. Follow the lights."]),'dj','Take the decks'),
- fri:()=>play3('Cook','cook',['Pregame rush. $10 pizzas are going out as fast as I can box them.',`Stack them on the pass, straight up. ${need('stack')} high and the card is yours.`],'stack','Stack them'),
+ fri:()=>play3('Andrew','cook',['Pregame rush. $10 pizzas are going out as fast as I can box them.',`Stack them on the pass, straight up. ${need('stack')} high and the card is yours.`],'stack','Stack them'),
  sat:()=>play3('Host','host',['Gameday. Parties are lining up at the door.',"Six or more go in a bay, and it's free for up to 3 hours. Smaller groups get a table or a high-top. Don't let anyone wait too long."],'seat','Open the door'),
  sun:()=>play3('Garrett','garrett',["I'm shooting gameday content for @parlayrva. This bay TV has four games going.",'When one of them gets into the red zone, put my camera on it before they score. I want the reactions.'],'redzone','Roll camera')};
 /* the trade: Thursday's glow stick, the kid's double, the collector's foam finger, the regular in bay 1 */
@@ -341,8 +342,8 @@ const CUT2=[['fade','out',.4],['bars',1],['tp',66.5,8.6,'down'],['cam',66.5,8.6,
  ['emote','coal','n'],['say','coal',"Orders packed, the wall stocked and a customer helped. That's a full shift back here."],
  ['say','zig','Most people never see this side of the counter.'],
  ['say','fishguts',"Come back anytime. There's always another pallet."],
- ['fx',()=>beep(220,.12,'square',.04)],['put','host2',59.6,14.4,'right',LOOK.host,'Host','host'],['walk','host2',66.5,12.3,{sp:118}],
- ['faceall','down',['host2']],['face','host2','up'],['emoteall','!',['host2']],
+ ['fx',()=>beep(220,.12,'square',.04)],['put','host2',59.6,14.4,'right',LOOK.host,'Host','host'],['walk','host2',68.3,10.5,{sp:118}],
+ ['faceall','right',['host2']],['face','host2','left'],['emoteall','!',['host2']],
  ['say','host2','There you are! Parlay has something going on every night this week. Want in?'],
  ['say','host2','Trivia, Thursday with DJ Duffy, Parlay Pregame and gameday. The event board is by the front door. Pick a night.'],
  ['emote','player','!'],['banner','LEVEL 3','PARLAY NIGHTS'],['wait',2.6]];
@@ -352,20 +353,20 @@ const CAST3=[['jacob',.6,24.5],['duffy',2.4,24.5],['cook',4.2,24.5],['host',6,24
 function cut3Setup(){{const c=document.querySelector('#photo3 .ph-cap');if(c)c.innerHTML="THE BIG GAME AT PARLAY BAR &amp; LOUNGE<span>3117 W Leigh St, Scott's Addition, Richmond</span>";const d=$('ph3save');if(d)d.download='Graybos Quest - The Big Game.jpg'}P.x=9*16;P.y=25.45*16;P.dir='up';P.moving=false;Object.assign(CUT,{on:1,acts:{},cam:{x:6.8*16,y:24.4*16},bars:1,bt:1});
  for(const[id,x,y]of CAST3){const n=NPC.find(n=>n.id===id);if(!n)continue;const ac=actor(id);ac.o.x=x*16;ac.o.y=y*16;ac.o.dir='up'}actor('player');cam.snap=true}
 const CUT3=[['wait',.7],
- ['say','host','Every bay is booked and the patio is full. Here we go.'],
+ ['face','host','down'],['say','host','Every bay is booked and the patio is full. Here we go.'],['face','host','up'],
  ['fx',()=>{CUT.count=0;CUT.ticks=0}],['wait',4],
  ['fx',()=>{confetti(SWd()/2,SHd()*.22,60);if(!CALM)for(const ac of Object.values(CUT.acts))ac.hopT=-Math.random()*.2}],['emoteall','n'],['wait',.6],['fx',()=>{CUT.count=null}],
- ['say','gray','Card people, bar people, all out here for one game.'],
- ['say','fitz','Cards on one side of the building, the game on the other.'],
- ['say','duke','And everybody ends up out here.'],
+ ['face','gray','down'],['say','gray','Card people, bar people. Same side of the screen tonight.'],['face','gray','up'],
+ ['face','fitz','down'],['say','fitz',"Nobody's checking the slab case tonight."],['face','fitz','up'],
+ ['face','duke','down'],['say','duke',"That's the whole idea of this building."],['face','duke','up'],
  ['hop','duffy'],['say','duffy','Turn it up!'],
  ['walk','garrett',13,26.6,{sp:90}],['face','garrett','left'],
  ['say','garrett','Everybody in! Big Game photo for @parlayrva.'],
  ['faceall','down',['garrett']],['wait',.5],['fx',()=>confetti(SWd()/2,SHd()*.12,40)],['wait',.35],['photo'],
- ['faceall','up',['garrett']],['say','gray',"Thanks for pitching in all week. This one's yours."]];
+ ['faceall','up',['garrett']],['face','gray','down'],['say','gray',"Thanks for pitching in all week. This one's yours."]];
 function cut3End(){give(45,()=>{S.flags.done3=1;S.flags.night=null;save();applyNight();gotGiblet('photobomb');talk([['',"Level 3 complete. Thanks for playing Graybo's Quest."],['',"See you at 3117 W Leigh St, Scott's Addition, Richmond."]],()=>startCredits(CAST_ALL,1))})}
 /* the true ending, at the old cabinet: somebody finally presses start */
-const TRUE_END=[['fade','out',.3],['bars',1],['tp',57,19.3,'up'],['cam',57,18.6,1],['wait',.2],['fade','in',.4],
+const TRUE_END=[['fade','out',.3],['bars',1],['tp',57,20,'up'],['cam',57,19.2,1],['wait',.2],['fade','in',.4],
  ['say','','The old cabinet clears its screen. One line, blinking: PLAYER 2, PRESS START.'],['emote','player','?'],['say','','You press START.'],
  ['fx',()=>{GLITCH={x:57*16+8,y:18.3*16,vx:0,show:1,fin:1,card:0};[523,659,784,1047].forEach((q,i)=>setTimeout(()=>beep(q,.09,'square',.04),i*70))}],['wait',.6],
  ['say','','Glitch pops out of the coin return and holds up one of its coins. For years it said PLAYER 2? The question mark is gone.'],
