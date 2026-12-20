@@ -8,7 +8,7 @@ function end3(win,card,L,por,after){const who=scene.who,k=scene.k,had=has(card);
  if(win){save();talk([[who,L.win]],()=>give(card,()=>{areaFlash('NIGHT COMPLETE','NICE');after&&after()}),por);return}
  S.flags['miss_'+k]=(S.flags['miss_'+k]||0)+1;save();cool[SCN_T[k]]=tm+20;
  talk([[who,L.lose],retry(who,k)],null,por)}
-function scene3Tap(s,x,y){switch(s.k){case 'week':weekTap(s,x,y);break;case 'trivia3':triviaTap(s,x,y);break;case 'dj':s.tap=x<125?0:x<195?1:2;break;case 'stack':s.tap=1;break;case 'seat':seatTap(s,x,y);break;case 'redzone':redzoneTap(s,x,y);break}}
+function scene3Tap(s,x,y){switch(s.k){case 'week':weekTap(s,x,y);break;case 'trivia3':triviaTap(s,x,y);break;case 'dj':s.tap=x<125?0:x<195?1:2;break;case 'stack':s.tap=1;break;case 'seat':seatTap(s,x,y);break;case 'redzone':redzoneTap(s,x,y);break;default:if(TAP_L[s.k])TAP_L[s.k](s,x,y)}}
 /* stage type never goes under 7 units (the frame raises it further where a screen needs it) */
 const T7=()=>Math.max(7,TMIN);
 

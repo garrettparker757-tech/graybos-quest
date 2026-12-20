@@ -20,7 +20,7 @@ const CRATES=[[63,15.3],[71,19.2],[60.6,18]].map(([x,y],i)=>({i,...T(x,y)}));
 const PICK2=[{id:37,...T(71,8.8)},{id:38,...T(72.5,15.6)}];
 const cratesFound=()=>CRATES.filter(c=>S.flags['crate'+c.i]).length;
 /* cards owned in a level: 1 = the house set (1 to 33), 2 = 34 to 39, 3 = 40 to 45 */
-const countL=l=>S.owned.filter(i=>l===1?i<=33:l===2?i>33&&i<40:i>=40&&i<=45).length;
+const countL=l=>S.owned.filter(i=>l===1?i<=33:l===2?i>33&&i<40:l===3?i>=40&&i<=45:l===4?i>=47&&i<=53:i>=54&&i<=60).length;
 
 const GIBLETS2=[
  {id:'sender',t:'Return to Sender',x:'Glitch keeps trying to mail itself. The label always says TO: PLAYER 2. FROM: THE CIRCUIT.',w:'The order room, the first time you walk in'},

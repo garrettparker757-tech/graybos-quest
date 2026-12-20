@@ -262,7 +262,7 @@ GIB.mural.x='Every color in the card aisle, on one wall. Up close it looks like 
 if(LEVELS){for(const id of['player2','score','hideout'])GIB[id].lv=2;CHASE.find(c=>c.id==='C3').lv=2;GIB.score.w='The old cabinet, once Glitch is around';GIB.hideout.w='The old cabinet, once Level 2 opens';GIB.player2.w="Glitch's first appearance, in the shipping room"}
 else{for(const id of['player2','score','hideout']){GIBLETS.splice(GIBLETS.findIndex(g=>g.id===id),1);delete GIB[id]}CHASE.splice(CHASE.findIndex(c=>c.id==='C3'),1);delete CARD.C3}
 CHASE.find(c=>c.id==='C4').serial=GIBLETS.filter(g=>!g.lv).length;
-function chat(t){if(LEVELS&&lv3Chat(t))return;let b=t.lines[t.li%t.lines.length];t.li++;if(typeof b==='function')b=b();const more=Array.isArray(b)?b.slice(1):[];if(more.length)b=b[0];LOOK._t=t.L;
+function chat(t){if(LEVELS&&(hkAny('chat',t)||lv3Chat(t)))return;let b=t.lines[t.li%t.lines.length];t.li++;if(typeof b==='function')b=b();const more=Array.isArray(b)?b.slice(1):[];if(more.length)b=b[0];LOOK._t=t.L;
  /* saying hi counts; the Floor Crew card itself is handed over by settle() in game.js once all three have been met */
  if(t.srv!=null&&!S.flags['srv'+t.srv]){S.flags['srv'+t.srv]=1;save()}
  talk([[t.role,b],...more.map(x=>[t.role,x])],null,'_t');if(t.gib)gotGiblet(t.gib)}
@@ -297,7 +297,7 @@ const replay=(who,k,label)=>({who,text:S.best&&S.best[k]>0?`${label} again? Your
 function interact(t){if(t.lines){chat(t);return}if(t.back&&!S.flags.backOpen)return;const id=t.id,gl=GLITCHY&&!!S.flags.glitchL2;
  if(momentInteract(t))return; /* moments.js: the five moments answer first (talkers go through chat(), which moments.js wraps) */
  /* Levels 2 and 3 get the first say once the house set is done (level2.js, level3.js) */
- if(LEVELS&&count()>=TOTAL&&(lv3Interact(t)||lv2Interact(t)))return;
+ if(LEVELS&&count()>=TOTAL&&(hkAny('interact',t)||lv3Interact(t)||lv2Interact(t)))return;
  if(LEVELS&&id==='shopper'){lv2Interact(t);return}
  if(id==='gray'){const TUT=[['','Press B anytime to open your binder.'],['','The cards are the set. The giblets are the good stuff on the side.']];
   if(!S.flags.metGray){S.flags.metGray=1;save();gotGiblet('house');const h=hiddenFound();

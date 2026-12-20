@@ -16,6 +16,17 @@ The home-screen icon is original pixel art, drawn on a 30 by 30 grid so the pixe
 
 The game loads `assets/quest-icon-*.png`. To swap, copy another candidate's `quest-icon-*.png` files over them, or run `python3 tools/make-icons.py use b` (needs Pillow). The script also redraws the masters if the art is edited.
 
+## Later levels (test builds only)
+
+Levels 2 to 5 run only on test builds: any host other than graybos-quest.vercel.app (`LEVELS` in `js/art.js`; `?levels=0` turns them off). The live game never shows them.
+
+- `js/level2.js`: Behind the Counter (the back room crew).
+- `js/level3.js`, `js/level3games.js`: Parlay Nights (a week of Parlay nights, the Big Game, the true ending at the old cabinet).
+- `js/level4.js`, `js/level4games.js`: World Cup Summer. Duke tells the story of the summer the lot was a fan zone. Glitch follows you and A at a sparkle sends it. Mini-games: Lot Jam, Cooler Run, The Wave, Dropped Feed, Penalty Shootout, and Jacob's flag quiz. Lot Jam's three boards were checked with a solver; their fewest moves are in `LJ_PAR`.
+- `js/level5.js`, `js/level5games.js`: Trade Night and the series ending. Trades are in trade points off a comps board, never dollars. Mini-games: Comps Check, The Bundle, Call the Hit, Grade Check, Ripping Richmond.
+
+Levels 4 and 5 plug into the older files through the small hook lists at the top of `js/level4.js` (`LVH`): interact, chat, marks, the NEXT line, every-frame checks, save recovery, the ParlayTron, and what's drawn under and over people. The title screen on a test build has buttons that jump straight to each level.
+
 ## The old cabinet
 
 The arcade cabinet in the corner of Graybo's is playable. Everything about it is in `js/circuit.js`: the game on its screen (HOT CORNER), the tube it is drawn on, the coin door, the high score table and the token Duke hands over. `game.js` and `data.js` only hold small hooks and Duke's lines.

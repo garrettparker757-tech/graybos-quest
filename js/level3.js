@@ -70,16 +70,17 @@ function applyNight(){const key=S.flags.night||null;NAPP=key;
  for(const n of NPC){if(n.oh==null)n.oh=n.home||n.dir;n.x=n.hx;n.y=n.hy;n.home=n.oh;n.dir=n.oh}
  const N=key&&NIGHTS[key];if(N&&N.cast)for(const id in N.cast){const n=NPC.find(n=>n.id===id),[x,y,d]=N.cast[id];if(n){n.x=x*16;n.y=y*16;n.home=d;n.dir=d}}
  for(const k in CROWD)for(const c of CROWD[k]){if(k===key){c.x=c.hx*16;c.y=c.hy*16}else c.x=c.y=-9999}
- const w=WALK[0];if(w){if(w.sp0==null)w.sp0=w.sp;w.sp=key?0:w.sp0;if(key)w.t=0}}
+ const w=WALK[0];if(w){if(w.sp0==null)w.sp0=w.sp;w.sp=key?0:w.sp0;if(key)w.t=0}
+ if(LEVELS)hkRun('night',key)}
 const faceTo=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y;return Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')};
 /* tonight's crowd (they bounce on Thursday and jump on gamedays) and any stand-in actors in a cutscene */
 function lv3People(){const out=[],key=S.flags.night;
- if(key&&CROWD[key])for(const c of CROWD[key]){let b=0,d=c.dir;
+ if(key&&CROWD[key])for(const c of CROWD[key]){if(c.mv){out.push(c.mv(c));continue}let b=0,d=c.dir;
   if(key==='thu'){const u=tm*1.733+c.ph;b=Math.abs(Math.sin(u*Math.PI))*(CALM?.5:2.2);if((u|0)%4===2)d=c.ph%1.4<.7?'left':'right'}
   else if((key==='sat'||key==='sun')&&!CALM){const j=(tm+c.ph*.3)%7;b=j<.6?Math.sin(j/.6*Math.PI)*5:0}
   if(c.close&&mode==='world')d=faceTo(c,P);out.push({L:c.L,x:c.x,y:c.y-b,dir:d,f:0})}
  if(CUT.on)for(const a of Object.values(CUT.acts))if(a.o.temp)out.push({L:a.o.L,x:a.o.x,y:a.o.y-(a.o.hop||0),dir:a.o.dir,f:a.o.f||0});
- return out}
+ return out.concat(hkList('people'))}
 function crowdHit(x,y){const key=S.flags.night;if(!key||!CROWD[key])return false;for(const c of CROWD[key])if(Math.abs(c.x+8-x)<9&&Math.abs(c.y+12-y)<6)return true;return false}
 
 /* ---------- the event board: pick a night ---------- */
@@ -110,8 +111,8 @@ SHUD_L.week=s=>({t:'THE WEEK AT PARLAY',side:'p',l:[['NIGHTS',nightsDone()+'/5']
 /* ---------- night transition: stripes in, a day card, stripes out ---------- */
 let TR=null;
 function startNight(key){const N=NIGHTS[key];mode='trans';near=null;ovClear();
- TR={t:0,N,mid:()=>{S.flags.night=key;save();applyNight();if(key==='big')cut3Setup();else{Object.assign(P,T(33.5,19.4));P.dir='left';P.moving=false}cam.snap=true;floats=[]},
-  done:()=>{if(key==='big')playCut(CUT3,cut3End);else{mode='world';areaFlash(N.name,N.day)}},midDone:0}}
+ TR={t:0,N,mid:()=>{S.flags.night=key;save();applyNight();if(key==='big')cut3Setup();else if(N.at){Object.assign(P,T(N.at[0],N.at[1]));P.dir=N.at[2];P.moving=false}else{Object.assign(P,T(33.5,19.4));P.dir='left';P.moving=false}cam.snap=true;floats=[]},
+  done:()=>{if(key==='big')playCut(CUT3,cut3End);else if(N.go)N.go();else{mode='world';areaFlash(N.name,N.day)}},midDone:0}}
 function trUpdate(dt){const T0=TR;T0.t+=dt;if(T0.t>=.5&&!T0.midDone){T0.midDone=1;T0.mid()}if(T0.t>1.2&&T0.t<2.8&&take('a'))T0.t=2.8;if(T0.t>=3.3){TR=null;T0.done()}}
 function trDraw(){const t=TR.t,N=TR.N,W=SWd(),H=SHd(),u=SC/CPW,e=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
  /* reduced motion: a plain fade to dark instead of stripes */
@@ -126,12 +127,13 @@ function trDraw(){const t=TR.t,N=TR.N,W=SWd(),H=SHd(),u=SC/CPW,e=x=>1-Math.pow(1
  const ex=Math.max(13*u,24);X.textAlign='center';X.fillStyle='#F4F1E8';X.font=`600 ${ex}px Oswald,"Arial Narrow",Arial,sans-serif`;let y=H*.44+daySz*1.5+nameSz;if(N.sub){X.fillText(N.sub,W/2,y);y+=ex*1.4}
  X.fillStyle='#d9e6e0';for(const part of(X.measureText(N.extra).width>W-40?N.extra.split('  ·  '):[N.extra])){X.fillText(part,W/2,y);y+=ex*1.3}
  const pl=IMG['parlay-logo-white.png'];if(pl){const h=Math.max(58,30*u),w=h*pl.width/pl.height;X.drawImage(pl,20*u,16*u,w,h)}
- if(N.key!=='big'){for(let i=0;i<5;i++){const k=ORDER[i],x=W/2-80+i*40,on=k===N.key,dn=has(NIGHTS[k].card);X.fillStyle=on?'#F2C334':dn?P_SAGE:'#ffffff40';X.beginPath();X.arc(x,H-34*u,on?9:6,0,7);X.fill()}}
+ if(ORDER.includes(N.key)){for(let i=0;i<5;i++){const k=ORDER[i],x=W/2-80+i*40,on=k===N.key,dn=has(NIGHTS[k].card);X.fillStyle=on?'#F2C334':dn?P_SAGE:'#ffffff40';X.beginPath();X.arc(x,H-34*u,on?9:6,0,7);X.fill()}}
  X.textAlign='left';X.restore()}
 
 /* ---------- night lighting ---------- */
-function nightTint(){const N=curNight();X.globalCompositeOperation='multiply';X.fillStyle=N.tint;X.fillRect(0,0,SWd(),SHd());X.globalCompositeOperation='source-over'}
-function nightLights(cx,cy){const N=curNight(),g=(x,y,r,col,a)=>glow((x-cx)*SC,(y-cy)*SC,r*SC,col,a);
+function nightTint(){const N=curNight();if(!N)return;X.globalCompositeOperation='multiply';X.fillStyle=N.tint;X.fillRect(0,0,SWd(),SHd());X.globalCompositeOperation='source-over'}
+function nightLights(cx,cy){const N=curNight(),g=(x,y,r,col,a)=>glow((x-cx)*SC,(y-cy)*SC,r*SC,col,a);if(!N)return;
+ if(N.sun){g(4*16,21*16,120,'255,230,170',.1);return}
  for(const tv of TVS)g(tv.x+tv.w/2,tv.y+tv.h+10,46,'120,190,255',.2);
  g(15*16,10.5*16,96,'255,170,90',.2);g(30*16,6*16,60,'255,170,90',.16);g(42.5*16,22.4*16,70,'255,200,120',.22);g(57.5*16,22.4*16,46,'255,200,120',.2);g(34.5*16,22.6*16,40,'255,214,150',.25);
  if(N.key==='thu')for(let i=0;i<4;i++)g(24*16+Math.sin(tm*.9+i*1.7)*74,17*16+Math.cos(tm*1.3+i*2.1)*26,46,['240,103,166','88,199,216','123,63,228','240,199,94'][i],.3);
@@ -204,7 +206,7 @@ function photoStrip(c,w,y){c.fillStyle='#0B1418';c.fillRect(0,y,w,PH_STRIP);c.fi
  const R=w-34;c.textAlign='right';c.fillStyle='#F4F1E8';c.font='30px "Press Start 2P",monospace';c.fillText("GRAYBO'S QUEST",R,y+42);
  const done=count()>=TOTAL;c.fillStyle='#F2C334';c.font='22px "Press Start 2P",monospace';
  /* the Big Game photo is Level 3: it counts every card, with no Level 1 time on it */
- const big=LEVELS&&S.flags.lv3,all=TOTAL+TOTAL2+TOTAL3;c.fillText(big?`ALL ${all} CARDS`:done?`HOUSE SET ${TOTAL}/${TOTAL}`+(S.sec!=null?'  '+clock(S.sec):''):'3117 W LEIGH ST',R,y+86);
+ const big=LEVELS&&S.flags.lv3,all=TOTAL+TOTAL2+TOTAL3;c.fillText(PHL?PHL:big?`ALL ${all} CARDS`:done?`HOUSE SET ${TOTAL}/${TOTAL}`+(S.sec!=null?'  '+clock(S.sec):''):'3117 W LEIGH ST',R,y+86);
  c.fillStyle='#9fb3b8';c.font='18px "Press Start 2P",monospace';c.fillText('graybos-quest.vercel.app',R,y+124);c.textAlign='left';c.textBaseline='alphabetic'}
 function showPhoto(url){if(!url){CUT.photo=2;return}const r=$('scr').getBoundingClientRect(),wide=!UPRIGHT;$('ph3card').style.width=Math.round(Math.min(r.width*(wide?.6:.86),(r.height-(wide?118:134))*(wide?16/9:4/3)))+'px';$('ph3img').onload=fitPhoto;$('ph3img').src=url;$('ph3save').href=url;$('photo3').classList.add('on');CUT.photo=1;fitPhoto()}
 /* measured, not guessed: shrink the photo until the caption and both buttons sit inside the screen */
@@ -270,10 +272,11 @@ function lv3Objective(c,d){const f=S.flags,it=f.item;if(!f.lv3)return;
  const g=sightNow();if(g&&d(g)<120)c.push({t:g,s:'GLITCH!',w:-999,soft:1})}
 function lv3Marks(){if(CUT.on||!S.flags.lv3)return;const it=S.flags.item;if(it&&TRADE[it]){const t=TRADE[it][0]();if(Math.abs(t.x-P.x)<220)drawMark(t,'!',t.amb?-2:t.L.kid?-6:3)}}
 /* world layer: Glitch flickering at tonight's spot */
-function lv3Draw(){const g=sightNow();if(g&&(CALM||(tm*9|0)%6!==0)){X.globalAlpha=.85;drawGlitch(X,g.x+8,g.y+13,'right',tm,0);X.globalAlpha=1}}
+function lv3Draw(){const g=sightNow();if(g&&(CALM||(tm*9|0)%6!==0)){X.globalAlpha=.85;drawGlitch(X,g.x+8,g.y+13,'right',tm,0);X.globalAlpha=1}hkRun('draw')}
 /* after Level 1: what NEXT says across Levels 2 and 3 and the post-game. c is the list of '!' targets already gathered. */
 function lvObjective(c,d,by){const f=S.flags;
  if(!f.lv2)return{t:by('bdoor'),s:'LEVEL 2: THE STAFF DOOR'};
+ {const h=hkVal('objective',c,d,by);if(h)return h}
  lv2Objective(c,d);lv3Objective(c,d);
  if(c.length){c.sort((a,b)=>a.w-b.w);const keep=OB&&OB.t&&c.find(o=>o.t===OB.t);return keep&&keep.w<c[0].w*1.5+48?keep:c[0]}
  if(!has(45))return{t:null,s:f.lv3?'KEEP EXPLORING':'LEVEL 2 COMPLETE'};
@@ -282,8 +285,12 @@ function lvObjective(c,d,by){const f=S.flags;
  if(gibN()<GIBLETS.length)return{t:null,s:`FIND ALL GIBLETS ${gibN()}/${GIBLETS.length}`};
  return{t:null,s:'ALL FOUND. SEE YOU AT 3117'}}
 /* which level the player is in now, for the LCD counter and the pause menu: [label, found, total] */
-function levelCount(){const f=S.flags;if(!LEVELS||!f.lv2)return['CARDS',count(),TOTAL];if(!f.lv3)return['L2 CARDS',countL(2),TOTAL2];if(!has(45))return['L3 CARDS',countL(3),TOTAL3];return['ALL CARDS',countL(1)+countL(2)+countL(3),TOTAL+TOTAL2+TOTAL3]}
-function levelLine(){const f=S.flags;if(!LEVELS||!f.lv2)return'';if(!f.lv3)return'LEVEL 2 · BEHIND THE COUNTER';if(!has(45))return`LEVEL 3 · ${nightsDone()} OF 5 NIGHTS`+(f.item?' · CARRYING '+{glow:'A GLOW STICK',double:"THE KID'S DOUBLE",foam:'A FOAM FINGER'}[f.item]:'');return'EVERY LEVEL CLEARED'}
+function levelCount(){const f=S.flags;if(!LEVELS||!f.lv2)return['CARDS',count(),TOTAL];if(!f.lv3)return['L2 CARDS',countL(2),TOTAL2];if(!has(45))return['L3 CARDS',countL(3),TOTAL3];
+ if(f.lv4&&!f.done4)return['L4 CARDS',countL(4),TOTAL4];if(f.lv5&&!f.done5)return['L5 CARDS',countL(5),TOTAL5];
+ const lv=[1,2,3].concat(f.done4?[4]:[]).concat(f.done5?[5]:[]),tot=[0,TOTAL,TOTAL2,TOTAL3,TOTAL4,TOTAL5];return['ALL CARDS',lv.reduce((a,l)=>a+countL(l),0),lv.reduce((a,l)=>a+tot[l],0)]}
+function levelLine(){const f=S.flags;if(!LEVELS||!f.lv2)return'';if(!f.lv3)return'LEVEL 2 · BEHIND THE COUNTER';if(!has(45))return`LEVEL 3 · ${nightsDone()} OF 5 NIGHTS`+(f.item?' · CARRYING '+{glow:'A GLOW STICK',double:"THE KID'S DOUBLE",foam:'A FOAM FINGER'}[f.item]:'');
+ if(!f.lv4)return'LEVEL 4 IS WAITING AT THE HOST STAND';if(!f.done4)return f.night==='cup'?'LEVEL 4 · THAT SUMMER':'LEVEL 4 · THE SCARF';
+ if(!f.lv5)return'LEVEL 5: SEE FITZ ABOUT TRADE NIGHT';if(!f.done5)return`LEVEL 5 · TRADE NIGHT · ${(f.tb||[]).length} CARDS TO TRADE`;return'EVERY LEVEL CLEARED'}
 
 /* ---------- conversations ---------- */
 const NIGHT_LINES={
@@ -324,6 +331,7 @@ function lv3Tick(){const f=S.flags;if((f.night||null)!==NAPP)applyNight();
  if(!f.cut1&&count()>=TOTAL&&f.doneShown){playCut(CUT1,()=>{f.cut1=1;f.lv2=1;f.backOpen=1;applyDoors();save();areaFlash('BEHIND THE COUNTER','LEVEL 2')});return true}
  /* Level 3 opens once its mini-games are loaded (level3games.js) */
  if(f.done2&&!f.cut2&&SCN_INIT.trivia3){playCut(CUT2,()=>{f.cut2=1;f.lv3=1;save();areaFlash('PARLAY NIGHTS','LEVEL 3')});return true}
+ if(hkAny('tick'))return true;
  const g=sightNow();if(g&&Math.hypot(g.x-P.x,g.y-P.y)<40){[1568,1976,2349].forEach((q,i)=>setTimeout(()=>beep(q,.05,'square',.03),i*60));const id='g_'+g.k;say([['','',GIB[id].x]],()=>gotGiblet(id));return true}
  return false}
 
@@ -364,7 +372,7 @@ const CUT3=[['wait',.7],
  ['say','garrett','Everybody in! Big Game photo for @parlayrva.'],
  ['faceall','down',['garrett']],['wait',.5],['fx',()=>confetti(SWd()/2,SHd()*.12,40)],['wait',.35],['photo'],
  ['faceall','up',['garrett']],['face','gray','down'],['say','gray',"Thanks for pitching in all week. This one's yours."]];
-function cut3End(){give(45,()=>{S.flags.done3=1;S.flags.night=null;save();applyNight();gotGiblet('photobomb');talk([['',"Level 3 complete. Thanks for playing Graybo's Quest."],['',"See you at 3117 W Leigh St, Scott's Addition, Richmond."]],()=>startCredits(CAST_ALL,1))})}
+function cut3End(){give(45,()=>{S.flags.done3=1;S.flags.night=null;save();applyNight();gotGiblet('photobomb');talk([['','Level 3 complete.'],['',"There's more. The host has been holding onto something since the summer."]],()=>startCredits(CAST_ALL,1))})}
 /* the true ending, at the old cabinet: somebody finally presses start */
 const TRUE_END=[['fade','out',.3],['bars',1],['tp',57,20,'up'],['cam',57,19.2,1],['wait',.2],['fade','in',.4],
  ['say','','The old cabinet clears its screen. One line, blinking: PLAYER 2, PRESS START.'],['emote','player','?'],['say','','You press START.'],

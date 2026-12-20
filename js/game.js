@@ -113,7 +113,7 @@ function drawBGDirect(X,cx,cy,GW,GH){X.save();X.beginPath();X.rect(cx,cy,GW,GH);
  const nl=bgNight;if(nl>0){X.fillStyle=`rgba(14,18,52,${(nl*.16).toFixed(3)})`;X.fillRect(cx,cy,GW,GH)}X.restore()}
 /* the day goes by as the binder fills: late afternoon, game time, then night under the lights. Stepped so the background is only redrawn a few times a run. */
 /* after Level 1 the clock of the day follows the story: a morning shift for Level 2, evening for a Parlay night */
-let bgNight=0;const nightLevel=()=>{const n=LEVELS&&S.flags.lv2?(S.flags.night?.625:S.flags.lv3?.375:.125):Math.round(clamp((count()-10)/23,0,1)*8)/8;if(n!==bgNight){bgNight=n;BGC.clear()}return n};
+let bgNight=0;const nightLevel=()=>{const n=LEVELS&&S.flags.lv2?(S.flags.night?(NIGHTS[S.flags.night]&&NIGHTS[S.flags.night].sun?0:.625):S.flags.lv3?.375:.125):Math.round(clamp((count()-10)/23,0,1)*8)/8;if(n!==bgNight){bgNight=n;BGC.clear()}return n};
 
 /* ---------- state ---------- */
 const KEY='graybos-quest-v3';
@@ -148,7 +148,7 @@ const SPAWN=T(36,25);const P={...SPAWN,dir:'up',f:0,ft:0,moving:false};applyDoor
 let wheelSpin=0,humStep=-1;
 const legs=()=>['wonBreak','wonRush','wonPutt'].filter(k=>S.flags[k]).length;
 /* what each character has for you right now: '!' = go talk, '.' = come back later, '' = done */
-function mark(id){const f=S.flags;if(LEVELS&&count()>=TOTAL){const m=mark3(id);if(m!=null)return m;const m2=mark2(id);if(m2!=null)return m2}
+function mark(id){const f=S.flags;if(LEVELS&&count()>=TOTAL){const m5=hkVal('mark',id);if(m5!=null)return m5;const m=mark3(id);if(m!=null)return m;const m2=mark2(id);if(m2!=null)return m2}
  {const m=momentMark(id);if(m!=null)return m} /* moments.js */
  if(finalePhase()&&(id==='gray'||id==='fitz'||id==='duke'))return id==='fitz'?'!':'';switch(id){
  case 'gray':return!f.metGray||(!has(1)&&hiddenFound()>=3)?'!':has(1)?'':'.';
@@ -223,7 +223,7 @@ CV.addEventListener('pointerdown',e=>{e.preventDefault();unlock();const[x,y]=gpo
  else if(mode==='world')tapWorld(x,y)
  else hit.a=true});
 let tapT=null;
-function tapWorld(x,y){const wx=cam.x+x,wy=cam.y+y,t=NPC.concat(OBJ,TALKERS).find(t=>!(t.back&&!S.flags.backOpen)&&Math.abs(t.x+8-wx)<13&&wy>t.y-16&&wy<t.y+18&&Math.hypot(t.x-P.x,t.y-P.y)<48);if(t)tapT=t;else hit.a=true}
+function tapWorld(x,y){const wx=cam.x+x,wy=cam.y+y,t=NPC.concat(OBJ,TALKERS).find(t=>!(t.back&&!S.flags.backOpen)&&!(t.off&&t.off())&&Math.abs(t.x+8-wx)<13&&wy>t.y-16&&wy<t.y+18&&Math.hypot(t.x-P.x,t.y-P.y)<48);if(t)tapT=t;else hit.a=true}
 CV.addEventListener('pointermove',e=>{if(mode!=='scene'||!scene)return;const[x,y]=gpos(e),s=scene;if(s.k==='break'&&s.tx!=null)s.tx=x;if(s.k==='putt'&&s.drag){s.drag.x=x;s.drag.y=y}});
 const pup=()=>{if(mode==='scene'&&scene){if(scene.k==='break')scene.tx=null;if(scene.k==='putt'&&scene.drag)scene.rel=1}};
 CV.addEventListener('pointerup',pup);CV.addEventListener('pointercancel',pup);
@@ -322,6 +322,8 @@ function settle(){const f=S.flags;
    if(has(45)&&(!f.done3||f.night==='big')){f.done3=1;f.night=null;save();applyNight();gotGiblet('photobomb')}
    /* Thursday's glow stick starts the trade; it comes with card 41 */
    if(has(41)&&!f.tradeGiven&&!f.item&&!hasChase('C6')){djAfter();return true}}}
+ /* Levels 4 and 5 (level4.js, level5.js) */
+ if(LEVELS&&hkAny('settle'))return true;
  return false}
 /* secret chase cards live in their own list: they never touch the 33 or the clock */
 function giveChase(id,after){if(hasChase(id)){after&&after();return}S.chase=S.chase||[];S.chase.push(id);save();revQ.push({id,after,chase:1});if(mode!=='reveal'&&mode!=='dlg')showReveal()}
@@ -384,7 +386,7 @@ function showDone(){S.flags.doneShown=1;doneAt=tm;if(S.t!=null&&S.sec==null)S.se
 $('doneOk').onclick=()=>{$('done').classList.remove('on');mode='world'};
 function openBinder(){pzUi('open');mode='binder';hit.left=hit.right=false;ovEnd();$('binder').classList.add('on');binderTab(binderTabG);{const[,n,tot]=levelCount();$('bcount').textContent=`${n}/${tot}`}$('gcount').textContent=`${gibN()}/${gibShown().length}`;renderGiblets();$('detail').textContent=count()<TOTAL?'Pick a card to read it. Tap an empty slot for a hint.':'Every card in the house set. Pick one to read it.';const g=$('grid');g.innerHTML='';
  /* once Level 2 is open, each level gets a header and its own count; a locked level is not shown at all */
- const f=S.flags,secs=[[CARDS,'LEVEL 1 · THE HOUSE SET',1]];if(LEVELS&&f.lv2)secs.push([CARDS2,'LEVEL 2 · BEHIND THE COUNTER',2]);if(LEVELS&&f.lv3)secs.push([CARDS3,'LEVEL 3 · PARLAY NIGHTS',3]);let cur=null;
+ const f=S.flags,secs=[[CARDS,'LEVEL 1 · THE HOUSE SET',1]];if(LEVELS&&f.lv2)secs.push([CARDS2,'LEVEL 2 · BEHIND THE COUNTER',2]);if(LEVELS&&f.lv3)secs.push([CARDS3,'LEVEL 3 · PARLAY NIGHTS',3]);if(LEVELS&&f.lv4)secs.push([CARDS4,'LEVEL 4 · THAT SUMMER',4]);if(LEVELS&&f.lv5)secs.push([CARDS5,'LEVEL 5 · TRADE NIGHT',5]);let cur=null;
  for(const[list,title,lv]of secs){if(secs.length>1){const h=document.createElement('div');h.className='chaseh lvh';h.innerHTML=`<b>${title} <i>${countL(lv)}/${list.length}</i></b>`;g.appendChild(h);if(countL(lv)<list.length&&!cur)cur=h}
  list.forEach(card=>{const b=document.createElement('button');b.className='slot'+(has(card.id)?' have':'');b.setAttribute('aria-label',has(card.id)?card.n:'Empty slot '+card.id);
   /* shiny cards get a CSS sheen in the grid (cheap); the big card view still animates the real foil */
@@ -408,7 +410,7 @@ function binderTab(g){if(binderTabG!==!!g)pzUi('tab');binderTabG=!!g;$('binder')
  if(binderTabG){closeBig();$('detail').textContent=gibN()<gibShown().length?(LEVELS?'Giblets are the good stuff on the side. They don\'t count toward any level or your time.':'Giblets are the good stuff on the side. They don\'t count toward the 33 or your time.'):'Every giblet found. Certified.'}else $('detail').textContent=count()<TOTAL?'Pick a card to read it. Tap an empty slot for a hint.':'Every card in the house set. Pick one to read it.'}
 /* found giblets first (keeping their numbers), then the locked ones */
 /* later levels' giblets and chase cards only show once that level is open */
-const lvOpen=l=>!l||l===1||(LEVELS&&(l===2?S.flags.lv2:l===3?S.flags.lv3:has(45))),gibShown=()=>GIBLETS.filter(g=>lvOpen(g.lv)),chaseShown=()=>CHASE.filter(c=>lvOpen(c.lv));
+const lvOpen=l=>!l||l===1||(LEVELS&&(l===2?S.flags.lv2:l===3?S.flags.lv3:l===5?S.flags.lv5:has(45))),gibShown=()=>GIBLETS.filter(g=>lvOpen(g.lv)),chaseShown=()=>CHASE.filter(c=>lvOpen(c.lv));
 function renderGiblets(){const L=$('glist');L.innerHTML='';GIBLETS.map((g,i)=>[g,i]).filter(([g])=>lvOpen(g.lv)).sort((a,b)=>(a[0].lv||1)-(b[0].lv||1)||hasGib(b[0].id)-hasGib(a[0].id)||a[1]-b[1]).forEach(([g,i],k,arr)=>{if(S.flags.lv2&&LEVELS&&(!k||(arr[k-1][0].lv||1)!==(g.lv||1))){const h=document.createElement('li');h.className='lvh';h.textContent='LEVEL '+(g.lv||1);L.appendChild(h)}const li=document.createElement('li'),got=hasGib(g.id);li.className=got?'got':'';const n=document.createElement('span');n.className='gn';n.innerHTML=`<i class="snip">${snipSVG(!got)}</i>`+String(i+1).padStart(2,'0');const b=document.createElement('b');b.textContent=got?g.t:'? ? ?';const p=document.createElement('p');p.textContent=got?g.x:'Where: '+g.w+'.';li.append(n,b,p);L.appendChild(li)})}
 document.querySelectorAll('.snip').forEach(e=>e.innerHTML=snipSVG());
 $('tabC').onclick=()=>binderTab(false);$('tabG').onclick=()=>binderTab(true);
@@ -473,7 +475,7 @@ function worldUpdate(dt){
  for(const p of picks)if(!has(p.id)&&Math.abs(p.x-P.x)<12&&Math.abs(p.y+8-(P.y+12))<12){burst(p.x+8,p.y+8,14,['#F0C75E','#fff6c2','#58C7D8','#F067A6'],60);hold={id:p.id,t:.95};[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.16,'square',.05),i*110));buzz(30);break}
  if(S.flags.pete)for(const p of PINS)if(!S.flags['pin'+p.i]&&Math.abs(p.x-P.x)<12&&Math.abs(p.y+8-(P.y+12))<12){S.flags['pin'+p.i]=1;save();sfx.pick();burst(p.x+8,p.y+8,10,['#f6f6f3','#D9432E','#F0C75E'],55);float(`PIN ${pinsFound()}/3`,p.x+8,p.y-2,'#fff')}
  const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[P.dir],ax=P.x+8+d[0]*14,ay=P.y+11+d[1]*14;
- near=null;let best=REACH;for(const t of NPC.concat(OBJ)){if(t.secret&&!S.flags.doneShown)continue;if(t.back&&!S.flags.backOpen)continue;const dd=Math.hypot(t.x+8-ax,t.y+9-ay);if(dd<best){best=dd;near=t}}
+ near=null;let best=REACH;for(const t of NPC.concat(OBJ)){if(t.secret&&!S.flags.doneShown)continue;if(t.off&&t.off())continue;if(t.back&&!S.flags.backOpen)continue;const dd=Math.hypot(t.x+8-ax,t.y+9-ay);if(dd<best){best=dd;near=t}}
  if(!near){let b2=REACH+3;for(const t of TALKERS){const dd=Math.hypot(t.x+8-ax,t.y+(t.amb?13:9)-ay);if(dd<b2){b2=dd;near=t}}}
  if(tapT){const t=tapT;tapT=null;hit.a=false;const dx=t.x-P.x,dy=t.y-P.y;P.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');sfx.ok();interact(t);return}
  if(take('a')&&near&&mode==='world'){sfx.ok();interact(near)}
@@ -501,6 +503,7 @@ function drawTron(cx,cy){const T=TRON,x=(T.x-cx)*SC,y=(T.y-cy)*SC,w=T.w*SC,h=T.h
  const ball=.5+.4*Math.sin(tm*.35);for(let k=0;k<10;k++){const side=k<5,px=x+w*(ball+(side?-.05:.05)+.03*Math.sin(tm*1.3+k)+(k%5-2)*.012),py=y+h*(.2+(k%5)*.15+.03*Math.cos(tm*1.1+k));X.fillStyle='#0b0b0d';X.beginPath();X.arc(px,py,5,0,7);X.fill();X.fillStyle=side?'#D9432E':'#f6f6f3';X.beginPath();X.arc(px,py,3.8,0,7);X.fill();X.fillStyle='#ffffff66';X.beginPath();X.arc(px-1.2,py-1.4,1.2,0,7);X.fill()}
  X.fillStyle='#8a4b22';X.beginPath();X.ellipse(x+w*ball+17,y+h*.5+2,4.6,2.8,-.4,0,7);X.fill();
  if(UPRIGHT){const lt=LEVELS&&count()>=TOTAL?'14 - 10':'SET '+count()+'/'+TOTAL;X.font='20px "Press Start 2P",monospace';const lw=Math.min(w-16,Math.max(w*.55,X.measureText(lt).width+26));X.fillStyle='#000c';X.fillRect(x+8,y+h-38,lw,30);X.fillStyle='#D9432E';X.fillRect(x+8,y+h-38,8,30);X.fillStyle='#fff';X.fillText(lt,x+24,y+h-14)}else{X.fillStyle='#000c';X.fillRect(x+8,y+h-34,w*.5,24);X.fillStyle='#D9432E';X.fillRect(x+8,y+h-34,8,24);X.font='12px "Press Start 2P",monospace';X.fillStyle='#fff';X.fillText(LEVELS&&count()>=TOTAL?'HOME 14  AWAY 10':'HOUSE SET '+count()+'/'+TOTAL,x+24,y+h-17)}
+ if(LEVELS)hkRun('tron',x,y,w,h);
  /* finale: the big screen shows your binder as four 9-pocket pages, filled in the order you found the cards. One pocket waits for the 1 of 1. */
  if(FIN){X.fillStyle='#0b0d12';X.fillRect(x,y,w,h);drawBinder(x+2,y+2,w-4,h-4,1);
   if(FIN.hi&&GLITCHY){X.fillStyle='#000c';X.fillRect(x,y+h*.3,w,h*.4);X.font=(UPRIGHT?'18px':'14px')+' "Press Start 2P",monospace';X.textAlign='center';X.fillStyle=Math.sin(tm*10)>0?'#F0C75E':'#7ef0ff';X.fillText('NEW HIGH SCORE',x+w/2,y+h*.47);X.fillStyle='#fff';X.fillText('GLITCH',x+w/2,y+h*.64);X.textAlign='left'}}
@@ -559,6 +562,7 @@ function worldDraw(){objT-=fdt;if(objT<=0||!OB){OB=objective();objT=.35}
  /* giblet corners shimmer until you've read them */
  for(const g of GSPOTS)if(!hasGib(g.gib)&&lvOpen(GIB[g.gib].lv)&&Math.abs(g.x-P.x)<220&&Math.abs(g.y-P.y)<160){const u=tm*3+g.x,x=g.x+8,y=g.y+2+Math.sin(u)*1.5;star4(X,x,y,1.6+Math.sin(u*1.7)*.8,'#F2C230');star4(X,x+5,y+4,.9+Math.cos(u)*.5,'#ef66a8')}
  finaleDraw(cx,cy);
+ if(LEVELS)hkRun('ground');
  lowOff();
  for(const e of all){if(CRED&&!e.ov&&(e.y>27.5*16||e.L===LOOK.player))continue;if(e.ov){if(e.px-cx>-64&&e.px-cx<GW+16){lowOn();X.translate(-cx,-cy);SEATBACK[e.ov](X,e.px,e.py,e.w);lowOff()}continue}const sx=(e.x+8-cx)*SC;if(sx<-40||sx>SWd()+40)continue;const still=!(e.f>0),o={blink:(tm+e.x*.37)%3.7<.13,breath:still&&Math.sin(tm*2.4+e.x)>0,talk:mode==='dlg'&&(e.npc?D.por===e.npc.id:D.por==='_t'&&LOOK._t===e.L)&&D.cur&&D.shown<D.cur.text.length&&Math.sin(tm*20)>0};
   if(e.amb){if(e.legs)o.sit=1;drawHD(X,e.L,sx,(e.y+16-cy)*SC,e.dir,0,e.legs?2:1,o)}else drawHD(X,e.L,sx,(e.y+15-cy)*SC,e.dir,e.f||0,0,o)}
@@ -1033,9 +1037,9 @@ const CAST_ALL=[['gray','Gray'],['fitz','Fitz'],['duke','Duke'],['nate','Nate'],
 const CAST=CAST_ALL.filter(c=>!['coal','fishguts','zig'].includes(c[0])&&(GLITCHY||c[0]!=='glitch'));
 /* the credits walk along the sidewalk, the one row with nothing on it */
 const CRED_Y=28.2*16,credGap=()=>UPRIGHT?66:56;
-function startCredits(list,final){document.body.classList.add('cred');mode='cut';FIN=null;GLITCH=null;finPlaced=false;for(const n of NPC){n.x=n.hx;n.y=n.hy;n.home=n.dir=n.hd;n.cf=0;n.hop=0}CRED={t:0,x0:cam.x-20,list:list||CAST,final:!!final};document.body.classList.add('fin');musicOn()}
+function startCredits(list,final,ban){document.body.classList.add('cred');mode='cut';FIN=null;GLITCH=null;finPlaced=false;for(const n of NPC){n.x=n.hx;n.y=n.hy;n.home=n.dir=n.hd;n.cf=0;n.hop=0}CRED={t:0,x0:cam.x-20,list:list||CAST,final:!!final,ban:ban||null};document.body.classList.add('fin');musicOn()}
 /* Level 1's credits end on the LEVEL 2 UNLOCKED sign (levels on) and then the done screen; the final credits end on LEVEL 3 COMPLETE and hand the building back */
-function endCredits(){if(!(LEVELS&&!CRED.end))document.body.classList.remove('cred');if(LEVELS&&!CRED.end){CRED.end=1;CRED.out=3;CUT.banner={a:CRED.final?'LEVEL 3 COMPLETE':'LEVEL 2 UNLOCKED',b:CRED.final?'PARLAY NIGHTS':'BEHIND THE COUNTER',t:0,yo:UPRIGHT?58:38};sfx.pick();return}
+function endCredits(){if(!(LEVELS&&!CRED.end))document.body.classList.remove('cred');if(LEVELS&&!CRED.end){CRED.end=1;CRED.out=3;CUT.banner={a:CRED.ban?CRED.ban[0]:CRED.final?'LEVEL 3 COMPLETE':'LEVEL 2 UNLOCKED',b:CRED.ban?CRED.ban[1]:CRED.final?'PARLAY NIGHTS':'BEHIND THE COUNTER',t:0,yo:UPRIGHT?58:38};sfx.pick();return}
  const fin=CRED.final;document.body.classList.remove('fin');CRED=null;cam.snap=true;if(LEVELS)CUT.banner=null;if(fin){mode='world';save();return}if(!LEVELS){S.flags.backOpen=1;applyDoors()}save();showDone()}
 function cutUpdate(dt){if(FIN){FIN.t+=dt;if(GLITCH&&GLITCH.fin&&FIN.ph==='fill'&&FIN.t>1.2)GLITCH.x=Math.min(7*16,GLITCH.x+90*dt);
   /* fill: the cards drop into their pockets in the order you found them, each a little higher in pitch */
@@ -1114,7 +1118,9 @@ const TEST=!!window.GQ_TEST;if(TEST){const b=document.createElement('div');b.id=
 /* test builds only: jump straight to a later level from the title screen. Each one writes a made-up save and continues from it. */
 if(TEST&&LEVELS){const base=()=>({intro:1,metGray:1,pete:1,arcade:1,duke:1,metMac:1,doneShown:1,pin0:1,pin1:1,pin2:1,srv0:1,srv1:1,srv2:1,wonBreak:1,wonRush:1,wonPutt:1,glitchBeat:3}),l2={cut1:1,lv2:1,backOpen:1,restock:1,restocked:1,zigAsked:1,shopAsked:1,zigTold:1,helped:1,crate0:1,crate1:1,crate2:1,done2:1},ids=n=>{const a=[];for(let i=1;i<=n;i++)a.push(i);return a};
  const jump=(owned,flags,x,y)=>{S={owned,flags,gib:[],chase:[],best:{},t:300,sec:300,v:2};gibRetro();S.px=x*16;S.py=y*16;save();begin(false)};
- $('tj2').onclick=()=>jump(ids(33),base(),43.25,6.4);$('tj3').onclick=()=>jump(ids(39),{...base(),...l2},66.5,8.6);$('tjb').onclick=()=>jump(ids(44),{...base(),...l2,cut2:1,lv3:1,tradeGiven:1},29,18);$('tj3').hidden=$('tjb').hidden=!SCN_INIT.trivia3;$('tjump').hidden=false}
+ const l3={cut2:1,lv3:1,tradeGiven:1,done3:1},with3=()=>ids(45);
+ $('tj4').onclick=()=>jump(with3(),{...base(),...l2,...l3},28.6,18.8);$('tj5').onclick=()=>jump(with3().concat([47,48,49,50,51,52,53]),{...base(),...l2,...l3,lv4:1,done4:1,cupMorning:1,cupEnd:1,feedCut:1,hook1:1,hook2:1,hook3:1,scarfWall:1,coin:1},41.5,16.4);
+ $('tj2').onclick=()=>jump(ids(33),base(),43.25,6.4);$('tj3').onclick=()=>jump(ids(39),{...base(),...l2},66.5,8.6);$('tjb').onclick=()=>jump(ids(44),{...base(),...l2,cut2:1,lv3:1,tradeGiven:1},29,18);$('tj3').hidden=$('tjb').hidden=!SCN_INIT.trivia3;$('tj4').hidden=!SCN_INIT.lotjam;$('tj5').hidden=!SCN_INIT.comps;$('tjump').hidden=false}
 const LBERR={name:'Pick a different name: 2 to 14 letters or numbers.',email:"That email doesn't look right.",time:"That time couldn't be recorded.",slow:'Too many tries. Wait a bit and try again.',norun:'Finish the binder first.'};
 function boardSide(){const done=count()>=TOTAL,f=$('boardForm'),msg=$('boardYou'),code=$('boardCode');code.hidden=true;f.hidden=true;$('bNameL').style.display='';
  /* already on the board (S.psec is the time that was posted; it survives a new game) */
