@@ -108,7 +108,7 @@ const CIRCUIT=(()=>{
 
  /* ---------- what the save says ---------- */
  const F=()=>S.flags;let dropping=0;
- const free=()=>!dropping&&!!(F().coin||has(22));               /* the machine is on free play: the token went in (or, on an older save, the card was already found) */
+ const free=()=>!dropping&&!!(F().coin||has(22)||(has(2)&&F().token!==1)); /* the machine is on free play: the token went in (or, on an older save, the card was already found, or Duke's card is in the binder with no token to show for it) */
  const token=()=>F().token===1&&!free();              /* a token in your pocket */
  const plays=()=>F().arcN||0;                         /* runs played to the end */
  const bestS=()=>(S.best&&S.best.arcade)||0;

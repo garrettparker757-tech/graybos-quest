@@ -302,9 +302,9 @@ function interact(t){if(t.lines){chat(t);return}if(t.back&&!S.flags.backOpen)ret
  if(id==='gray'){const TUT=[['','Press B anytime to open your binder.'],['','The cards are the set. The giblets are the good stuff on the side.']];
   if(!S.flags.metGray){S.flags.metGray=1;save();gotGiblet('house');const h=hiddenFound();
    const intro=GLITCHY?[['Gray',"Welcome to Graybo's. Parlay's the other half of the building. Bad news: Glitch got into our house set again."],['Gray',`Glitch is a ghost from The Circuit, the arcade that used to be here. It misses having players, so it hides our cards. All ${TOTAL} of them.`]]
-    :[['Gray',"Welcome to Graybo's. Parlay's the other half of the building."],['Gray',"So you heard Duke. The house set goes up tonight, and the binder's empty."],['Gray',`${TOTAL} cards, all borrowed. Some by people, some just fell out along the way.`]];
-   if(h>=3){talk([...intro,['Gray',"And you picked up three on the way in. You've got the eye. Here's mine."],...TUT],()=>give(1),'gray');return}
-   talk([...intro,['Gray',(h?`You've already got ${h}. `:'')+`The loose ones sparkle. Find ${3-h} ${h?'more ':''}and come back. Mine's next.`],['Gray',"The rest are with the crew. They'll tell you how to earn them."],...TUT],null,'gray');return}
+    :[['Gray',"Welcome to Graybo's. So Duke talked you into it."]];
+   if(h>=3){talk([...intro,['Gray',"And you picked up three on the way in. You've got the eye. Here's mine."],...(GLITCHY?TUT:[])],()=>give(1),'gray');return}
+   talk([...intro,['Gray',(h?`You've already got ${h}. `:'')+`Some cards fell out along the way. Those sparkle. Find ${3-h} ${h?'more ':''}and mine's next.`],['Gray',"The crew has the rest. They'll make you earn them."],...(GLITCHY?TUT:[])],null,'gray');return}
   if(!has(1)&&hiddenFound()>=3){talk([['Gray',"Three already. You've got the eye. Here's mine. It was by the register the whole time."]],()=>give(1),'gray');return}
   if(!has(1)){talk([['Gray',`${hiddenFound()} of 3 so far.`],['Gray',floorTip()||'Look for the sparkle on the floor.']],null,'gray');return}
   talk([['Gray',pickLine('gray',[count()>=TOTAL?'All 33, back in the binder. You know this building better than some of the regulars.':`${count()} of ${TOTAL}. `+(crewTip('gray')||floorTip()||'Keep talking to everybody.'),"Nate's live in the studio. If you hear yelling, somebody had a good box.","The little stories the regulars tell you? Giblets. Collect those too.","What am I chasing? Right now, the last few cards in your binder.","I coached middle schoolers for thirteen years. A Trade Night crowd is easy after that.",gl?glitchLine('gray'):"Somebody always leaves Trade Night with a better binder than they brought."])]],null,'gray');return}
@@ -401,6 +401,9 @@ const QUIZ=[
  ['What goes on a card first, before a top loader?',['A penny sleeve','A team bag','A magnetic holder'],0],
  ["In a random team break, which team do you get?",["The one you're dealt",'Your favorite','The one with the most hits'],0],
  ['What does 1 of 1 mean?',['Only one copy exists','The first card in a set','A card with one player'],0]];
-function runTrivia(){const qs=QUIZ.slice().sort(()=>Math.random()-.5).slice(0,3);let right=0,i=0;
- const ask=()=>{if(i>=qs.length){if(right===3)talk([['Jacob',has(6)?'Three for three again. Show-off.':'Three for three. You know this place.']],()=>give(6),'jacob');else talk([['Jacob',has(6)?`${right} for 3. You've still got my card, relax.`:`${right} for 3. Run it back anytime.`]],null,'jacob');return}
-  const[q,opts,ans]=qs[i],ord=opts.map((o,k)=>k).sort(()=>Math.random()-.5);talk([{who:'Jacob',text:`Q${i+1}. ${q}`,choices:ord.map(k=>[opts[k],()=>{if(k===ans){right++;sfx.ok()}else sfx.bad();i++;ask()}])}],null,'trivia')};ask()}
+/* Jacob says the right answer when you miss, and a question you missed comes back first next round: listening is how you win */
+const QUIZ_NO=["Close.","Good guess. Not the guess.","The judges say no.","Bold. Wrong, but bold."];
+function runTrivia(){const miss=S.flags.qMiss||[],mix=QUIZ.slice().sort(()=>Math.random()-.5),qs=mix.filter(q=>miss.includes(QUIZ.indexOf(q))).concat(mix.filter(q=>!miss.includes(QUIZ.indexOf(q)))).slice(0,3);let right=0,i=0;
+ const ask=()=>{if(i>=qs.length){if(right===3)talk([['Jacob',has(6)?'Three for three again. Show-off.':'Three for three. You know this place.']],()=>give(6),'jacob');else talk([['Jacob',has(6)?`${right} for 3. You've still got my card, relax.`:`${right} for 3. You'll see the ones you missed again. Run it back anytime.`]],null,'jacob');return}
+  const[q,opts,ans]=qs[i],ord=opts.map((o,k)=>k).sort(()=>Math.random()-.5);talk([{who:'Jacob',text:`Q${i+1}. ${q}`,choices:ord.map(k=>[opts[k],()=>{const id=QUIZ.indexOf(qs[i]),m=(S.flags.qMiss||[]).filter(x=>x!==id);i++;if(k===ans){right++;S.flags.qMiss=m;save();sfx.ok();ask();return}
+   S.flags.qMiss=m.concat(id);save();sfx.bad();talk([['Jacob',`${pickLine('quizno',QUIZ_NO)} The answer: ${opts[ans]}.`]],ask,'jacob')}])}],null,'trivia')};ask()}

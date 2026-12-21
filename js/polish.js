@@ -135,11 +135,14 @@ function pzLesson(dt){const f=S.flags;if(GLITCHY||f.tipNext>=2||!f.intro||f.metG
  if(!f.tipNext){f.tipNext=1;save();pzWalked=0;pzTip('FOLLOW THE GOLD ARROW TO GRAY.',3.2);return}
  if(P.moving)pzWalked+=dt;if(pzWalked>2.4&&!ovCur){f.tipNext=2;save();pzTip('LOST? THE NEXT LINE UP TOP SAYS WHERE TO GO.',4.5)}}
 
+/* one more, once, at the moment it is useful: what a giblet is, right after your second one. Saves from before this skip it. */
+function pzLesson2(){const f=S.flags;if(GLITCHY||!f.metGray||f.tipG||mode!=='world'||CUT.on||hold||ovCur)return;const g=gibN();if(g<2)return;f.tipG=1;save();if(g<=6&&S.owned.length<=16)pzTip('GIBLETS: THE GOOD STUFF ON THE SIDE.',4)}
+
 /* ---------- once a frame, before anything is drawn (game.js: step) ---------- */
 function pzFrame(dt){
  /* leaving the title: back to the screen's real sharpness before the first frame of the world */
  if(PZ_QCAP&&mode!=='title'){PZ_QCAP=0;fitQ()}
- pzMusic();pzBedTick(dt);pzLesson(dt)}
+ pzMusic();pzBedTick(dt);pzLesson(dt);pzLesson2()}
 
 /* ---- a livelier Parlay floor: drinks on the bar, TV light on the floor, a room that reacts to big plays, and pairs that glance up at the screens.
    Drawn in world space under the people (called just before momentsDraw). AMB 2, 3 and 12 belong to the moments and are left alone. */

@@ -823,21 +823,24 @@ function bowlDraw(){const s=scene;lowOn();
 let overP=null,mgLast='',mgLogo=0;
 /* on an upright console (or a narrow sideways screen) each mini-game shows only the part of its stage that matters, so it can be drawn bigger: [left edge, width] in stage pixels */
 const CROP={bowl:[65,190],hoop:[40,240],break:[70,250],rush:[30,270],...CROP_L};
-const stageFit=()=>{const c=((UPRIGHT||GW<312)&&scene&&CROP[scene.k])||[0,VW],ht=(UPRIGHT?56:30)/CPW,hb=(UPRIGHT?34:24)/CPW,k=Math.min(GW/c[1],(GH-ht-hb)/VH),h=VH*k;return{k,ox:(GW-c[1]*k)/2-c[0]*k,oy:ht+Math.max(0,(GH-ht-hb-h)/2),cx:c[0],cw:c[1],ht,hb}};
+const stageFit=()=>{const c=((UPRIGHT||GW<312)&&scene&&CROP[scene.k])||[0,VW],ht=(UPRIGHT?56:30)/CPW,hb=(UPRIGHT?34:24)/CPW,k=Math.min(GW/c[1],(GH-ht-hb)/VH),h=VH*k,
+ /* where the height is the limit (a phone held sideways), the leftover width shows more of the stage instead of blank strips */
+ cw=clamp(GW/k,c[1],VW),cx=clamp(c[0]-(cw-c[1])/2,0,VW-cw);return{k,ox:(GW-cw*k)/2-cx*k,oy:ht+Math.max(0,(GH-ht-hb-h)/2),cx,cw,ht,hb}};
 const heartSVG='<svg viewBox="0 0 7 6" width="14" height="12" shape-rendering="crispEdges"><path fill="#E5629E" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/></svg>';
 const hearts=n=>n>0?heartSVG.repeat(n):'OUT';
 /* Parlay-side games get Parlay red, the break studio gets Graybo's pink */
 const SHUD={
  break:s=>({t:'BREAK NIGHT',side:'g',logo:1,l:[['TIME',Math.ceil(s.t)+'s'],['SCORE',s.score+'/'+need('break')],['',hearts(s.lives)]],h:TOUCH?'Drag to move. Catch hits, dodge creases.':'Left and right to move. Catch hits, dodge creases.'}),
  rush:s=>({t:'GAMEDAY RUSH',side:'p',l:[['TIME',Math.ceil(s.t)+'s'],['SERVED',s.served+'/'+need('rush')],['',hearts(s.lives)]],h:TOUCH?'Tap a bay to slide an order down it.':'Up and down picks a bay. Space slides the order.'}),
- putt:s=>({t:'PUTTING GREEN',side:'p',l:[['HOLE',Math.min(s.hole+1,3)+'/3 PAR '+HOLES[Math.min(s.hole,2)].par],['STROKES',s.strokes+'/'+PUTT_CAP],['TOTAL',s.total+'/'+need('putt')]],h:TOUCH?'Pull back, aim, let go. Water costs a stroke. Time the gold bumpers.':'Left/right to aim. Hold Space for power. Water costs a stroke.'}),
+ putt:s=>({t:'PUTTING GREEN',side:'p',l:[['HOLE',Math.min(s.hole+1,3)+'/3 PAR '+HOLES[Math.min(s.hole,2)].par],[UPRIGHT?'SHOT':'STROKES',s.strokes+'/'+PUTT_CAP],['TOTAL',s.total+'/'+need('putt')]],h:TOUCH?(UPRIGHT?'Pull back, aim, let go. Avoid water.':'Pull back, aim, let go. Water costs a stroke. Time the gold bumpers.'):'Left/right to aim. Hold Space for power. Water costs a stroke.'}),
  hoop:s=>({t:'BUZZER BEATER',side:'p',l:[['TIME',Math.ceil(s.t)+'s'],['BALLS',s.left??20],['POINTS',s.score+'/'+need('hoop')]],h:TOUCH?'Tap to shoot, a beat early. Lead the rim.':'Space to shoot, a beat early. Lead the rim.'}),
  bowl:s=>({t:'TRIBUTE LANE',side:'p',l:[['FRAME',Math.min(s.frame+1,5)+'/5'],['BALL',s.ball],['PINS',s.total+'/'+need('bowl')]],h:TOUCH?'Tap to roll.':'Space to roll.'}),...SHUD_L};
 const wrapTo=(s,per)=>{const out=[];let cur='';for(const w of s.split(' ')){if(cur&&(cur+' '+w).length>per){out.push(cur);cur=w}else cur=cur?cur+' '+w:w}if(cur)out.push(cur);return out};
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
 function drawScene(){const F=stageFit(),s=scene,h=SHUD[s.k](s),sh=VH*F.k;overP=null;
  X.fillStyle='#0B1418';X.fillRect(0,0,SWd(),SHd());
- X.save();X.translate(F.ox*SC,F.oy*SC);X.scale(F.k,F.k);X.beginPath();X.rect(F.cx*SC,0,F.cw*SC,VH*SC);X.clip();/* stage type is raised to 10 screen px; sideways it stops at 8 stage units so labels keep their places */TMIN=Math.min(10/(F.k*CPW),UPRIGHT?99:8);SCN[s.k][1]();TMIN=0;X.restore();
+ roomDraw(F,s);
+ X.save();X.translate(F.ox*SC,F.oy*SC);X.scale(F.k,F.k);X.beginPath();X.rect(F.cx*SC,0,F.cw*SC,VH*SC);X.clip();/* stage type is raised to 10 screen px; sideways it stops at 8 stage units so labels keep their places */TMIN=Math.min(10/(F.k*CPW),UPRIGHT?99:8);SCN[s.k][1]();TMIN=0;X.restore();roomEdges(F,s);
  /* the page part: header, footer, result box */
  const b=bestOf(s.k),cells=h.l.concat(b?[['BEST',b.slice(5)]]:[]),stats=cells.map(c=>`<span>${c[0]?'<i>'+c[0]+'</i>':''}${c[0]?esc(c[1]):c[1]}</span>`).join(''),
   sx=(F.ox+F.cx*F.k)*CPW,sy=F.oy*CPW,sw=F.cw*F.k*CPW,shh=sh*CPW,key=[h.t,h.side,stats,h.h,overP&&overP.join('|'),sx|0,sy|0,sw|0,shh|0].join('#');

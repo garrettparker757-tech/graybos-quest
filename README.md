@@ -27,6 +27,10 @@ Levels 2 to 5 run only on test builds: any host other than graybos-quest.vercel.
 
 Levels 4 and 5 plug into the older files through the small hook lists at the top of `js/level4.js` (`LVH`): interact, chat, marks, the NEXT line, every-frame checks, save recovery, the ParlayTron, and what's drawn under and over people. The title screen on a test build has buttons that jump straight to each level.
 
+## The rooms around the mini-games
+
+On an upright phone a mini-game's stage is shorter than the screen. `js/rooms.js` paints the rest of the room above and below it and makes the people there react (stream chat in Break Night, the crowd at the hoop, the rail at the putting green). It only draws; it never touches a score, a timer or a target.
+
 ## The old cabinet
 
 The arcade cabinet in the corner of Graybo's is playable. Everything about it is in `js/circuit.js`: the game on its screen (HOT CORNER), the tube it is drawn on, the coin door, the high score table and the token Duke hands over. `game.js` and `data.js` only hold small hooks and Duke's lines.
